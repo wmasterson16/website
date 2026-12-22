@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Family tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300..700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr;background:radial-gradient(circle at 78% 30%,#c6d3e6 0,transparent 42%),radial-gradient(circle at 26% 78%,#f1c9cb 0,transparent 44%),#f0e8dc;color:#3b2219;font:400 19px/1.45 Jost,"Century Gothic",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:5px;text-decoration-thickness:1px}
+nav{padding:22px clamp(18px,3vw,44px)}
+main{display:grid;align-content:center;padding:0 clamp(18px,3vw,44px) 16svh}
+h1{font-weight:400;font-size:clamp(46px,6.5vw,92px);letter-spacing:-.025em;line-height:1.04;margin:0 0 12px}
+p{margin:0;max-width:27em}
+form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin-top:34px}
+label{display:block;font-size:17px;color:#7a5a4b}
+input{font:400 30px/1.2 Jost,sans-serif;letter-spacing:.18em;width:230px;color:inherit;background:none;border:0;border-bottom:1.5px solid #3b2219;border-radius:0;padding:6px 0}
+button{font:400 23px/1.2 Jost,sans-serif;color:inherit;background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1.5px}
+button:hover{color:#c9607a}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid #5a70b5;outline-offset:5px}
+#say{min-height:1.5em;margin-top:18px}
+</style>
+</head>
+<body>
+<nav><a href="/">wil masterson</a></nav>
+<main>
+  <h1>family tree</h1>
+  <p>This one is for family. Ask Wil if you don’t have the password.</p>
+  <form id="f"><div><label for="pw">Password</label><input id="pw" type="password" autocomplete="off" required autofocus></div><button id="go">Open</button></form>
+  <p id="say" role="status"></p>
+</main>
+<script>
+{
+const LOCK='https://lock.wilmasterson.com/',$=i=>document.getElementById(i);
+const open=async k=>{
+  const [bin,key]=await Promise.all([fetch('tree.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),crypto.subtle.importKey('raw',Uint8Array.from(atob(k),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])]);
+  const zip=await crypto.subtle.decrypt({name:'AES-GCM',iv:bin.slice(0,12)},key,bin.slice(12));
+  const html=await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  document.open();document.write(html);document.close()};
+const keep=v=>{try{return v===undefined?sessionStorage.getItem('tree'):v===null?sessionStorage.removeItem('tree'):sessionStorage.setItem('tree',v)}catch{return null}};
+$('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;$('say').textContent='Opening…';let r;
+  try{r=await fetch(LOCK,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('pw').value})})}catch{$('say').textContent='The tree can’t be opened right now. Try again a little later.';$('go').disabled=false;return}
+  const j=await r.json().catch(()=>({}));$('go').disabled=false;
+  if(r.status===429){$('say').textContent='Too many wrong tries. Wait 30 minutes, then try again.';return}
+  if(!r.ok){$('say').textContent='That’s not the password.';$('pw').select();return}
+  try{await open(j.key);keep(j.key)}catch{$('say').textContent='The password is right, but the tree didn’t load. Refresh and try again.'}};
+const k=keep();if(k)open(k).catch(()=>keep(null));
+}
+</script>
+</body>
+</html>
