@@ -1,0 +1,41 @@
+// The surf model: open-ocean swell in, surf height and rating out. No libraries.
+export const FACE=.55;            // Komar-Gaughan breaker height to the surf height a surfer would call
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),G=9.81,FT=3.28084;
+export const ang=(a,b)=>((a-b+540)%360)-180;
+const sm=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
+const lin=(xs,ys,v)=>{if(v<=xs[0])return ys[0];for(let i=1;i<xs.length;i++)if(v<=xs[i])return ys[i-1]+(ys[i]-ys[i-1])*(v-xs[i-1])/(xs[i]-xs[i-1]);return ys.at(-1)};
+// How much of a swell from `dir` reaches the spot. Long periods bend further around corners.
+export function exposure(s,dir,T){
+  const mid=(s.open[0]+s.open[1])/2,half=(s.open[1]-s.open[0])/2,out=Math.max(0,Math.abs(ang(dir,mid))-half);
+  return (out?Math.exp(-((out/(14+2*T))**2)):1)*(.8+.2*Math.max(0,Math.cos(ang(dir,s.facing)*Math.PI/180)));
+}
+// Komar & Gaughan (1972): breaker height from deep-water height (m) and period (s).
+export const breaker=(H,T)=>.39*G**.2*(T*H*H)**.4;
+export function surf(s,parts,tune=1){
+  let e=0,te=0;const sw=[];
+  for(const p of parts){if(p.h<.05)continue;const k=exposure(s,p.d,p.p),b=breaker(p.h*k,p.p)*FT*FACE*tune;e+=b*b;te+=b*b*p.p;sw.push({...p,k,ft:b})}
+  sw.sort((a,b)=>b.ft-a.ft);
+  return {ft:Math.sqrt(e),T:e?te/e:0,sw};
+}
+export function rate(s,h,w,tide){
+  const [a,b,c,d]=s.size,f=h.ft;
+  const size=f<b*1.3?sm(a*.55,b*1.3,f):f<=c?1:1-.42*sm(c,d*1.5,f);
+  const off=Math.cos(ang(w.d,s.facing+180)*Math.PI/180),v=.7*w.s+.3*Math.max(w.g||0,w.s);
+  const good=lin([0,4,16,24,34],[.93,.97,1,.8,.4],v),bad=lin([0,3,7,12,18,26],[.93,.9,.66,.36,.16,.06],v),side=lin([0,4,10,18,28],[.93,.92,.7,.42,.15],v);
+  const wind=off>0?side+(good-side)*sm(0,.65,off):side+(bad-side)*sm(0,.7,-off);
+  const period=lin([3,5,7,9,11,13],[.15,.35,.58,.8,.95,1],h.T);
+  const td=tide<s.tide[0]?s.tide[0]-tide:tide>s.tide[1]?tide-s.tide[1]:0,tq=1-.45*cl(td/.35);
+  const score=100*size*wind*(.35+.65*period)*tq;
+  const word=f<.8?'flat':score<25?'poor':score<50?'fair':score<78?'good':'great';
+  return {score:f<.8?score*.3:score,word,heavy:f>d,size,wind,period,tide:tq,off};
+}
+export const COLOR={flat:'#c9b9a8',poor:'#93604a',fair:'#e59a5c',good:'#7d91d6',great:'#2c469f'};
+export const range=f=>{if(f<.5)return'flat';if(f<1)return'0–1';const lo=Math.round(f*.85),hi=Math.max(lo+1,Math.round(f*1.18));return lo+'–'+hi};
+export const body=f=>f<.5?'nothing to ride':f<1.3?'ankle to shin':f<2.2?'knee high':f<3.2?'thigh to waist':f<4.2?'waist to chest':f<5.3?'chest to head':f<7?'head high plus':f<10?'well overhead':'double overhead or more';
+export const card=d=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(d/22.5)%16];
+// Sunrise and sunset, unix seconds, to about two minutes.
+export function sun(lat,lon,t){
+  const r=Math.PI/180,n=Math.round(t/86400-10957.5+lon/360),J=n-lon/360,M=(357.5291+.98560028*J)%360,C=1.9148*Math.sin(M*r)+.02*Math.sin(2*M*r),L=(M+C+282.9372)%360,tr=J+.0053*Math.sin(M*r)-.0069*Math.sin(2*L*r),dl=Math.asin(Math.sin(L*r)*Math.sin(23.4397*r)),w=Math.acos((Math.sin(-.833*r)-Math.sin(lat*r)*Math.sin(dl))/(Math.cos(lat*r)*Math.cos(dl)))/r;
+  const u=j=>(j+10957.5)*86400;return[u(tr-w/360),u(tr+w/360)];
+}
+export const rubber=f=>f<43?'6/5 hooded suit, 7 mm boots and mitts':f<50?'5/4 hooded suit, 7 mm boots, 5 mm gloves':f<56?'4/3 with boots and gloves':f<62?'3/2 or 4/3, boots if you run cold':f<68?'3/2':'spring suit or trunks';
