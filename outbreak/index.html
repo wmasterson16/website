@@ -1,21 +1,16 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Viral infection simulator</title>
+<title>outbreak</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4ede5'/%3E%3Cg fill='none' stroke-width='2.2'%3E%3Ccircle cx='16' cy='16' r='12' stroke='%236b80c2'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%23dc7d93'/%3E%3Ccircle cx='16' cy='16' r='4' stroke='%233b2219'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300..700&family=Newsreader:opsz,wght@6..72,300..400&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday learning, but cinematic: a medical visualisation you could show in a lecture hall
-   IDEA a confocal fluorescence micrograph come to life, paired with a bedside patient monitor
-   PICTURE full-bleed live 3D tissue: one cell infected, replication, lysis, spread, immune cells, collapse
-   COLOUR near-black blue ground, teal membranes, violet nuclei, virus red, monitor green
-   TYPE Space Grotesk display + Inter text
-   LAYOUT laptop: scene fills the screen, title top-left, monitor top-right, story + timeline bottom-left; phone: scene 60svh, monitor and story stacked below */
-:root{color-scheme:dark;--bg:#050912;--panel:rgba(8,13,26,.74);--line:rgba(140,170,220,.16);--ink:#e8eef8;--mute:#93a3c0;--red:#ff4a3d;--teal:#3ff0dc;--violet:#8b6bff;--green:#3dff9a;--grey:#5b6375}
+/* the look of wilmasterson.com: tan paper, thin rules, serif headings, underlined actions */
+:root{color-scheme:light;--bg:#f1e8de;--panel:transparent;--line:#3b221938;--ink:#3b2219;--mute:#75564a;--red:#b8305a;--teal:#6b80c2;--violet:#a884b8;--green:#3b2219;--grey:#b8967f;--pink:#b8305a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
-h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Jost,"Century Gothic",system-ui,sans-serif;overflow:hidden}
+h1,h2,.num{font-family:Newsreader,Georgia,serif;font-weight:300!important;letter-spacing:-.03em}
 .app{position:relative;height:100%}
 #stage{position:absolute;inset:0;overflow:hidden}
 #c{display:block;width:100%;height:100%;transition:filter 2.5s ease;touch-action:none}
@@ -28,7 +23,7 @@ h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
 .vhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .chip{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(61,255,154,.12);color:var(--green);white-space:nowrap}
 .chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
-.day{font-family:"Space Grotesk";font-weight:600;font-size:15px;white-space:nowrap}
+.day{font-family:Jost,sans-serif;font-weight:600;font-size:15px;white-space:nowrap}
 .hr{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:end}
 .hr .num{font-size:46px;line-height:.9;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums}
 .lab{font-size:13px;color:var(--mute)}
@@ -53,7 +48,7 @@ h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
 .steps li.past{border-color:#7a3a35;color:#b9c3d6}
 .steps li.now{border-color:var(--red);color:var(--ink);font-weight:600}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
-button{font:600 14px Inter,sans-serif;color:var(--ink);background:#141c2e;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+button{font:600 14px Jost,sans-serif;color:var(--ink);background:#141c2e;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
 button:hover{background:#1c2640}
 button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 button.on{background:var(--ink);color:#08101e}
@@ -78,13 +73,45 @@ body{overflow:auto}
 .story{margin-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .steps{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}
 }
+/* --- */
+body{font-size:17px;line-height:1.42}
+.home{color:inherit;text-decoration:none;font:400 17px/1 Jost,sans-serif}.home:hover{color:var(--pink)}.home{pointer-events:auto}
+.hud{top:calc(16px + env(safe-area-inset-top,0px));left:clamp(18px,3vw,44px)}
+.hud h1{font-size:clamp(46px,6.4vw,92px);letter-spacing:-.045em;text-shadow:none;margin-top:14px;line-height:.95}
+.hud{isolation:isolate}
+.hud p{color:var(--ink);text-shadow:none;font-size:16px;margin-top:10px}.hud::before{content:"";position:absolute;z-index:-1;inset:-60px -160px -70px -80px;background:radial-gradient(closest-side,var(--bg) 45%,#f1e8de00)}
+.panel{background:none;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.vitals{right:0;top:0;background:var(--bg);padding:20px clamp(18px,3vw,44px) 18px 26px;width:calc(326px + clamp(18px,3vw,44px));border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.vhead{border-bottom:1px solid var(--line);padding-bottom:8px}
+.chip{padding:0;border-radius:0;background:none!important;font-weight:400;font-size:17px}.day{font-weight:400;font-size:17px}
+.hr .num{font-size:62px;letter-spacing:-.05em}.lab,.legend{font-size:15px}
+.grid4 .num{font-size:22px;letter-spacing:-.02em}.lrow .num{font-size:24px}
+.bar{height:6px;border-radius:0;background:#3b221922}.legend i{border-radius:50%}.legend b{font-weight:500}
+.story{left:0;bottom:0;background:var(--bg);padding:16px 28px calc(14px + env(safe-area-inset-bottom,0px)) clamp(18px,3vw,44px);width:min(860px,calc(100% - 260px));border-top:1px solid var(--line);border-right:1px solid var(--line)}
+.story h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.03em}
+.story h2 span{color:var(--mute)}
+.story p.cap{color:var(--ink);font-size:18px;line-height:1.38;margin:6px 0 12px;max-width:38em;min-height:2.8em}
+.steps li{font-size:15px;border-top:1px solid var(--line);padding-top:7px}
+.steps li.past{border-color:var(--ink);color:var(--mute)}
+.steps li.now{border-color:var(--red);box-shadow:inset 0 2px var(--red);font-weight:400;color:var(--ink)}
+.ctrl{gap:2px 26px;margin-top:8px}
+button{font:400 18px Jost,sans-serif;background:none;border:0;border-radius:0!important;padding:0;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+button:hover{background:none;color:var(--pink)}
+button.on{background:none;color:var(--ink);text-decoration-thickness:1.5px}
+.seg{gap:16px}.seg button{min-width:30px;color:var(--mute);text-decoration:none}.seg button.on{color:var(--ink);box-shadow:inset 0 -2px var(--sun,#dc7d93)}
+.note{color:var(--mute);font-size:15px;margin-top:6px}
+#dead{background:radial-gradient(ellipse at center,#f1e8dee8,#f1e8de66)}
+#dead h2{color:var(--ink);font-size:clamp(44px,6vw,84px);letter-spacing:-.045em}#dead p{color:var(--mute);font-size:20px}
+#dead button{font-size:22px}
+@media(max-width:860px){.hud{left:18px}.vitals,.story{margin-inline:18px;padding:0;width:auto;border:0}.vitals{border-top:1px solid var(--line);padding-top:12px}.story{margin-top:22px}}
 </style>
 
 <div class="app">
   <div id="stage">
     <canvas id="c" aria-label="3D simulation of a virus spreading through tissue"></canvas>
     <header class="hud">
-      <h1>Anatomy of a lethal infection</h1>
+      <a class="home" href="/">wil masterson</a>
+      <h1>outbreak</h1>
       <p>Drag to orbit, scroll or pinch to zoom</p>
     </header>
     <div id="dead" hidden>
@@ -131,12 +158,6 @@ body{overflow:auto}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -156,26 +177,26 @@ if(!window.THREE){$('stCap').textContent='The 3D engine could not load. Check yo
 const canvas=$('c'),stageEl=$('stage');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setClearColor(0x050912,1);
+renderer.setClearColor(0xf1e8de,1);
 const scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x050912,0.03);
+scene.fog=new THREE.FogExp2(0xf1e8de,0.03);
 const camera=new THREE.PerspectiveCamera(45,1,0.05,200);
 camera.position.set(3,3.2,4);
 const controls=THREE.OrbitControls?new THREE.OrbitControls(camera,canvas):null;
 if(controls){controls.enableDamping=true;controls.dampingFactor=.08;controls.maxDistance=40;controls.minDistance=1.6;controls.maxPolarAngle=Math.PI*.48;}
 
 let composer=null,bloom=null;
-if(THREE.EffectComposer&&THREE.UnrealBloomPass){
+if(false){ /* the glow pass only suits a dark scene */
  composer=new THREE.EffectComposer(renderer);
  composer.addPass(new THREE.RenderPass(scene,camera));
  bloom=new THREE.UnrealBloomPass(new THREE.Vector2(512,512),.8,.55,.5);
  composer.addPass(bloom);
 }
 
-scene.add(new THREE.AmbientLight(0x5a78c8,.55));
-const sun=new THREE.DirectionalLight(0xdfeaff,1.15);sun.position.set(6,12,7);scene.add(sun);
-const rim=new THREE.DirectionalLight(0x4fd8ff,.5);rim.position.set(-8,4,-6);scene.add(rim);
-const hot=new THREE.PointLight(0xff3a22,0,14,2);scene.add(hot);
+scene.add(new THREE.AmbientLight(0xfff1e6,.62));
+const sun=new THREE.DirectionalLight(0xfffaf2,.5);sun.position.set(6,12,7);scene.add(sun);
+const rim=new THREE.DirectionalLight(0xc6d3ee,.2);rim.position.set(-8,4,-6);scene.add(rim);
+const hot=new THREE.PointLight(0xf08a96,0,14,2);scene.add(hot);
 
 /* shared shader for membranes and macrophages */
 const U={time:{value:0}};
@@ -187,22 +208,22 @@ vN=normalize(normalMatrix*normal);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
 const FS=`uniform vec3 uColor,uRim;uniform float uOpacity,uSolid;varying vec3 vN;varying vec3 vV;
 void main(){vec3 n=normalize(vN),v=normalize(vV);
 float f=pow(1.-abs(dot(n,v)),2.4);float l=max(dot(n,normalize(vec3(.35,.8,.45))),0.);
-vec3 c=uColor*(.25+.75*l)+uRim*f*1.25+vec3(1.)*pow(l,24.)*.22;
+vec3 c=mix(uColor*(.86+.2*l),uRim,clamp(f*1.15,0.,1.))+vec3(1.)*pow(l,24.)*.16;
 gl_FragColor=vec4(c,uOpacity*mix(.2+.8*f,1.,uSolid));}`;
 const shellMat=(seed,body,rimC,amp,solid)=>new THREE.ShaderMaterial({uniforms:{uTime:U.time,uSeed:{value:seed},uAmp:{value:amp},uColor:{value:new THREE.Color(body)},uRim:{value:new THREE.Color(rimC)},uOpacity:{value:.95},uSolid:{value:solid}},vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false});
 
 /* colours */
 const C=h=>new THREE.Color(h);
-const K={mBody:C('#0b5d6a'),mRim:C('#3ff0dc'),iBody:C('#6e1d14'),iRim:C('#ff7a3a'),dBody:C('#1a1f2c'),dRim:C('#4c556a'),
- nHe:C('#6a4cff'),nHeE:C('#3b1fd1'),nIn:C('#ff3b2f'),nInE:C('#c0140a'),nDe:C('#2a2430'),nDeE:C('#000000'),
- org:C('#ffffff'),orgDead:C('#3a3f4c'),vFree:C('#ffffff'),vIn:C('#b8584c'),imm:C('#a9b8d8'),immRim:C('#ffffff'),immTired:C('#4a5266')};
+const K={mBody:C('#a9bfe0'),mRim:C('#4f66b0'),iBody:C('#eda9b4'),iRim:C('#b8305a'),dBody:C('#cdb9a8'),dRim:C('#8a6a58'),
+ nHe:C('#6a7db4'),nHeE:C('#141b33'),nIn:C('#c2566f'),nInE:C('#3a0f1c'),nDe:C('#7a5a4b'),nDeE:C('#1c100b'),
+ org:C('#ffffff'),orgDead:C('#a08672'),vFree:C('#ffffff'),vIn:C('#d8a094'),imm:C('#f3c9a8'),immRim:C('#a8623f'),immTired:C('#cbb6a5')};
 
 /* environment */
 {
  const g=new THREE.PlaneGeometry(160,160);g.rotateX(-Math.PI/2);
  const m=new THREE.ShaderMaterial({uniforms:{},vertexShader:`varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec2 vP;void main(){float d=length(vP);vec3 c=mix(vec3(.05,.11,.18),vec3(.02,.035,.07),smoothstep(0.,26.,d));
- float s=sin(vP.x*1.7+sin(vP.y*.6)*2.)*sin(vP.y*1.3+sin(vP.x*.5)*2.);c+=vec3(.02,.06,.07)*smoothstep(.85,1.,s);gl_FragColor=vec4(c,1.);}`});
+ fragmentShader:`varying vec2 vP;void main(){float d=length(vP);vec3 c=mix(vec3(.918,.875,.847),vec3(.945,.910,.871),smoothstep(0.,22.,d));
+ float s=sin(vP.x*1.7+sin(vP.y*.6)*2.)*sin(vP.y*1.3+sin(vP.x*.5)*2.);c-=vec3(.02,.05,.045)*smoothstep(.85,1.,s);gl_FragColor=vec4(c,1.);}`});
  const p=new THREE.Mesh(g,m);p.position.y=-.82;scene.add(p);
 }
 let seed=20261212;
@@ -212,11 +233,11 @@ const rr=(a,b)=>a+(b-a)*rnd();
  const pts=[];
  for(let i=0;i<90;i++){let x=rr(-22,22),z=rr(-22,22),a=rr(0,6.28);for(let k=0;k<14;k++){const nx=x+Math.cos(a)*.9,nz=z+Math.sin(a)*.9;pts.push(x,-.74,z,nx,-.74,nz);x=nx;z=nz;a+=rr(-.5,.5);}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
- scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x2a7f96,transparent:true,opacity:.35})));
+ scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xb8967f,transparent:true,opacity:.5})));
 }
 const dust=(()=>{const n=1400,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=rr(-30,30);a[i*3+1]=rr(-.6,9);a[i*3+2]=rr(-30,30);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
- const p=new THREE.Points(g,new THREE.PointsMaterial({color:0x7fb2ff,size:.045,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(p);return p;})();
+ const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xa8623f,size:.04,transparent:true,opacity:.35,depthWrite:false}));scene.add(p);return p;})();
 
 /* virion geometry: faceted capsid with spike proteins */
 function merge(list){let pos=[],nor=[];for(const g0 of list){const g=g0.index?g0.toNonIndexed():g0;pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);}
@@ -232,7 +253,7 @@ const virGeo=(()=>{
   const tip=new THREE.SphereGeometry(.15,8,6);tip.translate(0,1.48,0);tip.applyMatrix4(m.makeRotationFromQuaternion(q));parts.push(tip);}
  return merge(parts);})();
 const MAXV=3200;
-const virMesh=new THREE.InstancedMesh(virGeo,new THREE.MeshStandardMaterial({color:0xff5a3c,emissive:0xff2a12,emissiveIntensity:.75,roughness:.42,metalness:.15,flatShading:true}),MAXV);
+const virMesh=new THREE.InstancedMesh(virGeo,new THREE.MeshStandardMaterial({color:0x5a2a1c,emissive:0x5c1c14,emissiveIntensity:.45,roughness:.42,metalness:.15,flatShading:true}),MAXV);
 virMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 for(let i=0;i<MAXV;i++)virMesh.setColorAt(i,K.vFree);
 virMesh.count=0;virMesh.frustumCulled=false;scene.add(virMesh);
@@ -244,13 +265,13 @@ const ORG=4;let orgMesh;
 function buildCells(){
  for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++){if(Math.abs(q+r)>R)continue;
   const c={q,r,pos:new THREE.Vector3(S*(q+r/2)+rr(-.12,.12),0,S*r*.866+rr(-.12,.12)),size:rr(.92,1.05),seed:rr(0,100)};
-  c.mem=new THREE.Mesh(memGeo,shellMat(c.seed,'#0b5d6a','#3ff0dc',.035,0));c.mem.renderOrder=2;
+  c.mem=new THREE.Mesh(memGeo,shellMat(c.seed,'#a9bfe0','#4f66b0',.035,0));c.mem.renderOrder=2;
   c.nuc=new THREE.Mesh(nucGeo,new THREE.MeshStandardMaterial({color:K.nHe,emissive:K.nHeE,emissiveIntensity:.55,roughness:.35}));
   c.nOff=new THREE.Vector3(rr(-.12,.12),rr(-.04,.06),rr(-.12,.12));
   c.orgs=[];for(let k=0;k<ORG;k++){const a=rr(0,6.28),d=rr(.5,.66);c.orgs.push({o:new THREE.Vector3(Math.cos(a)*d,rr(-.14,.14),Math.sin(a)*d),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(0,3),a,rr(0,3))),s:new THREE.Vector3(rr(.13,.19),rr(.055,.075),rr(.055,.075))});}
   scene.add(c.mem,c.nuc);cells.push(c);}
  cells.sort((a,b)=>a.pos.length()-b.pos.length());
- orgMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:0x39d39a,emissive:0x0f5a3f,emissiveIntensity:.6,roughness:.5}),cells.length*ORG);
+ orgMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:0xe6a37c,emissive:0x3a1c10,emissiveIntensity:.35,roughness:.5}),cells.length*ORG);
  orgMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<cells.length*ORG;i++)orgMesh.setColorAt(i,K.org);scene.add(orgMesh);
 }
 buildCells();
@@ -334,7 +355,7 @@ function step(dt){
 }
 function spawnImm(){
  const a=rr(0,6.28),m={pos:new THREE.Vector3(Math.cos(a)*15,1,Math.sin(a)*15),vel:new THREE.Vector3(),eaten:0,cap:Math.round(rr(14,22)),tired:false,ph:rr(0,6),fade:0,gulp:0};
- m.mesh=new THREE.Mesh(immGeo,shellMat(rr(0,50),'#a9b8d8','#ffffff',.13,.7));m.mesh.renderOrder=3;scene.add(m.mesh);imm.push(m);
+ m.mesh=new THREE.Mesh(immGeo,shellMat(rr(0,50),'#f3c9a8','#a8623f',.13,.7));m.mesh.renderOrder=3;scene.add(m.mesh);imm.push(m);
 }
 
 /* visuals */
@@ -395,7 +416,7 @@ function drawCamera(rdt){
 
 /* monitor */
 const ecgC=$('ecg'),ex=ecgC.getContext('2d');let ecgX=0,ecgPrev=null,ecgPh=0;
-function clearEcg(){ex.fillStyle='#070c18';ex.fillRect(0,0,ecgC.width,ecgC.height);}
+function clearEcg(){ex.clearRect(0,0,ecgC.width,ecgC.height);}
 function ecgWave(p){const g=(c,w,a)=>a*Math.exp(-((p-c)**2)/(2*w*w));return g(.16,.025,.11)+g(.36,.008,-.12)+g(.38,.011,1)+g(.405,.009,-.26)+g(.64,.045,.27);}
 const V={hr:72,spo:98,sys:118,dia:78,temp:36.9,rr:14,vl:1};
 let uiAcc=0;
@@ -411,11 +432,11 @@ function drawMonitor(rdt,sdt){
  /* ECG sweep */
  const W=ecgC.width,H=ecgC.height,dpr=W/Math.max(1,ecgC.clientWidth);
  if(W>0){ecgPh+=sdt*Math.max(0,V.hr)/60;const y=H*.72-ecgWave(ecgPh%1)*H*.6*(V.hr>2?1:0);
-  const nx=ecgX+rdt*95*dpr;ex.fillStyle='#070c18';ex.fillRect(ecgX,0,nx-ecgX+14*dpr,H);
-  ex.strokeStyle=deceased?'#ff4a3d':'#3dff9a';ex.lineWidth=1.8*dpr;ex.lineJoin='round';ex.beginPath();ex.moveTo(ecgX,ecgPrev??y);ex.lineTo(nx,y);ex.stroke();
+  const nx=ecgX+rdt*95*dpr;ex.clearRect(ecgX,0,nx-ecgX+14*dpr,H);
+  ex.strokeStyle=deceased?'#b8305a':'#3b2219';ex.lineWidth=1.3*dpr;ex.lineJoin='round';ex.beginPath();ex.moveTo(ecgX,ecgPrev??y);ex.lineTo(nx,y);ex.stroke();
   ecgX=nx;ecgPrev=y;if(ecgX>W){ecgX=0;ecgPrev=null;}}
  uiAcc+=rdt;if(uiAcc<.12)return;uiAcc=0;
- const hrEl=$('hr');hrEl.textContent=Math.round(V.hr);hrEl.style.color=deceased?'var(--red)':V.hr>110||V.hr<50?'#ffb347':'var(--green)';
+ const hrEl=$('hr');hrEl.textContent=Math.round(V.hr);hrEl.style.color=deceased?'var(--red)':V.hr>110||V.hr<50?'#a8501f':'var(--green)';
  $('spo').textContent=deceased?'--':Math.round(V.spo)+'%';$('spo').classList.toggle('flat',!deceased&&V.spo<90);
  $('bp').textContent=deceased&&V.sys<5?'--':Math.round(V.sys)+'/'+Math.round(V.dia);$('bp').classList.toggle('flat',V.sys<90);
  $('temp').textContent=V.temp.toFixed(1)+'°';$('temp').classList.toggle('flat',V.temp>38.4);
@@ -427,8 +448,8 @@ function drawMonitor(rdt,sdt){
  let s=0;if(ev.attach!==null)s=1;if(ev.inf!==null)s=2;if(ev.burst!==null)s=3;if(ev.burst!==null&&t>ev.burst+3.5)s=4;if(ev.immune!==null)s=5;if(d>=.35)s=6;if(deceased)s=7;
  if(s!==stageIdx){stageIdx=s;$('stTitle').innerHTML=`<span>${s+1}</span> ${STAGES[s][0].replace('&','&amp;')}`;$('stCap').textContent=STAGES[s][1];
   document.querySelectorAll('#steps li').forEach((li,i)=>{li.className=i<s?'past':i===s?'now':'';});}
- const st=deceased?['Deceased','#ff4a3d']:s<=2?['Incubation, no symptoms','#3dff9a']:s<=4?['Early symptoms','#ffd166']:d<.2?['Symptomatic','#ffb347']:d<.35?['Severe','#ff8a3d']:['Critical','#ff4a3d'];
- $('statusTxt').textContent=st[0];$('status').style.color=st[1];$('status').style.background=st[1]+'22';
+ const st=deceased?['Deceased','#b8305a']:s<=2?['Incubation, no symptoms','#3b2219']:s<=4?['Early symptoms','#7a5a12']:d<.2?['Symptomatic','#a8501f']:d<.35?['Severe','#a83a2a']:['Critical','#b8305a'];
+ $('statusTxt').textContent=st[0];$('status').style.color=st[1];$('status').style.background='none';
  if(deceased&&t-deadAt>1.5&&$('dead').hidden){$('dead').hidden=false;$('deadTxt').textContent=`Day ${(deadAt/5).toFixed(1)} after exposure · ${Math.round(nD/N*100)}% of tissue destroyed`;requestAnimationFrame(()=>$('dead').classList.add('show'));}
 }
 
@@ -457,7 +478,7 @@ function frame(now){
  let cx=0,cz=0,ni=0;for(const c of cells)if(c.state==='infected'){cx+=c.pos.x;cz+=c.pos.z;ni++;}
  if(ni){hot.position.set(cx/ni,2.2,cz/ni);}hot.intensity+=((ni?Math.min(2.4,.6+ni*.15):0)-hot.intensity)*.05;
  dust.rotation.y+=rdt*.01;
- if(deceased){dim=Math.min(1,dim+rdt*.25);canvas.style.filter=`saturate(${1-dim*.75}) brightness(${1-dim*.35})`;if(bloom)bloom.strength=.85-.5*dim;}
+ if(deceased){dim=Math.min(1,dim+rdt*.25);canvas.style.filter=`saturate(${1-dim*.75}) brightness(${1-dim*.06})`;if(bloom)bloom.strength=.85-.5*dim;}
  composer?composer.render():renderer.render(scene,camera);
  requestAnimationFrame(frame);
 }
