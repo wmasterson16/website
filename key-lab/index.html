@@ -3,16 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Key Lab ear trainer</title>
+<title>key lab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4ede5'/%3E%3Cg fill='none' stroke-width='2.2'%3E%3Ccircle cx='16' cy='16' r='12' stroke='%236b80c2'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%23dc7d93'/%3E%3Ccircle cx='16' cy='16' r='4' stroke='%233b2219'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300..700&family=Newsreader:opsz,wght@6..72,300..400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4efe8,#17090c);--ink:light-dark(#1c0d10,#f4e9e2);--mut:light-dark(#6d5a5d,#b49ea2);--acc:#e8432b;--sup:light-dark(#7a2233,#e2a4ac);--card:light-dark(#ebe2d7,#24111a);--line:light-dark(#d6c9bb,#3c222b);--ok:light-dark(#1d7448,#5fd39a);--bad:light-dark(#b8222a,#ff6f6f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f4ede5;--ink:#3b2219;--mut:#75564a;--acc:#b8305a;--sup:#e3e8f0;--card:transparent;--line:#3b221938;--ok:#3f7a5a;--bad:#b3392f;--pink:#b8305a;--blue:#5a70b5;--rose:#dc7d93}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Jost,"Century Gothic",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -40,7 +39,7 @@ nav button{flex:none;min-height:48px;padding:0 14px;font-weight:700;color:var(--
 nav button[aria-current=true]{color:var(--ink);border-color:var(--acc)}
 </style>
 <header><div class="wrap">
-  <h1>Key<span>Lab</span></h1>
+  <div><a class="home" href="/">wil masterson</a><h1>key lab</h1></div>
   <div class="chips"><div><b id="cToday">0</b>/<span id="cGoal">50</span> XP today</div><div><b id="cStreak">0</b>day streak</div><div><b id="cXp">0</b>total XP</div></div>
 </div></header>
 <nav><div class="wrap" id="tabs"></div></nav>
@@ -79,10 +78,10 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
 .stage{background:var(--sup);color:var(--bg);border-radius:24px;padding:24px;display:grid;gap:16px;justify-items:center;text-align:center}
 .stage h3{font-size:clamp(26px,5vw,40px)}
-.play{width:112px;height:112px;border-radius:50%;background:var(--acc);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(232,67,43,.25)}
+.play{width:112px;height:112px;border-radius:50%;background:var(--acc);display:grid;place-items:center;box-shadow:0 0 0 10px #dc7d9340}
 .play svg{width:44px;height:44px;fill:#fff;margin-left:6px}
 .play.on{animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(232,67,43,.12)}}
+@keyframes pulse{50%{box-shadow:0 0 0 18px #dc7d931f}}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .stage .btn.ghost{color:var(--bg);box-shadow:inset 0 0 0 2px currentColor}
 .ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
@@ -116,6 +115,73 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .set select{min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:500}
 .set .ck{display:flex;gap:10px;align-items:center;font-weight:500}.set .ck input{width:22px;height:22px;accent-color:var(--acc)}
 </style>
+
+<style>
+/* the look of wilmasterson.com: tan paper, thin rules, serif headings, underlined actions */
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:300;letter-spacing:-.03em}
+b,strong,summary{font-weight:500}
+#lines{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html{background:var(--bg)}body{background:none}
+.home{color:inherit;text-decoration:none;font:400 17px/1 Jost,sans-serif}.home:hover{color:var(--pink)}
+.wrap{max-width:1060px;padding:0 clamp(18px,3vw,44px)}
+.set .ck input{flex:none}main.wrap{padding-block:38px 80px}.set{align-content:start}.hero{gap:24px clamp(28px,6vw,80px);align-items:start}
+header{background:none;color:var(--ink)}
+header .wrap{align-items:flex-end;padding-block:20px 18px}
+header h1{font-size:clamp(46px,6.4vw,84px);letter-spacing:-.04em;margin-top:16px}
+.chips{font-weight:400;font-size:17px;gap:6px 26px;color:var(--mut)}.chips b{font-size:25px;color:var(--ink);font-weight:400}
+nav{background:color-mix(in srgb,var(--bg) 92%,transparent);border-block:1px solid var(--line)}
+nav .wrap{gap:26px}nav button{padding:0;font-weight:400;font-size:18px;border-bottom:0}
+nav button[aria-current=true]{box-shadow:inset 0 -2px var(--ink)}nav button:hover{color:var(--pink)}
+.btn{border-radius:0;background:none;color:var(--ink);font-weight:400;font-size:20px;padding:8px 0;margin-right:18px;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1.5px}
+.btn.ghost{box-shadow:none!important;font-size:18px;text-decoration-thickness:1px}
+.btn:hover:not(:disabled){color:var(--pink)}
+.today{background:none;color:var(--ink);border-radius:0;padding:10px 0;min-height:290px}
+.today p{font-weight:400!important}
+.today h2{font-size:clamp(38px,5.4vw,66px)}
+.today .btn{background:none;color:var(--ink);padding-inline:0;font-size:25px}
+.goal,.bar,.acc .b{height:2px;border-radius:0;background:var(--line);overflow:visible}
+.goal i,.bar i,.acc .b i{height:4px;margin-top:-1px;background:var(--rose);position:relative;top:-1px}
+.mlist,.lv{gap:0;border-top:1px solid var(--line)}
+.mrow,.lvrow{border-radius:0;background:none;border-bottom:1px solid var(--line);padding:13px 0}
+.mrow strong{font-weight:400;font-size:21px}.mrow:hover strong{color:var(--pink)}
+.lvrow .t strong,.lvrow .t b{font-weight:500}
+.pips{gap:5px}.pips i{width:8px;height:8px;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px var(--mut)}.pips i.on{background:var(--rose);box-shadow:none}
+.chipset{gap:2px 22px}
+.chip{border-radius:0;box-shadow:none;padding:6px 0;font-weight:400;color:var(--mut)}
+.chip[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inset 0 -2px var(--rose)}
+details{border-radius:0;border-block:1px solid var(--line);padding:12px 0}
+.stage{background:none;color:var(--ink);border-radius:0;border-block:1px solid var(--line);padding:30px 0}
+.stage .btn.ghost{color:var(--ink)}
+.stage .btn{margin-inline:9px}
+.play{background:none;box-shadow:inset 0 0 0 1.5px var(--ink),0 0 0 9px #dc7d9326,0 0 0 18px #6b80c21c}
+.play svg{fill:var(--ink)}
+.play:hover svg{fill:var(--pink)}
+.ans{gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.ans button{border-radius:0;font-weight:400;font-size:20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:68px}
+.ans button:hover:not(:disabled){background:#dc7d9326}
+.ans button small{font-size:14.5px}
+.fb{border-radius:0;padding:4px 0}.fb h3{font-size:36px}
+.trtop h2{font-size:30px}
+.wk{background:#fffaf4;color:var(--mut);border:1px solid #3b221966;border-left-width:0;border-radius:0;font-size:14px}.wk:first-child{border-left-width:1px}
+.bk{background:var(--ink);border-radius:0}
+.wk.on{background:#f1bcc6}.bk.on{background:var(--rose)}
+.wk:active{background:#d5deec}.bk:active{background:var(--blue)}
+.sum .big{font-family:Newsreader,Georgia,serif;font-weight:300;letter-spacing:-.05em;color:var(--ink)}
+.panel{border-radius:0;background:none;border-top:1px solid var(--line);padding:16px 0 20px}.grid2{gap:10px 44px}
+.panel h3{font-size:28px}.panel h3 span{font-family:Jost,sans-serif;letter-spacing:0;font-weight:400!important}
+.acc,.days div{font-size:15px}
+.days i{border-radius:0;background:var(--rose)}
+.set label{font-weight:400;color:var(--mut)}.set select{color:var(--ink);border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;padding:6px 0;font-weight:400;font-size:19px}.set .ck{color:var(--ink);font-weight:400}
+</style>
+<canvas id="lines" aria-hidden="true"></canvas>
+<script>
+/* still contour lines behind the page, the same family as the home page. Drawn once per size. */
+{const c=document.getElementById('lines'),g=c.getContext('2d'),RUN=[[168,98,63],[230,163,124],[220,125,147],[168,132,184],[107,128,194],[159,186,219]];
+const draw=()=>{const W=innerWidth,H=innerHeight,d=Math.min(2,devicePixelRatio||1);c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);
+ for(const [x,y,q] of [[W*.92,H*.12,'241,196,203'],[W*.72,H*.62,'190,207,232']]){const G=g.createRadialGradient(x,y,0,x,y,H*.75);G.addColorStop(0,`rgba(${q},.55)`);G.addColorStop(1,`rgba(${q},0)`);g.fillStyle=G;g.fillRect(0,0,W,H)}
+ const X=W*.95,Y=H*.24,n=34;g.lineWidth=1;for(let i=1;i<=n;i++){const t=i/n*(RUN.length-1.001),a=RUN[t|0],b=RUN[(t|0)+1],r=i*Math.max(W,H)*.031;g.strokeStyle=`rgba(${a.map((v,k)=>v+(b[k]-v)*(t%1)|0)},${.42*(1-i/n)+.05})`;g.beginPath();for(let k=0;k<=120;k++){const h=k/120*Math.PI*2,x=X+Math.cos(h)*r,y=Y+Math.sin(h)*r*.74;g.lineTo(x+52*(Math.sin(y*.0088+x*.0021+1.1)+.45*Math.sin(x*.0074-y*.0046)),y+52*(Math.sin(x*.0068+y*.0031+2.6)+.5*Math.cos(x*.0123)))}g.stroke()}};
+draw();addEventListener('resize',draw)}
+</script>
 
 <script>
 {
