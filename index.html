@@ -13,7 +13,7 @@
 <style>
 :root{color-scheme:light;--bg:#f4ede5;--ink:#3b2219;--soft:#7a5a4b;--pink:#c9607a;--blue:#5a70b5}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;background:var(--bg)}
+html{overscroll-behavior-y:none;scroll-behavior:smooth;background:var(--bg)}
 body{margin:0;color:var(--ink);font:400 18px/1.5 Jost,"Century Gothic",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:400;line-height:1.04;letter-spacing:-.025em;margin:0;text-wrap:balance}
 h2{font-size:clamp(42px,5.4vw,82px)}
@@ -86,42 +86,43 @@ p{margin:0}a{color:inherit}
 </style>
 <section class="s" id="life" data-s="my story"><div>
   <h2 class="vh">My story</h2>
-  <p id="ch"><span>I grew up in York, just down the coast, playing lacrosse and teaching surfing.</span> <span>Lacrosse took me to Bates, where I studied psychology because I’ve always been fascinated by how humans think.</span> <span>A master’s in analytics gave me another way to explore it.</span> <span>Now I do that for a living at Wyman’s, and I spend my own time surfing and creating.</span></p>
+  <p id="ch"><span>I grew up in York, just down the coast, playing lacrosse and teaching surfing.</span> <span>I’ve always been fascinated by why people do things,</span> <span>so I studied psychology and analytics.</span> <span>Now I do this for a living and build stuff in my free time.</span></p>
   <a class="go" href="#resume" data-resume>See my full resume</a>
 </div></section>
 
 <section class="s" id="projects" data-s="lines"><div>
   <h2>lines</h2>
   <p class="big">I got tired of paying to check the surf, so I built my own report. It turns NOAA data into waves you can watch, for nine beaches in southern Maine.</p>
-  <a class="go" href="surf/">Open lines</a>
+  <a class="go" href="/lines/">Open lines</a>
 </div></section>
 
-<section class="s" id="luhviz" data-s="luh viz"><div>
-  <h2>luh viz</h2>
-  <p class="big">My music needed something to look at. Luh viz finds the shapes hiding in a photo and moves them to the beat.</p>
-  <a class="go" href="luh-viz/">Open luh viz</a>
+<section class="s" id="photo" data-s="photo visualizer"><div>
+  <h2>photo visualizer</h2>
+  <p class="big">My music needed something to look at. This finds the shapes hiding in a photo and moves them to the beat.</p>
+  <a class="go" href="/photo-visualizer/">Open photo visualizer</a>
 </div></section>
 
 <section class="s" id="keylab" data-s="key lab"><div>
   <h2>key lab</h2>
   <p class="big">Better beats start with a better ear, so I built something to train mine. Tap a note on the circle to hear its chord.</p>
-  <a class="go" href="key-lab/">Open key lab</a>
+  <a class="go" href="/key-lab/">Open key lab</a>
 </div></section>
 
 <section class="s" id="family" data-s="family tree"><div>
   <h2>family tree</h2>
   <p class="big">Then I pointed the same curiosity at my own family: almost 400 people, 14 generations, back to around 1580.</p>
-  <p class="meta">Private to family, with a public demo on the way.</p>
+  <a class="go" href="/family-tree/">Open family tree</a>
+  <p class="meta">Family has the password. A public demo is on the way.</p>
 </div></section>
 
 <section class="s" id="outbreak" data-s="outbreak"><div>
   <h2>outbreak</h2>
   <p class="big">And sometimes I just want to see how a thing works. Here, an invented virus enters one cell, and you watch what follows in 3D.</p>
-  <a class="go" href="outbreak/">Open outbreak</a>
+  <a class="go" href="/outbreak/">Open outbreak</a>
 </div></section>
 
 <style>
-#contact{min-height:125svh;padding:19svh clamp(18px,3vw,44px) 0}
+#contact{min-height:100svh;padding:19svh clamp(18px,3vw,44px) 0}
 #contact h2{font-size:clamp(64px,10vw,150px)}
 .lead{font-size:clamp(21px,2vw,30px);line-height:1.32;max-width:25em;margin-top:18px}
 .ways{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 34px;margin-top:22px;padding:0;list-style:none}
@@ -171,7 +172,7 @@ p{margin:0}a{color:inherit}
 {
 /* ---------- EDIT ME: links. Rows left as '' stay hidden until you fill them in. ---------- */
 const ME={email:'hello@wilmasterson.com',LinkedIn:'https://www.linkedin.com/in/wilmasterson',Instagram:'https://www.instagram.com/hesoesoteric',YouTube:'',Substack:''};
-const NAME={"wil": ["M-2 -460 219 31 361 -268 507 31 729 -460H599L495 -196L360 -495L231 -197L127 -460ZM783 -640Q783 -610 805 -590Q826 -570 857 -570Q887 -570 909 -590Q931 -610 931 -640Q931 -671 909 -690Q887 -710 857 -710Q826 -710 805 -690Q783 -671 783 -640ZM797 -460V0H916V-460ZM1053 -780V0H1174V-780Z", 1236], "masterson": ["M737 -294Q737 -350 722 -389Q706 -429 674 -450Q642 -470 591 -470Q545 -470 508 -450Q471 -429 446 -390Q431 -429 398 -450Q365 -470 314 -470Q269 -470 236 -450Q204 -430 184 -392V-460H66V0H184V-280Q184 -311 194 -333Q205 -355 224 -366Q243 -378 268 -378Q305 -378 322 -353Q339 -329 339 -280V0H460V-280Q460 -311 471 -333Q481 -355 500 -366Q519 -378 545 -378Q582 -378 599 -353Q616 -329 616 -280V0H737ZM947 -143Q947 -163 957 -178Q966 -192 986 -200Q1006 -208 1038 -208Q1076 -208 1110 -198Q1144 -188 1172 -167V-225Q1162 -237 1140 -250Q1118 -263 1084 -273Q1051 -282 1006 -282Q920 -282 873 -243Q825 -203 825 -137Q825 -90 848 -57Q870 -24 907 -7Q944 10 987 10Q1029 10 1067 -5Q1105 -20 1130 -50Q1155 -80 1155 -124L1139 -184Q1139 -150 1124 -125Q1109 -101 1083 -88Q1058 -76 1028 -76Q1005 -76 986 -83Q968 -91 958 -106Q947 -122 947 -143ZM904 -334Q914 -341 935 -351Q956 -361 984 -369Q1013 -376 1045 -376Q1066 -376 1083 -372Q1101 -368 1114 -359Q1126 -350 1133 -336Q1139 -322 1139 -302V0H1257V-326Q1257 -373 1231 -405Q1206 -438 1161 -455Q1116 -472 1058 -472Q993 -472 942 -454Q891 -436 858 -417ZM1397 -156 1334 -82Q1358 -57 1389 -34Q1420 -12 1461 2Q1501 15 1549 15Q1626 15 1671 -23Q1716 -62 1716 -130Q1716 -172 1697 -198Q1678 -224 1646 -242Q1615 -259 1577 -274Q1548 -286 1525 -295Q1502 -305 1489 -316Q1476 -328 1476 -344Q1476 -362 1489 -371Q1503 -380 1526 -380Q1559 -380 1592 -363Q1626 -346 1650 -319L1708 -392Q1687 -415 1659 -432Q1631 -449 1597 -460Q1563 -470 1524 -470Q1480 -470 1443 -456Q1406 -442 1384 -414Q1362 -385 1362 -344Q1362 -302 1382 -274Q1402 -247 1432 -230Q1462 -214 1493 -202Q1526 -191 1548 -181Q1571 -170 1583 -157Q1595 -144 1595 -125Q1595 -104 1580 -92Q1565 -80 1538 -80Q1517 -80 1494 -88Q1471 -96 1447 -113Q1423 -130 1397 -156ZM1743 -460V-356H2018V-460ZM1822 -620V0H1939V-620ZM2295 10Q2377 10 2435 -22Q2494 -54 2530 -118L2425 -154Q2405 -119 2373 -102Q2341 -85 2298 -85Q2258 -85 2230 -102Q2203 -120 2188 -153Q2174 -186 2174 -233Q2175 -282 2189 -315Q2203 -348 2230 -365Q2257 -382 2296 -382Q2328 -382 2352 -368Q2376 -354 2390 -329Q2403 -303 2403 -268Q2403 -261 2400 -251Q2396 -241 2392 -234L2426 -280H2123V-203H2532Q2532 -208 2533 -217Q2533 -227 2533 -236Q2533 -309 2505 -362Q2478 -414 2425 -442Q2373 -470 2298 -470Q2223 -470 2168 -441Q2112 -411 2082 -357Q2052 -303 2052 -230Q2052 -158 2082 -104Q2112 -50 2167 -20Q2222 10 2295 10ZM2749 -460H2630V0H2749ZM2885 -333 2941 -435Q2926 -453 2904 -462Q2882 -471 2857 -471Q2821 -471 2788 -446Q2755 -420 2734 -378Q2713 -335 2713 -280L2749 -250Q2749 -283 2757 -307Q2765 -331 2782 -344Q2799 -358 2825 -358Q2845 -358 2858 -351Q2871 -345 2885 -333ZM3030 -156 2967 -82Q2991 -57 3022 -34Q3053 -12 3094 2Q3134 15 3182 15Q3259 15 3304 -23Q3349 -62 3349 -130Q3349 -172 3330 -198Q3311 -224 3279 -242Q3248 -259 3210 -274Q3181 -286 3158 -295Q3135 -305 3122 -316Q3109 -328 3109 -344Q3109 -362 3122 -371Q3136 -380 3159 -380Q3192 -380 3225 -363Q3259 -346 3283 -319L3341 -392Q3320 -415 3292 -432Q3264 -449 3230 -460Q3196 -470 3157 -470Q3113 -470 3076 -456Q3039 -442 3017 -414Q2995 -385 2995 -344Q2995 -302 3015 -274Q3035 -247 3065 -230Q3095 -214 3126 -202Q3159 -191 3181 -181Q3204 -170 3216 -157Q3228 -144 3228 -125Q3228 -104 3213 -92Q3198 -80 3171 -80Q3150 -80 3127 -88Q3104 -96 3080 -113Q3056 -130 3030 -156ZM3404 -230Q3404 -159 3437 -105Q3470 -51 3528 -20Q3585 10 3656 10Q3729 10 3786 -20Q3843 -51 3876 -105Q3909 -159 3909 -230Q3909 -302 3876 -356Q3843 -410 3786 -440Q3729 -470 3656 -470Q3585 -470 3528 -440Q3470 -410 3437 -356Q3404 -302 3404 -230ZM3528 -230Q3528 -271 3545 -302Q3562 -333 3591 -350Q3620 -367 3656 -367Q3693 -367 3722 -350Q3751 -333 3768 -302Q3785 -271 3785 -230Q3785 -189 3768 -159Q3751 -128 3722 -111Q3693 -94 3656 -94Q3620 -94 3591 -111Q3562 -128 3545 -159Q3528 -189 3528 -230ZM4301 -280V0H4425V-294Q4425 -376 4385 -423Q4344 -470 4264 -470Q4216 -470 4181 -450Q4147 -429 4125 -390V-460H4004V0H4125V-280Q4125 -310 4137 -332Q4149 -354 4170 -366Q4192 -378 4221 -378Q4262 -378 4282 -353Q4301 -328 4301 -280Z", 4488], "asc": 780, "sp": 345};
+const NAME={"wil": ["M9 -460 188 27 324 -356 468 27 647 -460H589L465 -103L323 -487L191 -104L67 -460ZM765 -668Q765 -653 776 -642Q787 -631 802 -631Q818 -631 828 -642Q839 -653 839 -668Q839 -684 828 -694Q818 -705 802 -705Q787 -705 776 -694Q765 -684 765 -668ZM776 -460V0H828V-460ZM1027 -780V0H1079V-780Z", 1158], "masterson": ["M665 -302Q665 -354 649 -392Q634 -430 604 -450Q574 -470 531 -470Q485 -470 447 -442Q409 -414 389 -364Q378 -413 346 -442Q314 -470 264 -470Q219 -470 184 -443Q149 -416 131 -367V-460H79V0H131V-280Q131 -321 147 -353Q163 -385 191 -403Q218 -421 252 -421Q300 -421 323 -388Q346 -356 346 -296V0H398V-280Q398 -321 414 -353Q430 -385 458 -403Q485 -421 519 -421Q567 -421 590 -388Q613 -356 613 -296V0H665ZM861 -138Q861 -173 877 -195Q893 -217 921 -228Q950 -239 989 -239Q1031 -239 1070 -228Q1108 -216 1142 -192V-225Q1133 -234 1112 -247Q1091 -260 1059 -270Q1026 -281 981 -281Q901 -281 854 -242Q808 -203 808 -136Q808 -87 830 -55Q852 -23 888 -6Q924 10 963 10Q1003 10 1042 -7Q1081 -24 1107 -59Q1133 -94 1133 -148L1121 -192Q1121 -141 1101 -106Q1081 -71 1048 -53Q1016 -35 977 -35Q945 -35 919 -46Q892 -58 876 -81Q861 -104 861 -138ZM863 -376Q876 -386 896 -397Q915 -408 942 -416Q969 -424 1003 -424Q1036 -424 1059 -415Q1082 -406 1096 -391Q1109 -376 1115 -358Q1121 -339 1121 -319V0H1173V-326Q1173 -372 1153 -404Q1133 -436 1096 -453Q1059 -470 1007 -470Q946 -470 904 -452Q863 -433 837 -415ZM1345 -131 1303 -107Q1313 -78 1334 -51Q1356 -24 1392 -7Q1427 10 1475 10Q1541 10 1582 -28Q1624 -65 1624 -125Q1624 -164 1604 -189Q1585 -214 1554 -231Q1522 -248 1485 -262Q1457 -272 1432 -283Q1407 -294 1392 -311Q1377 -329 1377 -356Q1377 -389 1401 -406Q1424 -423 1458 -423Q1504 -423 1533 -401Q1562 -379 1578 -349L1621 -375Q1609 -401 1587 -422Q1565 -443 1534 -456Q1503 -469 1464 -469Q1428 -469 1397 -456Q1365 -444 1346 -418Q1326 -392 1326 -353Q1326 -312 1346 -286Q1365 -261 1395 -246Q1425 -231 1457 -219Q1487 -209 1513 -197Q1539 -184 1555 -166Q1571 -147 1571 -119Q1571 -81 1545 -59Q1520 -38 1478 -38Q1442 -38 1416 -51Q1389 -64 1372 -85Q1355 -106 1345 -131ZM1709 -460V-411H1911V-460ZM1784 -620V0H1836V-620ZM2202 10Q2271 10 2323 -19Q2374 -47 2413 -107L2371 -134Q2340 -85 2300 -62Q2261 -39 2208 -39Q2158 -39 2120 -63Q2083 -87 2062 -131Q2042 -175 2042 -234Q2042 -292 2063 -334Q2084 -377 2122 -400Q2159 -424 2210 -424Q2254 -424 2289 -403Q2324 -382 2344 -345Q2365 -308 2365 -261Q2365 -253 2362 -244Q2360 -236 2358 -231L2380 -262H2022V-217H2419Q2420 -222 2420 -229Q2421 -236 2421 -242Q2421 -309 2394 -361Q2368 -412 2320 -441Q2273 -470 2210 -470Q2145 -470 2095 -440Q2045 -409 2017 -355Q1989 -301 1989 -231Q1989 -161 2016 -106Q2044 -52 2092 -21Q2140 10 2202 10ZM2621 -460H2569V0H2621ZM2774 -399 2803 -442Q2787 -457 2767 -464Q2748 -470 2726 -470Q2690 -470 2661 -445Q2631 -420 2614 -378Q2597 -335 2597 -280H2621Q2621 -319 2630 -351Q2639 -383 2659 -402Q2680 -421 2714 -421Q2732 -421 2746 -416Q2759 -410 2774 -399ZM2920 -131 2878 -107Q2888 -78 2909 -51Q2931 -24 2967 -7Q3002 10 3050 10Q3116 10 3157 -28Q3199 -65 3199 -125Q3199 -164 3179 -189Q3160 -214 3129 -231Q3097 -248 3060 -262Q3032 -272 3007 -283Q2982 -294 2967 -311Q2952 -329 2952 -356Q2952 -389 2976 -406Q2999 -423 3033 -423Q3079 -423 3108 -401Q3137 -379 3153 -349L3196 -375Q3184 -401 3162 -422Q3140 -443 3109 -456Q3078 -469 3039 -469Q3003 -469 2972 -456Q2940 -444 2921 -418Q2901 -392 2901 -353Q2901 -312 2921 -286Q2940 -261 2970 -246Q3000 -231 3032 -219Q3062 -209 3088 -197Q3114 -184 3130 -166Q3146 -147 3146 -119Q3146 -81 3120 -59Q3095 -38 3053 -38Q3017 -38 2991 -51Q2964 -64 2947 -85Q2930 -106 2920 -131ZM3314 -230Q3314 -161 3345 -106Q3376 -52 3430 -21Q3483 10 3550 10Q3617 10 3671 -21Q3724 -52 3755 -106Q3786 -161 3786 -230Q3786 -300 3755 -354Q3724 -408 3671 -439Q3617 -470 3550 -470Q3483 -470 3430 -439Q3376 -408 3345 -354Q3314 -300 3314 -230ZM3367 -230Q3367 -286 3391 -329Q3415 -372 3456 -397Q3498 -421 3550 -421Q3602 -421 3644 -397Q3685 -372 3709 -329Q3733 -285 3733 -230Q3733 -174 3709 -131Q3685 -88 3644 -64Q3602 -39 3550 -39Q3498 -39 3456 -64Q3415 -88 3391 -131Q3367 -174 3367 -230ZM4229 -296V0H4281V-302Q4281 -379 4243 -424Q4205 -470 4133 -470Q4082 -470 4044 -442Q4005 -414 3986 -364V-460H3934V0H3986V-280Q3986 -320 4003 -352Q4021 -384 4051 -402Q4082 -421 4121 -421Q4177 -421 4203 -388Q4229 -355 4229 -296Z", 4360], "asc": 780, "sp": 375};
 const ME_MAP=[-120.1,219.1,-128.9,212.1,-128.9,206.2,-127.4,202.6,-137.8,191.6,-140,187,-138,178.3,-139,177.5,-137.5,169.9,-139,167.9,-140.3,141.1,-140.3,133.4,-143.1,59.4,-146.9,-5.6,-141.6,-6.9,-141.6,-9.7,-135.2,-6.2,-135.5,-2.9,-133.7,0.8,-130.9,2.1,-127.7,-5.2,-127.2,-12.6,-128.7,-15,-125.6,-18.1,-123.6,-17.9,-120.6,-14.1,-115.3,-13.3,-115,-16.7,-121.1,-23.8,-121.3,-26.5,-115.8,-35.7,-112.2,-38.1,-109.4,-41.8,-107.4,-41.7,-103.6,-45.2,-97.6,-48.5,-99.8,-54.6,-94.5,-60.2,-88.7,-64.1,-87.4,-68.9,-89.2,-71.3,-92.8,-71.3,-92.8,-77,-90.2,-80.2,-92.2,-81.4,-88.5,-85.8,-87.2,-89.8,-91,-93.6,-86.9,-103.4,-84.9,-105,-85.2,-108.2,-80.9,-110.9,-77.3,-116,-74.5,-116.7,-70.2,-144.5,-15.9,-221,-12.6,-220.7,-5.8,-217.4,-3,-217.8,-3.7,-212.8,-3.5,-200.7,-2.5,-199.1,6.9,-192.9,13.2,-196.6,19.8,-199.1,26.9,-199.3,29.7,-203.8,37.2,-204.7,43.6,-203.7,43.6,-209,47.6,-211,53.9,-210.5,59.8,-207.4,60.8,-204.6,69.1,-198.8,78.2,-187.5,78.2,-186.2,85.3,-181.8,85.3,-135,86.1,-75.4,85.8,-69.3,88.1,-66.8,84.3,-63.4,87.8,-57.4,84,-54.5,84.3,-42.8,90.1,-41.2,90.9,-43,93.4,-38.1,98.2,-35.7,105.8,-33.7,109.3,-35.3,111.3,-30,111.6,-25.2,108.3,-25.9,105.5,-24,107.3,-18.1,111.3,-12.7,109.1,-6.4,106.5,-2.9,112.4,7,112.4,9,116.9,12.5,120.2,10,120.5,6.1,125,8.7,129.8,8.9,133.1,13.7,134.6,18.1,132.6,19.3,135.1,22.1,138.2,30.5,141.9,33.8,142.2,43.9,139.2,48.2,136.6,48,135.6,50.8,127.5,60.5,121.5,62.6,122.5,64.5,118.7,65.2,120.2,61.6,119.2,54.3,112.4,56.9,115.4,61.8,112.4,65.5,109.6,64.4,106.3,69.4,103,67.9,100.5,68.9,101,71.9,105,75.3,99.5,80.2,96.2,76.3,94.7,71.4,91.4,72.2,90.6,75.5,88.6,75.3,86.8,70.2,85,75.5,82.8,76.7,80.7,83.1,79,81.4,77.5,85.6,76.4,82,71.4,86.3,70.1,84,67.1,91.9,63,88.6,63,85.5,60.5,87.3,57.7,86.5,58.2,92.2,54.2,98.3,57,101.1,48.1,102.5,42.3,99.7,38.3,90.5,39.8,88.1,45.3,85.7,43.1,81.9,39.8,84.9,40.3,81.1,37.7,81.3,38,87.2,36.7,87.2,36.7,81.7,30.7,86.5,31.9,89.5,30.4,93.2,34,99,33.2,102.8,27.4,109.4,29.7,110.4,26.6,113,29.4,117.9,28.1,123.8,24.1,124.6,23.3,117.3,24.8,117,24.1,112.3,19.8,108.4,18.8,102.9,22.6,98.5,17.8,95.1,19.3,92.9,16.8,92,12.2,93.8,12.5,84.1,15.2,80.3,15.5,76,13.7,74.8,12,78.8,8.4,82.2,5.6,79.4,3.9,82.1,0.1,82.5,3.6,89.4,2.8,93.5,-0.2,95.5,-2.7,101.6,-3.7,107.8,-7,114.5,-2.2,117.1,-5.5,119.5,-3,124.4,-5.5,127.7,-12.3,127.3,-15.6,133.5,-19.4,133.6,-19.9,138.6,-22.7,139.3,-22.7,134.9,-20.9,131.7,-23.2,130.4,-24,133,-27,134.1,-25.7,128.5,-30.3,129.3,-30,133.8,-34.1,136.9,-35.3,141.2,-38.4,136.8,-38.9,140.9,-42.7,143.6,-45.7,141.4,-46.5,147.1,-49.8,142.7,-53,150.6,-58.9,152.9,-60.1,154.5,-61.4,147.4,-65.4,147,-69.2,150.6,-70.5,153.9,-75.6,153.6,-77.3,157.8,-82.4,157.5,-84.9,161.7,-85.7,166,-84.4,168.5,-86.4,171.2,-89.7,168.7,-95.3,171.4,-97.6,175.3,-96,181.1,-98.1,184.8,-100.6,186.1,-99.8,188.9,-103.4,191,-106.9,190.6,-109.4,192.8,-112.2,201.2,-111,202.8,-114.5,209.7,-114.3,211.6,-117.8,217.9,-120.1,219.1];
 
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
@@ -189,7 +190,7 @@ const resample=(p,n)=>{const m=p.length/2,d=[0];for(let i=1;i<m;i++)d[i]=d[i-1]+
 const align=(p,cx,cy)=>{let m=p.length/2-1,a=0,b=0,best=9;for(let i=0;i<m;i++){a+=p[2*i]*p[2*i+3]-p[2*i+2]*p[2*i+1];const q=Math.abs(Math.atan2(p[2*i]-cx,cy-p[2*i+1]));if(q<best){best=q;b=i}}const o=[];for(let i=0;i<=m;i++){const k=((a>0?b+i:b-i)%m+m)%m;o.push(p[2*k],p[2*k+1])}return o};
 const edt=(f,w,h)=>{const n=Math.max(w,h),v=new Int32Array(n),z=new Float64Array(n+1),g=new Float64Array(n),one=(o,s,n)=>{for(let i=0;i<n;i++)g[i]=f[o+i*s];let k=0;v[0]=0;z[0]=-1e20;z[1]=1e20;for(let q=1;q<n;q++){let s2;do{const r=v[k];s2=(g[q]+q*q-g[r]-r*r)/(2*q-2*r)}while(s2<=z[k]&&--k>-1);k++;v[k]=q;z[k]=s2;z[k+1]=1e20}k=0;for(let q=0;q<n;q++){while(z[k+1]<q)k++;const r=v[k];f[o+q*s]=(q-r)*(q-r)+g[r]}};
  for(let x=0;x<w;x++)one(x,w,h);for(let y=0;y<h;y++)one(y*w,1,w);return f};
-const field=(paint,X,Y,FW,FH,s,amp)=>{const w=Math.ceil(FW/s),h=Math.ceil(FH/s),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.scale(1/s,1/s);g.translate(-X,-Y);paint(g);const a=g.getImageData(0,0,w,h).data,o=new Float64Array(w*h),n=new Float64Array(w*h);for(let i=0;i<w*h;i++){const t=a[4*i+3]>127;o[i]=t?0:1e9;n[i]=t?1e9:0}edt(o,w,h);edt(n,w,h);const d=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,e=(Math.sqrt(o[i])-Math.sqrt(n[i]))*s;d[i]=x&&y&&x<w-1&&y<h-1?e+wob(x*s,y*s)*Math.min(Math.abs(e)*.16,amp):1e5}
+const field=(paint,X,Y,FW,FH,s,amp,loose=.16)=>{const w=Math.ceil(FW/s),h=Math.ceil(FH/s),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.scale(1/s,1/s);g.translate(-X,-Y);paint(g);const a=g.getImageData(0,0,w,h).data,o=new Float64Array(w*h),n=new Float64Array(w*h);for(let i=0;i<w*h;i++){const t=a[4*i+3]>127;o[i]=t?0:1e9;n[i]=t?1e9:0}edt(o,w,h);edt(n,w,h);const d=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,e=(Math.sqrt(o[i])-Math.sqrt(n[i]))*s;d[i]=x&&y&&x<w-1&&y<h-1?e+wob(x*s,y*s)*Math.min(Math.abs(e)*loose,amp):1e5}
  return {d,w,h,s,X,Y}};
 const contour=(F,l)=>{const {d,w,h,s,X,Y}=F,adj=new Map(),add=(a,b)=>{(adj.get(a)||adj.set(a,[]).get(a)).push(b);(adj.get(b)||adj.set(b,[]).get(b)).push(a)};
  for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const i=y*w+x,a=d[i]<l,b=d[i+1]<l,c=d[i+w+1]<l,e=d[i+w]<l;if(a===b&&b===c&&c===e)continue;const q=[];if(a!==b)q.push(2*i);if(b!==c)q.push(2*(i+1)+1);if(c!==e)q.push(2*(i+w));if(e!==a)q.push(2*i+1);add(q[0],q[1]);if(q.length>2)add(q[2],q[3])}
@@ -208,9 +209,9 @@ const build=()=>{const F=fig();ST=[];seed=7;
   const parts=two?[[NAME.wil[0],x0,cy-as*.2*k],[NAME.masterson[0],x0,cy+as*.88*k]]:[[NAME.wil[0],x0,cy+as*.42*k],[NAME.masterson[0],x0+(wW+NAME.sp)*k,cy+as*.42*k]];
   nameP=new Path2D();const loops=[],svg=document.createElementNS('http://www.w3.org/2000/svg','path');
   for(const [d,x,y] of parts){nameP.addPath(new Path2D(d),new DOMMatrix([k,0,0,k,x,y]));for(const q of d.match(/M[^M]+/g)){svg.setAttribute('d',q);const T=svg.getTotalLength(),p=[];for(let i=0;i<K;i++){const u=svg.getPointAtLength(T*i/(K-1));p.push(x+u.x*k,y+u.y*k)}loops.push(p)}}
-  let n=0;for(const p of loops)put(S,n++,p,BR,1.6,1);
-  const f=field(g=>g.fill(nameP),-W*.12,-H*.12,W*1.24,H*1.24,sm_?2.2:Math.max(2.6,W/520),34),step=sm_?6.5:Math.max(6,W/190);let j=1;
-  for(;n<L&&j<200;j++){const lv=step*(j+.35)*(1+j*.006);let any=0;for(const p of contour(f,lv).sort((a,b)=>b.length-a.length)){if(n>=L)break;const q=resample(align(p,W/2,cy),K);if(q.len<W*.4)continue;any=1;const t=cl(j/46);put(S,n,q,ramp(Math.pow(j/(sm_?56:44),.8)),lp(1.5,1,t),lp(.95,.6,t));S.o[n]=j;n++}if(!any)break}
+  let n=0;for(const p of loops)put(S,n++,p,BR,.6,1);
+  const f=field(g=>{g.fill(nameP);for(const q of two?[[parts[0][1],parts[0][2],wW],[parts[1][1],parts[1][2],mW]]:[[x0,parts[0][2],tw]])g.fillRect(q[0],q[1]-as*.6*k,q[2]*k,as*.6*k)},-W*.12,-H*.12,W*1.24,H*1.24,sm_?2.2:Math.max(2.6,W/520),34,.34),step=sm_?6.5:Math.max(6,W/190);let j=1;
+  for(;n<L&&j<200;j++){const lv=as*k*.3+step*(j-1)*(1+j*.006);let any=0;for(const p of contour(f,lv).sort((a,b)=>b.length-a.length)){if(n>=L)break;const q=resample(align(p,W/2,cy),K);if(q.len<W*.4)continue;any=1;const t=cl(j/46);put(S,n,q,ramp(Math.pow(j/(sm_?56:44),.8)),lp(1.5,1,t),lp(.95,.6,t));S.o[n]=j;n++}if(!any)break}
   fill(S,n);S.bg=[244,237,229];S.glow=[LP,LB];S.at={x:W*.5,y:cy,r:Math.min(W,H)*.6};S.name=1;ST.push(S)}
  /* 1 Maine */
  {const S=mk(),k=F.r*(sm_?1.85:2.15)/440,ox=F.x,oy=F.y+F.r*(sm_?-.06:.02),P=new Path2D();for(let i=0;i<ME_MAP.length;i+=2)P[i?'lineTo':'moveTo'](ox+ME_MAP[i]*k,oy+ME_MAP[i+1]*k);P.closePath();mpin=[ox-88.6*k,oy+159.1*k];
@@ -219,7 +220,7 @@ const build=()=>{const F=fig();ST=[];seed=7;
   for(let j=1;j<80&&n<L-9;j++)for(const p of contour(f,-st*j)){if(n>=L-9)break;const q=resample(align(p,ox,oy),K);if(q.len<12)continue;S.o[n]=j;put(S,n++,q,ramp(j/27),1.15,.92)}
   for(let j=1;j<9&&n<L;j++){const p=contour(f,st*2.6*j).sort((a,b)=>b.length-a.length)[0];if(p){S.o[n]=j;put(S,n++,resample(align(p,ox,oy),K),LB,1,.75-j*.075)}}
   fill(S,n);S.bg=[239,229,217];S.glow=[LB,LP];S.at=F;S.map=1;ST.push(S)}
- /* 2 Luh viz: a beat */
+ /* 2 photo visualizer: a beat */
  {const S=mk(),env=Array.from({length:40},()=>.12+Math.pow(rnd(),2.6));S.ex=new Float32Array(L*K);for(let i=0;i<L;i++){const p=[],hot=i%30===7,off=rnd()*TAU/K,base=F.r*(.3+.05*rnd());for(let k=0;k<K;k++){const th=k/(K-1)*TAU-Math.PI/2,q=(k%(K-1))/(K-1)*40,e=lp(env[q|0],env[(q|0)+1&&((q|0)+1)%40],q%1),sp=hot?e*(.45+.25*Math.sin(k*1.9)):Math.pow(rnd(),7)*e*1.5,s=k===K-1?0:sp,r=base+F.r*.92*s;S.ex[i*K+k]=s;p.push(F.x+Math.cos(th+off)*r,F.y+Math.sin(th+off)*r)}p[2*K-2]=p[0];p[2*K-1]=p[1];put(S,i,p,hot?PK:i%3?CN:i%2?PW:BR,hot?2.4:.7,hot?1:i%3?.3:.6)}
   S.bg=[243,228,225];S.glow=[LP,PK];S.at=F;S.beat=1;ST.push(S)}
  /* 3 family tree: every line runs from the stem out to one leaf tip */
@@ -247,9 +248,8 @@ const build=()=>{const F=fig();ST=[];seed=7;
   for(let y=2001;y<=2026;y++){for(let j=1;j<per;j++)ring(y-1+j/per,ramp(1-(y-2001)/26),.7,.62);ring(y,ramp(1-(y-2001)/27),1.4,.95)}for(let j=0;n<L;j++)ring(2026,BR,j>4?1:2,j<6?.85:0,2.5+j*2);S.bg=[237,226,213];S.glow=[LP,TN];S.at=F;S.rings=1;ST.push(S)}
  /* 7 water */
  {const S=mk();for(let i=0;i<L;i++){const t=i/L,y=lp(H*(sm_?.66:.67),H*1.12,Math.pow(t,1.7)),p=[];for(let k=0;k<K;k++)p.push(-W*.05+W*1.1*k/(K-1),y);S.o[i]=t;put(S,i,p,ramp(1-Math.pow(t,.8)),.8+t*.9,.6+t*.35)}S.bg=[224,230,241];S.glow=[LB,LP];S.at={x:W*.72,y:H*.42,r:Math.min(W,H)*.5};S.sea=1;ST.push(S)}
- /* 8 lines: one swell feeling the bottom, standing up, peeling and barreling. surfRow() below does the moving */
- {const S=mk(),x0=sm_?-W*.08:W*.36,x1=W*1.07;S.x1=x1;S.tilt=(1.04)*F.r*.2;S.x0=x0;S.ph=[0];const turns=sm_?10.5:12.5,q=[];for(let k=0;k<=160;k++)q.push(1/Math.sqrt(Math.tanh(.16+1.5*Math.pow(Math.max(0,1-k/160/.97),1.3))));const tot=q.reduce((a,b)=>a+b);for(let k=1;k<=160;k++)S.ph.push(S.ph[k-1]+q[k]/tot*turns);
-  for(let i=0;i<L;i++){const v=i/(L-1),y=F.y+F.r*lp(sm_?-.12:-.1,sm_?.98:.92,v),p=[];for(let k=0;k<K;k++)p.push(lp(x0+(1-v)*S.tilt,x1,k/(K-1)),y);S.o[i]=v;put(S,i,p,ramp(1-v),.7+.7*v,.5+.45*v)}
+ /* 8 lines: a round patch of ocean seen from above, with swell crossing it on the diagonal. surfRow() moves it */
+ {const S=mk(),R=F.r*(sm_?1.02:1.12),cy=F.y+F.r*.1;S.R=R;for(let i=0;i<L;i++){const z=lp(-.985,.985,i/(L-1)),w=Math.sqrt(1-z*z)*R*(1+.1*z),y=cy+z*R*.56,p=[];for(let k=0;k<K;k++)p.push(F.x+lp(-w,w,k/(K-1)),y);S.o[i]=z;put(S,i,p,ramp(.5-z*.5),.8+.35*z,.72+.2*z)}
   S.row=new Float32Array(K*2);S.bg=[232,232,236];S.glow=[LB,LP];S.at=F;S.surf=1;ST.push(S)}
  LEAF=ST[3];CELL=ST[5];ST=[0,1,6,8,2,4,3,5,7].map(i=>ST[i])
 };
@@ -264,29 +264,14 @@ const label=(s,x,y,al,sz=14,c=BR)=>{g.globalAlpha=al;g.fillStyle=`rgb(${c})`;g.f
    The first two trains are close in length, so they drift in and out of step and arrive in sets. [length px, height px, heading] */
 const TRAINS=[[620,8.5,.16],[510,7,.3],[300,3.6,-.34],[170,1.5,.7]].map(([l,a,d])=>{const k=TAU/l;return {kx:k*Math.cos(d),ky:k*Math.sin(d),a,cx:Math.cos(d),cy:Math.sin(d),w:Math.sqrt(75*k)}});
 let SX=0,SY=0;const swell=(x,y,T,m)=>{const z=sm_?1.75:1,h=sm_?.62*m:m;SX=SY=0;for(let q=0;q<4;q++){const t=TRAINS[q],p=(t.kx*x+t.ky*y)*z-t.w*T,s=Math.sin(p)*t.a*h;SX-=t.cx*s*.8;SY-=t.cy*s*.8+Math.cos(p)*t.a*h}};
-/* A breaking wave. POSE is the front of the wave, crest to trough, at five moments: swell, standing up, throwing, barrel, whitewater.
-   x runs toward the beach, both axes in wave heights. How far through the break a wave is depends only on how shallow the water under it is. */
-const POSE=[[0,1,.2,.98,.4,.93,.58,.86,.75,.77,.9,.68,1.05,.58,1.18,.5,1.32,.41,1.47,.32,1.65,.23,1.9,.13,2.25,.05,2.7,0],
- [0,1,.12,.995,.23,.97,.32,.92,.39,.85,.44,.77,.48,.68,.5,.59,.53,.5,.58,.4,.66,.3,.8,.18,1.1,.07,1.6,0],
- [0,1,.16,1.03,.34,1.03,.52,.98,.68,.9,.8,.8,.87,.69,.74,.77,.55,.81,.38,.73,.3,.55,.36,.31,.62,.11,1.2,0],
- [0,.97,.2,1.02,.45,1,.72,.89,.95,.69,1.1,.41,1.18,.05,1.02,.38,.81,.63,.56,.74,.34,.62,.27,.36,.44,.13,1.1,.01],
- [0,.9,.15,.97,.3,.88,.45,.93,.6,.8,.72,.83,.85,.66,.95,.6,1.03,.48,1.1,.42,1.17,.28,1.22,.2,1.28,.08,1.4,0]],WIDE=[2.7,1.6,1.2,1.18,1.4],
- BREAK=[[.08,0],[.27,1],[.4,2],[.6,3],[.74,4]],ramp2=(a,b,v)=>sm(cl((v-a)/(b-a)));
-const surfRow=(S,i,T)=>{
- const v=S.o[i],yb=S.p[i*K*2+1],xl=S.p[i*K*2],xr=S.x1,sc=.62+.38*v,big=S.at.r*(sm_?.72:.74)*sc,P=S.ph,N=P.length-1,ph=T*.62+3.4,lag=v*2.5+Math.sin(v*5)*.16;
- const at=a=>{if(a<=0)return a/(P[1]*N);if(a>=P[N])return 1+(a-P[N])/((P[N]-P[N-1])*N);let l=0,h=N;while(h-l>1){const m=l+h>>1;P[m]<=a?l=m:h=m}return(l+(a-P[l])/(P[h]-P[l]))/N};
- const C=[],f0=Math.floor((-ph+lag-Math.PI)/TAU)-1,f1=Math.ceil((P[N]-ph+lag-Math.PI)/TAU)+1;
- for(let n=f0;n<=f1;n++){const u=at(ph+Math.PI+n*TAU-lag);let s=u>=.74?4:0;for(let q=1;q<5;q++)if(u>=BREAK[q-1][0]&&u<BREAK[q][0])s=q-1+(u-BREAK[q-1][0])/(BREAK[q][0]-BREAK[q-1][0]);
-  C.push({x:lp(xl,xr,u),s,h:big*(.86+.14*Math.sin(n*2.4))*lp(.16,1,ramp2(-.12,.27,u))*(u>.62?lp(1,.55,ramp2(.62,.95,u)):1)})}
- const pts=[],w=[],add=(x,y,k)=>{pts.push(x,yb-y);w.push(k)};
- for(let e=0;e<C.length-1;e++){const a=C[e],b=C[e+1],gap=b.x-a.x,j=Math.min(3,a.s|0),f=a.s-j,A=POSE[j],B=POSE[j+1],wd=lp(WIDE[j],WIDE[j+1],f),wide=Math.min(gap*.58,lp(gap*.5,wd*a.h,ramp2(0,.9,a.s))),kx=wide/wd,foam=ramp2(3.1,4,a.s)*a.h*.07,q=[];
-  for(let m=0;m<14;m++)q.push(a.x+lp(A[2*m],B[2*m],f)*kx,lp(A[2*m+1],B[2*m+1],f)*a.h);
-  for(let m=0;m<13;m++)for(let z=0;z<3;z++){const t=z/3,t2=t*t,t3=t2*t,o0=2*Math.max(0,m-1),o1=2*m,o2=o1+2,o3=2*Math.min(13,m+2),cr=d=>.5*(2*q[o1+d]+(q[o2+d]-q[o0+d])*t+(2*q[o0+d]-5*q[o1+d]+4*q[o2+d]-q[o3+d])*t2+(3*q[o1+d]-q[o0+d]-3*q[o2+d]+q[o3+d])*t3);add(cr(0),cr(1)+(foam?Math.sin(m*2.7+z*1.9+i*1.3+T*5)*foam:0),a.s>1?2.6:1.2)}
-  const X=a.x+wide,back=b.x-X,st=ramp2(0,1.2,b.s),pw=lp(1.15,1.9,st),ld=st*.3;for(let m=1;m<16;m++){const t=m/16;add(X+back*t,Math.pow((1-Math.cos(Math.PI*cl((t-ld)/(1-ld))))/2,pw)*b.h*POSE[Math.min(4,Math.round(b.s))][1],1)}}
- /* keep only what is on the page, then space the points so the lip and barrel get most of them */
- let a=0,b=w.length-1;while(a<b-1&&pts[2*a+2]<xl)a++;while(b>a+1&&pts[2*b-2]>xr)b--;
- const D=[0];for(let k=a+1;k<=b;k++)D.push(D.at(-1)+Math.hypot(pts[2*k]-pts[2*k-2],pts[2*k+1]-pts[2*k-1])*w[k]);
- for(let k=0,j=1;k<K;k++){const d=D.at(-1)*k/(K-1);while(j<D.length-1&&D[j]<d)j++;const t=(d-D[j-1])/((D[j]-D[j-1])||1),r=2*(a+j);let x=lp(pts[r-2],pts[r],t),y=lp(pts[r-1],pts[r+1],t);/* worked out sea to beach, then mirrored: the Atlantic is on the right */ if(!sm_)y=lp(yb,y,ramp2(0,W*.2,xr-x));const m=2*(K-1-k);S.row[m]=xl+xr-cl(x,xl,xr);S.row[m+1]=y}};
+/* Swell in 3D. Waves travel toward the near left corner; as the water shoals they slow, bunch up, steepen and lean forward.
+   x and z are the patch's own coordinates, -1 to 1; heights fade out at the rim so the edge stays a clean circle. */
+const surfRow=(S,i,T)=>{const z=S.o[i],w=Math.sqrt(1-z*z),R=S.R,o=i*K*2;
+ for(let k=0;k<K;k++){const x=lp(-w,w,k/(K-1)),d=(1-x*.8+z*.6)/2,rim=sm(cl((1-x*x-z*z)/.34)),shoal=sm(cl(d)),
+   ph=TAU*(2.1*d+.75*d*d)-T*.95+.22*Math.sin(x*2.1+z*3.3),set=.72+.28*Math.sin(ph/TAU*1.9+T*.07),
+   c=.5+.5*Math.cos(ph),pk=lp(1.25,3.1,shoal),h=Math.pow(c,pk)*lp(.09,.36,shoal)*set*rim*R,chop=(Math.sin(x*19+z*7-T*1.7)+Math.sin(z*23-x*9+T*1.3))*.0035*R*rim,
+   lean=-Math.sin(ph)*c*lp(.02,.075,shoal)*rim*R;
+  S.row[2*k]=S.p[o+2*k]-lean*.8;S.row[2*k+1]=S.p[o+2*k+1]-h-chop}};
 const mod=(S,i,k,x,y,T,o)=>{ /* what each arrangement does while it sits there */
  if(S.beat){const b=T/.682,ph=b%1,pl=.5+.62*Math.exp(-ph*4.2)*(((b|0)%4)?.75:1.1),e=S.ex[i*K+k],q=(.42+.95*e*pl*1.1)/(.42+.95*e);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
  else if(S.surf){if(!k)surfRow(S,i,T);x=S.row[2*k];y=S.row[2*k+1]}
