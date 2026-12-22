@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Key Lab ear trainer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4ede5'/%3E%3Cg fill='none' stroke-width='2.2'%3E%3Ccircle cx='16' cy='16' r='12' stroke='%236b80c2'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%23dc7d93'/%3E%3Ccircle cx='16' cy='16' r='4' stroke='%233b2219'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe8,#17090c);--ink:light-dark(#1c0d10,#f4e9e2);--mut:light-dark(#6d5a5d,#b49ea2);--acc:#e8432b;--sup:light-dark(#7a2233,#e2a4ac);--card:light-dark(#ebe2d7,#24111a);--line:light-dark(#d6c9bb,#3c222b);--ok:light-dark(#1d7448,#5fd39a);--bad:light-dark(#b8222a,#ff6f6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.muted{color:var(--mut)}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sup);color:var(--bg)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+header h1{font-size:28px;letter-spacing:-.02em}
+header h1 span{color:var(--acc)}
+.chips{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.chips b{font-size:20px;margin-right:4px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;min-height:48px;padding:0 14px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent}
+nav button[aria-current=true]{color:var(--ink);border-color:var(--acc)}
+</style>
+<header><div class="wrap">
+  <h1>Key<span>Lab</span></h1>
+  <div class="chips"><div><b id="cToday">0</b>/<span id="cGoal">50</span> XP today</div><div><b id="cStreak">0</b>day streak</div><div><b id="cXp">0</b>total XP</div></div>
+</div></header>
+<nav><div class="wrap" id="tabs"></div></nav>
+
+<style>
+main{padding-block:24px 60px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:stretch}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
+.today{background:var(--acc);color:#fff;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:16px;justify-content:space-between;min-height:300px}
+.today h2{font-size:clamp(32px,6vw,50px)}
+.today .btn{background:#fff;color:var(--acc);align-self:flex-start;font-size:18px;padding-inline:28px}
+.goal{height:10px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+.goal i{display:block;height:100%;background:#fff}
+.mlist{display:grid;gap:8px}
+.mrow{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border-radius:14px;text-align:left;width:100%}
+.mrow strong{flex:1}
+.pips{display:flex;gap:3px}.pips i{width:10px;height:10px;border-radius:3px;background:var(--line)}.pips i.on{background:var(--acc)}
+h2.sec{font-size:clamp(28px,5vw,40px);margin:8px 0 6px}
+.lv{display:grid;gap:8px;margin:18px 0}
+.lvrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:14px;border-radius:14px;background:var(--card)}
+.lvrow .t{flex:1 1 240px}.lvrow small{display:block;color:var(--mut)}
+.lock{opacity:.55}
+.chipset{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--line);font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+details{background:var(--card);border-radius:14px;padding:12px 16px;margin-top:14px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.tips{display:grid;gap:8px;margin-top:10px}.tips div b{margin-right:6px}
+</style>
+<main class="wrap" id="main"></main>
+
+<style>
+.tr{display:grid;gap:18px}
+.trtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.trtop h2{font-size:22px;flex:1}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.stage{background:var(--sup);color:var(--bg);border-radius:24px;padding:24px;display:grid;gap:16px;justify-items:center;text-align:center}
+.stage h3{font-size:clamp(26px,5vw,40px)}
+.play{width:112px;height:112px;border-radius:50%;background:var(--acc);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(232,67,43,.25)}
+.play svg{width:44px;height:44px;fill:#fff;margin-left:6px}
+.play.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(232,67,43,.12)}}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.stage .btn.ghost{color:var(--bg);box-shadow:inset 0 0 0 2px currentColor}
+.ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.ans button{min-height:56px;padding:8px;border-radius:14px;background:var(--card);font-weight:700;display:grid;align-content:center;line-height:1.2}
+.ans button small{font-weight:400;color:var(--mut);font-size:13px}
+.ans button.ok{background:var(--ok);color:#fff}.ans button.ok small,.ans button.no small{color:#fff}
+.ans button.no{background:var(--bad);color:#fff}
+.ans button:disabled{cursor:default}
+.fb{border-radius:18px;padding:18px;background:var(--card);display:grid;gap:10px}
+.fb h3{font-size:24px}.fb.good h3{color:var(--ok)}.fb.badf h3{color:var(--bad)}
+.kb{position:relative;display:flex;height:150px;user-select:none;-webkit-user-select:none}
+.wk{flex:1;background:#fbf8f4;color:#5a4a4d;border:1px solid #c9bcb0;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:12px}
+.bk{position:absolute;top:0;height:60%;background:#1c0d10;border-radius:0 0 6px 6px;z-index:2}
+.wk.on{background:#ffb7a8}.bk.on{background:var(--acc)}
+.wk:active{background:#e9ddd2}.bk:active{background:#55303a}
+.sum{text-align:center;display:grid;gap:14px;justify-items:center;padding:30px 0}
+.sum .big{font-size:clamp(64px,14vw,120px);font-weight:800;line-height:1;color:var(--acc)}
+</style>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.panel{background:var(--card);border-radius:18px;padding:18px}
+.panel h3{font-size:20px;margin-bottom:10px}
+.acc{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em;gap:6px 10px;align-items:center;font-size:14px}
+.acc .b{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.acc .b i{display:block;height:100%;background:var(--acc)}
+.days{display:flex;gap:6px;align-items:flex-end;height:120px}
+.days div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mut);height:100%;justify-content:flex-end}
+.days i{width:100%;background:var(--acc);border-radius:6px 6px 0 0;min-height:2px}
+.set{display:grid;gap:14px}
+.set label{display:grid;gap:4px;font-weight:700}
+.set select{min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:500}
+.set .ck{display:flex;gap:10px;align-items:center;font-weight:500}.set .ck input{width:22px;height:22px;accent-color:var(--acc)}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.random()*n|0;
+const pick=a=>a[rnd(a.length)];
+
+/* ---------- state ---------- */
+const DEF={xp:0,days:{},lv:{notes:0,intervals:0,chords:0,progs:0,scales:0,keys:0},best:{},stats:{},
+  set:{inst:'piano',oct:'mid',names:'sharp',ref:false,reset:true,speed:1,dir:'asc',chord:'block',scale:'up',len:10,goal:50}};
+let S=null;
+try{S=JSON.parse(localStorage.getItem('keylab1'))}catch(e){}
+S=Object.assign(JSON.parse(JSON.stringify(DEF)),S||{});
+S.set=Object.assign({},DEF.set,S.set||{});S.lv=Object.assign({},DEF.lv,S.lv||{});
+const save=()=>{try{localStorage.setItem('keylab1',JSON.stringify(S))}catch(e){}};
+const dkey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- theory data ---------- */
+const SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const SO=['Do','Di','Re','Ri','Mi','Fa','Fi','Sol','Si','La','Li','Ti'];
+const nm=pc=>(S.set.names==='flat'?FL:S.set.names==='sol'?SO:SH)[((pc%12)+12)%12];
+
+const IV={1:['m2','Minor 2nd','Jaws theme','The horror half-step. Drill slides and creepy loops live here.'],
+2:['M2','Major 2nd','Happy Birthday','One whole step — the building block of most melodies.'],
+3:['m3','Minor 3rd','Greensleeves','The sad 3rd. It is what makes a minor chord minor.'],
+4:['M3','Major 3rd','When the Saints Go Marching In','The bright 3rd. Makes a chord major.'],
+5:['P4','Perfect 4th','Here Comes the Bride','Strong and open; bass lines love moving by 4ths.'],
+6:['TT','Tritone','The Simpsons theme','The devil’s interval — sinister, unresolved. Great for dark trap melodies.'],
+7:['P5','Perfect 5th','Star Wars main theme','Power-chord sound. 808s often jump root→5th.'],
+8:['m6','Minor 6th','Love Story (Where Do I Begin)','Cinematic and dark — a staple of moody sample flips.'],
+9:['M6','Major 6th','My Bonnie Lies Over the Ocean','Sweet, soulful, a little nostalgic.'],
+10:['m7','Minor 7th','Somewhere (West Side Story)','Bluesy, unfinished — the 7th in a minor-7 chord.'],
+11:['M7','Major 7th','Take On Me (chorus leap)','Almost an octave, with a dreamy rub against it.'],
+12:['P8','Octave','Somewhere Over the Rainbow','Same note, higher. Bounce 808s an octave for movement.']};
+
+const CH={maj:['Major',[0,4,7],'Bright and stable.'],min:['Minor',[0,3,7],'Dark and serious — the default mood of most underground rap.'],
+dim:['Diminished',[0,3,6],'Tense, unstable — two minor 3rds stacked.'],aug:['Augmented',[0,4,8],'Dreamy and unresolved, like a question mark.'],
+sus2:['Sus2',[0,2,7],'Open and airy — no 3rd, so neither happy nor sad.'],sus4:['Sus4',[0,5,7],'Hanging; wants to fall back to major.'],
+maj7:['Major 7',[0,4,7,11],'Lush neo-soul sound.'],dom7:['Dominant 7',[0,4,7,10],'Bluesy; strongly wants to resolve.'],
+min7:['Minor 7',[0,3,7,10],'Smooth and moody — classic boom-bap sample territory.'],m7b5:['Half-dim',[0,3,6,10],'Noir and jazzy unease.'],
+dim7:['Dim 7',[0,3,6,9],'Silent-film villain. Every note a minor 3rd apart.']};
+
+const SC={maj:['Major',[0,2,4,5,7,9,11],'Happy, plain. The reference everything else is compared to.'],
+nmin:['Natural minor',[0,2,3,5,7,8,10],'Dark and sad — b3, b6, b7. Home base for most rap beats.'],
+pmaj:['Major pentatonic',[0,2,4,7,9],'Five notes, no clashes. Soulful hooks.'],pmin:['Minor pentatonic',[0,3,5,7,10],'Five notes, impossible to sound wrong over a minor beat.'],
+hmin:['Harmonic minor',[0,2,3,5,7,8,11],'Minor with a raised 7th — that exotic, menacing trap sound.'],blu:['Blues',[0,3,5,6,7,10],'Minor pentatonic plus the ♭5 “blue note”.'],
+dor:['Dorian',[0,2,3,5,7,9,10],'Minor with a bright 6th — jazzy, cool, lo-fi.'],phr:['Phrygian',[0,1,3,5,7,8,10],'Minor with a ♭2 — the darkest common mode, drill and horrorcore favourite.'],
+mix:['Mixolydian',[0,2,4,5,7,9,10],'Major with a ♭7 — funky, bluesy.'],lyd:['Lydian',[0,2,4,6,7,9,11],'Major with a ♯4 — floating, dreamy, cinematic.'],
+mmin:['Melodic minor',[0,2,3,5,7,9,11],'Minor bottom, major top — jazzy and smooth.'],loc:['Locrian',[0,1,3,5,6,8,10],'♭2 and ♭5 — unstable, rarely a home key.'],
+wt:['Whole tone',[0,2,4,6,8,10],'All whole steps — dream sequence, no home.'],chr:['Chromatic',[0,1,2,3,4,5,6,7,8,9,10,11],'All 12 notes in half steps.']};
+
+const PR={
+p1:['I–IV–V–I',[[0,'maj'],[5,'maj'],[7,'maj'],[0,'maj']],'The most basic major progression; strong pull home.'],
+p2:['I–V–vi–IV',[[0,'maj'],[7,'maj'],[9,'min'],[5,'maj']],'The “four chord” pop progression.'],
+p3:['i–iv–v–i',[[0,'min'],[5,'min'],[7,'min'],[0,'min']],'Pure natural minor. Dark and simple.'],
+p4:['I–vi–IV–V',[[0,'maj'],[9,'min'],[5,'maj'],[7,'maj']],'50s doo-wop / soul sample progression.'],
+p5:['i–VI–III–VII',[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']],'Epic minor loop — huge in trap and emo rap.'],
+c1:['Authentic I–V–I',[[0,'maj'],[7,'dom7'],[0,'maj']],'V→I is the strongest “the end” in music.'],
+c2:['Plagal I–IV–I',[[0,'maj'],[5,'maj'],[0,'maj']],'The “amen” cadence — softer landing.'],
+c3:['Half I–IV–V',[[0,'maj'],[5,'maj'],[7,'maj']],'Ends on V — sounds like a comma, not a period.'],
+c4:['Deceptive I–V–vi',[[0,'maj'],[7,'maj'],[9,'min']],'Sets up home, then swerves to minor.'],
+p6:['ii–V–I',[[2,'min7'],[7,'dom7'],[0,'maj7']],'The jazz move every soulful sample is built on.'],
+p7:['i–VI–VII–i',[[0,'min'],[8,'maj'],[10,'maj'],[0,'min']],'Climbing minor build-up, very cinematic.'],
+p8:['i–iv–V–i',[[0,'min'],[5,'min'],[7,'maj'],[0,'min']],'Harmonic minor: the major V gives a stronger, darker pull.'],
+p9:['i–♭II–i–♭II',[[0,'min'],[1,'maj'],[0,'min'],[1,'maj']],'Phrygian half-step menace — pure horrorcore/drill.'],
+p10:['i–VII–VI–V',[[0,'min'],[10,'maj'],[8,'maj'],[7,'maj']],'Andalusian descent — dramatic, Spanish flavour.'],
+p11:['12-bar blues',[[0,'dom7'],[0,'dom7'],[0,'dom7'],[0,'dom7'],[5,'dom7'],[5,'dom7'],[0,'dom7'],[0,'dom7'],[7,'dom7'],[5,'dom7'],[0,'dom7'],[7,'dom7']],'I-IV-V in 12 bars. The root of jazz, rock and early hip-hop samples.']};
+
+const KEYPROG={M:[[[0,'maj'],[5,'maj'],[7,'maj'],[0,'maj']],[[0,'maj'],[9,'min'],[5,'maj'],[7,'dom7'],[0,'maj']],[[2,'min7'],[7,'dom7'],[0,'maj7']],[[0,'maj'],[7,'maj'],[9,'min'],[5,'maj'],[0,'maj']]],
+ m:[[[0,'min'],[5,'min'],[7,'maj'],[0,'min']],[[0,'min'],[8,'maj'],[10,'maj'],[0,'min']],[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj'],[0,'min']],[[0,'min'],[5,'min'],[7,'min'],[0,'min']]]};
+
+/* ---------- audio ---------- */
+let ctx=null,master=null,bus=null;const KS={};
+function AC(){
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.45;const c=ctx.createDynamicsCompressor();master.connect(c);c.connect(ctx.destination)}
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  return ctx;
+}
+const hz=m=>440*2**((m-69)/12);
+function ksBuf(m){
+  if(KS[m])return KS[m];
+  const sr=ctx.sampleRate,len=Math.floor(sr*2.4),b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0),N=Math.max(2,Math.round(sr/hz(m)));
+  let p=0;for(let i=0;i<N;i++){p=p*.5+(Math.random()*2-1)*.5;d[i]=p}
+  for(let i=N;i<len;i++)d[i]=.4985*(d[i-N]+(d[i-N-1]||0));
+  let mx=0;for(let i=0;i<len;i++)mx=Math.max(mx,Math.abs(d[i]));for(let i=0;i<len;i++)d[i]/=mx||1;
+  return KS[m]=b;
+}
+function osc(type,f,t,end,out,gain){const o=ctx.createOscillator();o.type=type;o.frequency.value=f;const g=ctx.createGain();g.gain.value=gain==null?1:gain;o.connect(g);g.connect(out);o.start(t);o.stop(end);return o}
+function note(m,t,d,inst,out){
+  const f=hz(m),g=ctx.createGain();g.connect(out);g.gain.setValueAtTime(0,t);
+  if(inst==='guitar'){const s=ctx.createBufferSource();s.buffer=ksBuf(m);s.connect(g);g.gain.linearRampToValueAtTime(.8,t+.004);g.gain.setTargetAtTime(0,t+d,.12);s.start(t);s.stop(t+d+1);return}
+  if(inst==='piano'){
+    [[1,.55],[2,.22],[3,.1],[4,.05],[5,.025]].forEach(([h,a])=>osc('sine',f*h*(1+.0003*h*h),t,t+d+1.2,g,a));
+    osc('triangle',f,t,t+d+1.2,g,.15);
+    g.gain.linearRampToValueAtTime(.75,t+.006);g.gain.setTargetAtTime(0,t+.006,.9*2**(-(m-60)/24));g.gain.setTargetAtTime(0,t+d,.1);return}
+  if(inst==='cello'){
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(g);
+    const o=osc('sawtooth',f,t,t+d+.8,lp,.5);const l=ctx.createOscillator();l.frequency.value=5.5;const lg=ctx.createGain();lg.gain.value=f*.006;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d+.8);
+    g.gain.linearRampToValueAtTime(.6,t+.09);g.gain.setTargetAtTime(0,t+d,.12);return}
+  if(inst==='trumpet'){
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(400,t);lp.frequency.linearRampToValueAtTime(3000,t+.05);lp.frequency.setTargetAtTime(1900,t+.05,.1);lp.connect(g);
+    osc('sawtooth',f,t,t+d+.6,lp,.45);osc('square',f,t,t+d+.6,lp,.12);
+    g.gain.linearRampToValueAtTime(.55,t+.035);g.gain.setTargetAtTime(0,t+d,.06);return}
+  osc('sine',f,t,t+d+.6,g,1);g.gain.linearRampToValueAtTime(.6,t+.012);g.gain.setTargetAtTime(0,t+d,.06);
+}
+let playT=0;
+function play(ev,inst,slow){
+  AC();
+  if(bus){const b=bus;b.gain.setTargetAtTime(0,ctx.currentTime,.02);setTimeout(()=>{try{b.disconnect()}catch(e){}},500)}
+  bus=ctx.createGain();bus.connect(master);
+  const k=S.set.speed*(slow?1.6:1),t0=ctx.currentTime+.06;let end=0;
+  for(const [m,t,d] of ev){note(m,t0+t*k,d*k,inst,bus);end=Math.max(end,t+d)}
+  const btn=$('#playBtn');if(btn){btn.classList.add('on');clearTimeout(playT);playT=setTimeout(()=>btn.classList.remove('on'),end*k*1000+200)}
+}
+const INSTS=['piano','guitar','cello','trumpet','sine'];
+
+/* ---------- modes ---------- */
+const octBase=()=>({low:48,mid:60,high:72}[S.set.oct]||pick([48,60,72]));
+function voice(r,type){
+  const out=CH[type][1].map(i=>{const pc=(r+i)%12;return 55+((pc-55%12+12)%12)});
+  out.push(40+((r%12)-4+12)%12);return out;
+}
+function progEv(r,chords,dur){const ev=[];chords.forEach(([deg,ty],i)=>voice(r+deg,ty).forEach(m=>ev.push([m,i*dur,dur*.95])));return ev}
+const cum=(...ls)=>{const out=[];let acc=[];for(const l of ls){acc=acc.concat(l);out.push(acc.slice())}return out};
+const lvName=(m,i)=>{const L=MODES[m].levels,prev=i?L[i-1]:[],nw=L[i].filter(x=>!prev.includes(x));return (i?'Adds ':'')+nw.map(x=>MODES[m].short(x)).join(', ')};
+
+const MODES={
+ notes:{n:'Notes',d:'Hear one note and name it. This builds absolute pitch memory — the slowest skill to grow, so short daily reps beat long sessions.',
+  q:'Which note is this?',
+  levels:cum(['0','7'],['4'],['2','9'],['5','11'],['6','10'],['1','3','8']),
+  short:id=>nm(+id),label:id=>`<b>${nm(+id)}</b>`,tip:id=>`Anchor ${nm(+id)} to a sound you know well — a beat you made in that key, a ringtone, a song intro.`,
+  gen(){const b=octBase();return{base:b,render:id=>[[b+ +id,0,1.4]]}}},
+ intervals:{n:'Intervals',d:'Hear two notes and name the distance between them. This is relative pitch — the skill that lets you find a melody on the keys by ear.',
+  q:'Which interval?',
+  levels:cum(['7','12'],['4'],['3','5'],['2','1'],['9','8'],['6','10','11']),
+  short:id=>IV[id][0],label:id=>`<b>${IV[id][0]}</b><small>${IV[id][1]}</small>`,tip:id=>`<b>${IV[id][1]}</b> (${id} half steps). Think: ${IV[id][2]}. ${IV[id][3]}`,
+  gen(){const dir=S.set.dir==='mix'?pick(['asc','desc','harm']):S.set.dir,r=octBase()+rnd(12)-(dir==='desc'?0:6);
+   return{dir,render:id=>{const s=+id;return dir==='harm'?[[r,0,1.8],[r+s,0,1.8]]:dir==='desc'?[[r,0,.9],[r-s,.9,1.3]]:[[r,0,.9],[r+s,.9,1.3]]}}}},
+ chords:{n:'Chords',d:'Hear a chord and name its quality. Knowing major vs minor vs 7ths instantly is how you pick chords that match a sample.',
+  q:'Which chord quality?',
+  levels:cum(['maj','min'],['dim','aug'],['sus2','sus4'],['maj7','dom7','min7'],['m7b5','dim7']),
+  short:id=>CH[id][0],label:id=>`<b>${CH[id][0]}</b>`,tip:id=>`<b>${CH[id][0]}</b> — ${CH[id][2]} Built from ${CH[id][1].map(i=>i).join('-')} half steps above the root.`,
+  gen(){const r=octBase()-5+rnd(12),mode=S.set.chord;
+   return{render:id=>{const ns=CH[id][1].map(i=>r+i),ev=[];
+    if(mode!=='block')ns.forEach((m,i)=>ev.push([m,i*.32,.5]));
+    const o=mode==='block'?0:mode==='arp'?-1:ns.length*.32+.25;
+    if(o>=0)ns.forEach(m=>ev.push([m,o,1.8]));return ev}}}},
+ progs:{n:'Progressions',d:'Hear a short chord sequence and name it. This is how you hear what a sample is doing, so you can flip it or write over it.',
+  q:'Which progression?',
+  levels:cum(['p1','p2','p3'],['p4','p5'],['c1','c2','c3','c4'],['p6','p7','p8'],['p9','p10','p11']),
+  short:id=>PR[id][0],label:id=>`<b>${PR[id][0]}</b>`,tip:id=>`<b>${PR[id][0]}</b> — ${PR[id][2]}`,
+  gen(){const r=rnd(12);return{render:id=>progEv(r,PR[id][1],id==='p11'?.55:1)}}},
+ scales:{n:'Scales',d:'Hear a scale run and name it. Modes are how producers get a specific mood — Phrygian menace, Dorian cool, harmonic-minor exotic.',
+  q:'Which scale?',
+  levels:cum(['maj','nmin'],['pmaj','pmin'],['hmin','blu'],['dor','phr','mix','lyd'],['mmin','loc','wt','chr']),
+  short:id=>SC[id][0],label:id=>`<b>${SC[id][0]}</b>`,tip:id=>`<b>${SC[id][0]}</b> — ${SC[id][2]}`,
+  gen(){const r=octBase()-5+rnd(8);return{render:id=>{const ns=SC[id][1].map(i=>r+i).concat(r+12),seq=S.set.scale==='updown'?ns.concat(ns.slice(0,-1).reverse()):ns,step=id==='chr'?.22:.3;return seq.map((m,i)=>[m,i*step,step*1.3])}}}},
+ keys:{n:'Key finder',d:'Hear a progression and name its key — exactly what you do before chopping a sample or writing a hook. Use the keyboard below to hunt for the note that feels like home.',
+  q:'What key is this in?',
+  levels:[[0,1,2,3,4,5,6,7,8,9,10,11].map(r=>r+'M'),[0,1,2,3,4,5,6,7,8,9,10,11].map(r=>r+'m'),[0,1,2,3,4,5,6,7,8,9,10,11].flatMap(r=>[r+'M',r+'m'])],
+  lvLabel:['Major keys','Minor keys','Major + minor'],
+  short:id=>nm(parseInt(id))+(id.endsWith('m')?'m':''),label:id=>`<b>${nm(parseInt(id))}</b><small>${id.endsWith('m')?'minor':'major'}</small>`,
+  tip:id=>`Home note: <b>${nm(parseInt(id))}</b>. ${id.endsWith('m')?'Minor: the home chord sounds dark — its 3rd is a minor 3rd above the root.':'Major: the home chord sounds bright — its 3rd is a major 3rd above the root.'} Trick: hum the note the loop keeps wanting to land on, then find it on the keys.`,
+  gen(){const pi=rnd(4);return{render:id=>progEv(parseInt(id),KEYPROG[id.endsWith('m')?'m':'M'][pi],1)}}}
+};
+const ORDER=['notes','intervals','chords','progs','scales','keys'];
+const lvLabel=(m,i)=>MODES[m].lvLabel?MODES[m].lvLabel[i]:lvName(m,i);
+
+/* ---------- stats / xp ---------- */
+const st=(m,id)=>((S.stats[m]=S.stats[m]||{})[id]=S.stats[m][id]||[0,0]);
+function weightPick(m,ids,avoid){
+  const w=ids.map(id=>{const [r,n]=st(m,id);return id===avoid&&ids.length>1?0:1+3*(n-r+1)/(n+2)});
+  let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ids.length;i++){x-=w[i];if(x<=0)return ids[i]}return ids[ids.length-1];
+}
+function streak(){let n=0,d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function chips(){$('#cToday').textContent=S.days[dkey()]||0;$('#cGoal').textContent=S.set.goal;$('#cStreak').textContent=streak();$('#cXp').textContent=S.xp}
+
+/* ---------- views ---------- */
+let view='today',ses=null,custom={};
+const TABS=[['today','Today'],...ORDER.map(m=>[m,MODES[m].n]),['progress','Progress'],['settings','Settings']];
+function tabs(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k&&!ses}">${l}</button>`).join('')}
+const pips=m=>`<span class="pips">${MODES[m].levels.map((_,i)=>`<i class="${i<=S.lv[m]?'on':''}"></i>`).join('')}</span>`;
+
+function vToday(){
+  const t=S.days[dkey()]||0,pct=Math.min(100,t/S.set.goal*100);
+  return `<div class="hero"><div class="today"><div><p style="margin:0 0 6px;font-weight:700">Today’s session</p><h2>Train your ear, ${S.set.len+2} quick reps</h2>
+  <p style="margin:10px 0 0">A mix of everything you’ve unlocked, weighted toward what you keep missing.</p></div>
+  <div><div class="goal"><i style="width:${pct}%"></i></div><p style="margin:6px 0 0;font-size:14px">${t} / ${S.set.goal} XP daily goal</p></div>
+  <button class="btn" data-act="today">Start session</button></div>
+  <div class="mlist">${ORDER.map(m=>`<button class="mrow" data-tab="${m}"><strong>${MODES[m].n}</strong>${pips(m)}<span class="muted">Lv ${S.lv[m]+1}</span></button>`).join('')}
+  <p class="muted" style="margin:6px 4px;font-size:14px">Pass a level with 80% to unlock the next. Space replays, number keys answer, Enter goes next.</p></div></div>`;
+}
+function vMode(m){
+  const M=MODES[m],all=M.levels[M.levels.length-1],sel=custom[m]=custom[m]||M.levels[S.lv[m]].slice();
+  return `<h2 class="sec">${M.n}</h2><p class="muted" style="max-width:62ch;margin:0">${M.d}</p>
+  <div class="lv">${M.levels.map((L,i)=>{const lock=i>S.lv[m],b=S.best[m+i];return `<div class="lvrow ${lock?'lock':''}"><div class="t"><strong>Level ${i+1}</strong> · ${lvLabel(m,i)}<small>${lock?'Locked — score 80% on level '+i:b!=null?'Best '+b+'%':'Not tried yet'}</small></div>
+   <button class="btn ${b>=80?'ghost':''}" data-act="lv" data-m="${m}" data-i="${i}" ${lock?'disabled':''}>${lock?'Locked':b>=80?'Practice':'Start'}</button></div>`}).join('')}</div>
+  <details ${sel.length&&sel.join()!==M.levels[S.lv[m]].join()?'open':''}><summary>Custom drill — pick exactly what to practice</summary>
+   <div class="chipset">${all.map(id=>`<button class="chip" data-act="chip" data-m="${m}" data-id="${id}" aria-pressed="${sel.includes(id)}">${M.short(id)}</button>`).join('')}</div>
+   <button class="btn" data-act="custom" data-m="${m}" ${sel.length<2?'disabled':''}>Start custom drill (${sel.length})</button></details>
+  <details><summary>Cheat sheet</summary><div class="tips">${all.map(id=>`<div>${M.tip(id)}</div>`).join('')}</div></details>`;
+}
+function vProgress(){
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push([d.toLocaleDateString(undefined,{weekday:'short'}),S.days[dkey(d)]||0])}
+  const mx=Math.max(S.set.goal,...days.map(d=>d[1]));
+  return `<h2 class="sec">Progress</h2><div class="grid2" style="margin-top:16px">
+  <div class="panel"><h3>Last 7 days</h3><div class="days">${days.map(([l,v])=>`<div><span>${v}</span><i style="height:${v/mx*80}%"></i>${l}</div>`).join('')}</div></div>
+  ${ORDER.map(m=>{const M=MODES[m],ids=M.levels[M.levels.length-1].filter(id=>st(m,id)[1]);return `<div class="panel"><h3>${M.n} <span class="muted" style="font-size:15px;font-weight:500">Level ${S.lv[m]+1}</span></h3>
+   ${ids.length?`<div class="acc">${ids.map(id=>{const [r,n]=st(m,id),p=Math.round(r/n*100);return `<span>${M.short(id)}</span><span class="b"><i style="width:${p}%"></i></span><span>${p}%</span>`}).join('')}</div>`:'<p class="muted" style="margin:0">No answers yet.</p>'}</div>`}).join('')}
+  </div><p style="margin-top:20px"><button class="btn ghost" data-act="reset">Reset all progress</button></p>`;
+}
+const SETS=[['inst','Instrument sound',[['piano','Piano'],['guitar','Guitar'],['cello','Cello'],['trumpet','Trumpet'],['sine','Sine wave'],['random','Random each question']]],
+ ['oct','Octave',[['low','Low'],['mid','Middle'],['high','High'],['random','Random']]],
+ ['names','Note names',[['sharp','Sharps (C♯)'],['flat','Flats (D♭)'],['sol','Solfège (Do Re Mi)']]],
+ ['speed','Playback speed',[['1.5','Slow'],['1','Normal'],['0.75','Fast']]],
+ ['dir','Interval direction',[['asc','Ascending'],['desc','Descending'],['harm','Harmonic (together)'],['mix','Mixed']]],
+ ['chord','Chord playback',[['block','Block'],['arp','Arpeggio'],['both','Arpeggio then block']]],
+ ['scale','Scale playback',[['up','Up'],['updown','Up and down']]],
+ ['len','Questions per session',[['5','5'],['10','10'],['20','20'],['30','30']]],
+ ['goal','Daily XP goal',[['30','30'],['50','50'],['100','100'],['200','200']]]];
+function vSettings(){
+  return `<h2 class="sec">Settings</h2><div class="grid2" style="margin-top:16px"><div class="panel set">
+  ${SETS.map(([k,l,o])=>`<label>${l}<select data-set="${k}">${o.map(([v,t])=>`<option value="${v}" ${String(S.set[k])===v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')}</div>
+  <div class="panel set"><h3>Notes mode</h3>
+  <label class="ck"><input type="checkbox" data-set="reset" ${S.set.reset?'checked':''}>“Reset your ear” — play random chords before each note so you can’t cheat with relative pitch</label>
+  <label class="ck"><input type="checkbox" data-set="ref" ${S.set.ref?'checked':''}>Play reference C before each note (easier)</label>
+  <p class="muted" style="margin:0">Progress and settings are saved in this browser only.</p></div></div>`;
+}
+
+/* ---------- trainer ---------- */
+function startSession(pool,title,m,lv){ses={pool,title,m,lv,n:+S.set.len+(m?0:2),i:0,right:0,combo:0,xp:0,last:null};nextQ()}
+function nextQ(){
+  if(ses.i>=ses.n)return finish();
+  const ms=Object.keys(ses.pool),m=pick(ms),ids=ses.pool[m],item=weightPick(m,ids,ses.last);
+  const q=MODES[m].gen();Object.assign(q,{m,item,ids,inst:S.set.inst==='random'?pick(INSTS):S.set.inst});
+  ses.q=q;ses.ans=null;ses.last=item;ses.i++;draw();setTimeout(()=>playQ(),120);
+}
+function pre(){const ev=[];let t=0;
+  if(S.set.reset){for(let c=0;c<3;c++){const r=44+rnd(30);[0,1+rnd(5),6+rnd(5)].forEach(i=>ev.push([r+i,t,.28]));t+=.3}t+=.5}
+  if(S.set.ref){ev.push([60,t,.8]);t+=1.3}return [ev,t]}
+function playQ(slow,id){const q=ses.q;let ev=q.render(id||q.item);
+  if(q.m==='notes'&&!id){const [p,t]=pre();ev=p.concat(ev.map(([m,s,d])=>[m,s+t,d]))}
+  play(ev,q.inst,slow)}
+function answer(id){
+  const q=ses.q;if(ses.ans)return;ses.ans=id;const ok=id===q.item,s=st(q.m,q.item);s[1]++;
+  if(ok){s[0]++;ses.right++;ses.combo++;const g=10+Math.min(10,(ses.combo-1)*2);ses.xp+=g;S.xp+=g;S.days[dkey()]=(S.days[dkey()]||0)+g}else ses.combo=0;
+  save();draw();chips();
+}
+function finish(){
+  const p=Math.round(ses.right/ses.n*100);let unlocked=false;
+  if(ses.m&&ses.lv!=null){const k=ses.m+ses.lv;S.best[k]=Math.max(S.best[k]||0,p);
+   if(p>=80&&S.lv[ses.m]===ses.lv&&ses.lv<MODES[ses.m].levels.length-1){S.lv[ses.m]++;unlocked=true}}
+  save();ses.done={p,unlocked};draw();
+}
+const kbHtml=(lo,hi,hl)=>{let nW=0;for(let m=lo;m<=hi;m++)if(![1,3,6,8,10].includes(m%12))nW++;
+  let w=0,wh='',bk='';const bw=60/nW;
+  for(let m=lo;m<=hi;m++){const pc=m%12,on=hl.has(m)?' on':'';
+   if([1,3,6,8,10].includes(pc))bk+=`<button class="bk${on}" data-k="${m}" aria-label="${nm(pc)}" style="left:${w/nW*100-bw/2}%;width:${bw}%"></button>`;
+   else{wh+=`<button class="wk${on}" data-k="${m}" aria-label="${nm(pc)}">${pc===0?nm(0)+(m/12-1):''}</button>`;w++}}
+  return `<div class="kb">${wh}${bk}</div>`};
+function vTrainer(){
+  if(ses.done){const {p,unlocked}=ses.done;return `<div class="sum"><p class="muted" style="margin:0">${ses.title}</p><div class="big">${p}%</div>
+   <p style="margin:0;font-size:18px">${ses.right} of ${ses.n} right · +${ses.xp} XP</p>
+   ${unlocked?`<p style="margin:0;font-weight:800;color:var(--acc);font-size:20px">Level ${ses.lv+2} unlocked</p>`:ses.m&&ses.lv!=null&&p<80?'<p class="muted" style="margin:0">Score 80% to pass this level.</p>':''}
+   <div class="row"><button class="btn" data-act="again">Go again</button><button class="btn ghost" data-act="quit">Done</button></div></div>`}
+  const q=ses.q,M=MODES[q.m],a=ses.ans,ok=a===q.item;
+  const hl=new Set(a||q.m==='keys'?(a?q.render(q.item).map(e=>{let m=e[0];while(m<48)m+=12;while(m>83)m-=12;return m}):[]):[]);
+  const sub=q.m==='intervals'?{asc:'Ascending',desc:'Descending',harm:'Played together'}[q.dir]:q.m==='notes'?q.inst:q.m==='keys'?'Tap the keys to find home':q.inst;
+  return `<div class="tr"><div class="trtop"><button class="btn ghost" data-act="quit" aria-label="Quit session">✕</button><h2>${ses.title}</h2><span class="muted">${ses.i}/${ses.n}${ses.combo>1?' · combo ×'+ses.combo:''}</span></div>
+  <div class="bar"><i style="width:${(ses.i-(a?0:1))/ses.n*100}%"></i></div>
+  <div class="stage"><h3>${M.q}</h3><span style="opacity:.8">${sub}</span>
+   <button class="play" id="playBtn" data-act="replay" aria-label="Play again"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></button>
+   <div class="row"><button class="btn ghost" data-act="slow">Replay slow</button>${q.m==='notes'?'<button class="btn ghost" data-act="refc">Hear C</button>':''}</div></div>
+  <div class="ans">${q.ids.slice().sort((x,y)=>M.levels[M.levels.length-1].indexOf(x)-M.levels[M.levels.length-1].indexOf(y)).map((id,i)=>`<button data-act="ans" data-id="${id}" class="${a?(id===q.item?'ok':id===a?'no':''):''}" ${a?'disabled':''}>${M.label(id)}</button>`).join('')}</div>
+  ${a?`<div class="fb ${ok?'good':'badf'}"><h3>${ok?'Correct':'It was '+M.short(q.item)}</h3><div>${M.tip(q.item)}</div>
+   <div class="row" style="justify-content:flex-start"><button class="btn ghost" data-act="hear" data-id="${q.item}">Hear ${M.short(q.item)}</button>${ok?'':`<button class="btn ghost" data-act="hear" data-id="${a}">Hear your pick (${M.short(a)})</button>`}<button class="btn" data-act="next" id="nextBtn">Next →</button></div></div>`:''}
+  ${a||q.m==='keys'?`<div><p class="muted" style="margin:0 0 6px;font-size:14px">${a?'Notes that played (tap any key to hear it)':'Probe keyboard'}</p>${kbHtml(48,83,hl)}</div>`:''}</div>`;
+}
+
+function draw(){
+  tabs();
+  $('#main').innerHTML=ses?vTrainer():view==='today'?vToday():view==='progress'?vProgress():view==='settings'?vSettings():vMode(view);
+  chips();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-act],[data-k]');if(!t)return;
+  if(t.dataset.k){AC();play([[+t.dataset.k,0,1]],ses&&ses.q?ses.q.inst:(S.set.inst==='random'?'piano':S.set.inst));return}
+  if(t.dataset.tab){ses=null;view=t.dataset.tab;draw();scrollTo(0,0);return}
+  const a=t.dataset.act,m=t.dataset.m;AC();
+  if(a==='today'){const pool={};ORDER.forEach(k=>pool[k]=MODES[k].levels[S.lv[k]]);startSession(pool,'Today’s session',null,null)}
+  else if(a==='lv'){const i=+t.dataset.i;startSession({[m]:MODES[m].levels[i]},MODES[m].n+' · Level '+(i+1),m,i)}
+  else if(a==='chip'){const s=custom[m],id=t.dataset.id,j=s.indexOf(id);j<0?s.push(id):s.splice(j,1);draw();const d=document.querySelector('details');if(d)d.open=true}
+  else if(a==='custom'){startSession({[m]:custom[m].slice()},MODES[m].n+' · Custom drill',m,null)}
+  else if(a==='replay')playQ();
+  else if(a==='slow')playQ(true);
+  else if(a==='refc')play([[60,0,1.2]],ses.q.inst);
+  else if(a==='ans')answer(t.dataset.id);
+  else if(a==='hear')playQ(false,t.dataset.id);
+  else if(a==='next')nextQ();
+  else if(a==='again'){const s=ses;startSession(s.pool,s.title,s.m,s.lv)}
+  else if(a==='quit'){const back=ses.m||'today';ses=null;view=back;draw()}
+  else if(a==='reset'){if(t.dataset.sure){S=JSON.parse(JSON.stringify(DEF));save();draw()}else{t.dataset.sure=1;t.textContent='Tap again to erase everything'}}
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;
+  const v=e.target.type==='checkbox'?e.target.checked:e.target.value;S.set[k]=['speed','len','goal'].includes(k)?+v:v;save();chips()});
+document.addEventListener('keydown',e=>{
+  if(!ses||ses.done||/SELECT|INPUT/.test(e.target.tagName))return;
+  if(e.key===' '){e.preventDefault();AC();playQ()}
+  else if(e.key==='Enter'&&ses.ans){e.preventDefault();nextQ()}
+  else if(/^[1-9]$/.test(e.key)&&!ses.ans){const b=document.querySelectorAll('.ans button')[+e.key-1];if(b)answer(b.dataset.id)}
+});
+draw();
+}
+</script>
+</body>
+</html>
