@@ -83,7 +83,7 @@ export class Sea{
       line();g.stroke();
       if(dots.length)for(const k of[0,1]){g.fillStyle=css(k?fleck:foam,.95);g.beginPath();for(let e=k*3;e<dots.length;e+=k?9:3){const s=dots[e+2]*(big?(k?1:2):(k?.6:.8)),X=dots[e],Y=yb-dots[e+1];g.moveTo(X+s,Y);g.arc(X,Y,s,0,TAU)}g.fill()}
       // the surfer stands a few lines back, so nearer water passes in front
-      if(j===(big?3:1))this.person(yb+1,c);
+      if(j===(big?Math.round(R*.42):1))this.person(yb+1,c);
       // offshore wind blows the tops back out to sea
       if(sp.length){g.strokeStyle=css(mix(c.col,BG,.3),.6);g.lineWidth=.8;g.beginPath();const L=cl(c.wind/20)*(big?52:14);for(let i=0;i<sp.length;i+=2)for(let m=0;m<(big?3:1);m++){const r=hash(m*9+j*5+flick),X=sp[i]+(m-1)*6,Y=yb-sp[i+1];g.moveTo(X,Y);g.quadraticCurveTo(X-L*.5,Y-3-r*6,X-L*(.5+r),Y-2-r*(big?15:5))}g.stroke()}
     }
