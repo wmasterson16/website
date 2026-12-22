@@ -1,0 +1,638 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Luh viz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4ede5'/%3E%3Cg fill='none' stroke-width='2.2'%3E%3Ccircle cx='16' cy='16' r='12' stroke='%236b80c2'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%23dc7d93'/%3E%3Ccircle cx='16' cy='16' r='4' stroke='%233b2219'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday creative tool, night-time studio
+   IDEA a lighting desk: step 1 surveys the picture's shapes, step 2 plays them like a light board, each sound on its own channel
+   PICTURE the live canvas: the photo with its detected shapes, then the shapes flashing on the beat
+   COLOUR aubergine-black ground, sodium-window yellow lead, hot magenta for bass and recording, grey ink
+   TYPE Archivo condensed 800 display + Archivo 400 text
+   LAYOUT laptop: stage left filling the height, console right 370px of numbered collapsible cards; phone: title, sticky stage, bar, console */
+:root{color-scheme:dark;--bg:#120e16;--panel:#1b1621;--card:#18131e;--line:#2e2736;--ink:#efeaf2;--mute:#a69cb0;--sun:#ffd23f;--pink:#ff3d7f;--stage:#07060a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:12px max(3vw,16px,env(safe-area-inset-right,0px)) 12px max(3vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+h1{font-size:clamp(28px,3.2vw,38px);font-weight:850;font-stretch:78%;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1 b{color:var(--sun);font-weight:850}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{appearance:none;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 15px Archivo,sans-serif;padding:0 16px;min-height:42px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.step i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#2e2736;font-size:13px}
+.step[aria-current=true]{color:#1a1300;background:var(--sun);border-color:var(--sun)}
+.step[aria-current=true] i{background:#1a1300;color:var(--sun)}
+.keys{margin-left:auto;color:var(--mute);font-size:13px}
+kbd{font:600 12px Archivo,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;color:var(--ink)}
+.btn{appearance:none;position:relative;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Archivo,sans-serif;padding:0 14px;min-height:40px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:#4a3f55}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.step:focus-visible,select:focus-visible,input:focus-visible,.pal:focus-visible,summary:focus-visible,.seg button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.btn.hot{background:var(--sun);color:#1a1300;border-color:var(--sun)}
+.btn.rec{border-color:var(--pink);color:var(--pink)}
+.btn.rec.on{background:var(--pink);color:#fff}
+.btn.on{border-color:var(--sun);color:var(--sun)}
+.btn.big{min-height:50px;font-size:16px;width:100%}
+.btn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.left{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.stage{position:relative;background:var(--stage);display:grid;place-items:center;overflow:hidden;min-height:300px}
+.stage canvas{display:block;touch-action:none}
+.stage.pick canvas{cursor:pointer}
+.stage.drop::after{content:"Drop a photo or a song";position:absolute;inset:12px;border:2px dashed var(--sun);border-radius:12px;display:grid;place-items:center;font-weight:700;color:var(--sun);background:#0009}
+.cta{position:absolute;left:0;right:0;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 16px}
+.cta .btn{min-height:52px;font-size:16px;padding:0 22px;box-shadow:0 6px 24px #000a}
+.cta small{color:#fff;background:#000a;padding:2px 10px;border-radius:6px;font-size:13px}
+.badge{position:absolute;top:12px;right:12px;background:var(--pink);color:#fff;font-weight:800;font-stretch:80%;padding:4px 12px;border-radius:6px;font-size:15px;opacity:0;transition:opacity .15s}
+.badge.on{opacity:1}
+.mode{position:absolute;top:12px;left:12px;background:#000b;color:#fff;font-size:13px;padding:4px 10px;border-radius:6px;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px max(3vw,16px);border-top:1px solid var(--line);min-height:62px}
+.bar input[type=range]{flex:1 1 160px}
+.time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;white-space:nowrap}
+.meters{display:flex;gap:4px;align-items:center}
+.meter{width:10px;height:28px;border-radius:3px;background:#2e2736;position:relative;overflow:hidden}
+.meter span{position:absolute;left:0;right:0;bottom:0;background:var(--sun);height:0}
+.meter.low span{background:var(--pink)}
+.meter.vol span{background:#8fd3ff}
+.count{font-size:22px;font-weight:800;font-stretch:80%;font-variant-numeric:tabular-nums}
+.status{width:100%;font-size:13px;color:var(--mute);min-height:1.2em}
+aside{border-left:1px solid var(--line);overflow-y:auto;padding:0 16px 28px max(16px,env(safe-area-inset-right,0px))}
+.phead{position:sticky;top:0;z-index:1;background:var(--bg);padding:14px 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:end}
+.phead small{color:var(--mute);font-size:13px;grid-column:1/-1}
+.phead h2{margin:0;font-size:26px;font-weight:850;font-stretch:80%;letter-spacing:-.01em;line-height:1.1}
+.phead p{margin:4px 0 0;color:var(--mute);font-size:14px;grid-column:1/-1}
+.linkbtn{appearance:none;background:none;border:0;color:var(--mute);font:500 13px Archivo,sans-serif;cursor:pointer;text-decoration:underline;padding:4px 0}
+.card{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;margin:0 0 10px;transition:border-color .15s}
+.card[open]{padding-bottom:14px}
+.card:focus-within{border-color:var(--sun)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:85%;font-size:17px;min-height:50px}
+summary::-webkit-details-marker{display:none}
+summary i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#2e2736;font-size:13px;font-stretch:100%;flex:none}
+.card:focus-within summary i{background:var(--sun);color:#1a1300}
+summary span{font-weight:400;font-size:13px;color:var(--mute);font-stretch:100%;margin-left:auto;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+summary::after{content:"";flex:none;margin-left:4px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.card[open] summary::after{transform:rotate(-135deg) translate(-1px,-1px)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-top:10px}
+.ctl label{font-size:14px}
+.ctl output{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input,.ctl select{grid-column:1/-1}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--sun);flex:none}
+select{appearance:none;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23a69cb0'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:15px Archivo,sans-serif;padding:8px 30px 8px 10px;min-height:40px;width:100%}
+input[type=range]{appearance:none;background:transparent;height:28px;width:100%;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--sun) var(--p,0%),#3a3242 var(--p,0%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#3a3242}
+input[type=range]::-moz-range-progress{height:4px;background:var(--sun)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);margin-top:-7px;border:3px solid var(--bg)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1 1 auto}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.lead{font-size:14px;color:var(--mute);margin:0}
+.desc{font-size:14px;margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--sun);background:#221c29;border-radius:0 6px 6px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{appearance:none;border:0;background:none;color:var(--mute);font:600 14px Archivo,sans-serif;min-height:38px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sun);color:#1a1300}
+.seg+.desc{margin-top:10px}
+.pals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.pal{appearance:none;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px;cursor:pointer;text-align:left;color:var(--ink);font:500 13px Archivo,sans-serif}
+.pal b{display:flex;height:16px;border-radius:4px;overflow:hidden;margin-bottom:4px}
+.pal b i{flex:1}
+.pal[aria-pressed=true]{border-color:var(--sun);box-shadow:inset 0 0 0 1px var(--sun)}
+.custom{display:flex;gap:6px;margin-top:8px}
+.custom input{flex:1;height:36px;border:1px solid var(--line);border-radius:6px;background:none;padding:2px}
+.layers{display:grid;gap:8px;margin-top:10px}
+.layer{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;background:var(--panel)}
+.layer.off{opacity:.55}
+.layer .chk{margin:0;font-weight:600}
+.layer select{grid-column:1/-1;min-height:36px;font-size:14px;padding:6px 28px 6px 8px}
+.layer input[type=color]{width:34px;height:28px;border:1px solid var(--line);border-radius:6px;background:none;padding:1px}
+.dot{width:12px;height:12px;border-radius:50%;background:#3a3242}
+.dot.hit{background:var(--c,var(--sun));box-shadow:0 0 10px var(--c,var(--sun))}
+.slots{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 8px;align-items:center;margin-top:10px;font-size:14px}
+.slots .btn{min-height:36px}
+@media(max-width:860px){
+.app{display:block;height:auto}
+.left{position:sticky;top:0;z-index:2;background:var(--bg)}
+.stage{height:44svh;min-height:240px}
+aside{border-left:0;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px}
+.phead{position:static}
+.bar{padding:8px 16px}
+.keys{display:none}
+}
+@media(prefers-reduced-motion:reduce){.badge,.card,summary::after{transition:none}}
+</style>
+
+<div class="app">
+<header>
+  <h1>Luh <b>viz</b></h1>
+  <nav class="steps">
+    <button class="step" id="go1" aria-current="true"><i>1</i>Find shapes</button>
+    <button class="step" id="go2" aria-current="false"><i>2</i>Music &amp; light</button>
+  </nav>
+  <span class="keys"><kbd>Space</kbd> play / pause · <kbd>T</kbd> tap a beat · <kbd>Ctrl/⌘ V</kbd> paste a photo</span>
+</header>
+
+<div class="left">
+  <div class="stage pick" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="cta" id="cta"><label class="btn hot">Upload your photo<input id="fImg2" type="file" accept="image/*"></label><small>or paste one with Ctrl/⌘ V</small></div>
+    <span class="mode" id="mode" hidden></span>
+    <span class="badge" id="badge">BASS</span>
+  </div>
+  <div class="bar" id="bar1">
+    <span class="count" id="count">0</span><span class="time">shapes found</span>
+    <div class="status" id="status1">Showing a demo building. Upload or paste your own photo to find its shapes.</div>
+  </div>
+  <div class="bar" id="bar2" hidden>
+    <button class="btn hot" id="play">Play</button>
+    <div class="meters" title="Bass, loudness, high end"><span class="meter low" id="mLow"><span></span></span><span class="meter vol" id="mVol"><span></span></span><span class="meter" id="mHigh"><span></span></span></div>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position">
+    <span class="time" id="time">0:00 / 0:00</span>
+    <button class="btn" id="tap">Tap</button>
+    <button class="btn rec" id="rec">Record clip</button>
+    <div class="status" id="status2">A built-in demo loop is loaded. The bass comes in after 8 seconds. Upload your song in card 1.</div>
+  </div>
+</div>
+
+<aside>
+  <div id="p1">
+    <div class="phead"><small>Step 1 of 2</small><h2>Find shapes</h2><button class="linkbtn" data-fold>Collapse all</button><p>Get the photo, then tune it until every box you want has its own colour.</p></div>
+    <details class="card" open><summary><i>1</i>Photo<span></span></summary>
+      <p class="lead">Upload a photo, drop it on the picture, or paste it with Ctrl/⌘ V.</p>
+      <div class="row"><label class="btn big">Upload photo<input id="fImg" type="file" accept="image/*"></label></div>
+    </details>
+    <details class="card" open id="detCtl"><summary><i>2</i>Detect<span id="detSum"></span></summary>
+      <div class="seg" id="segMethod"><button data-v="contrast">Contrast</button><button data-v="outline">Outlines</button></div>
+      <p class="desc" id="methodDesc"></p>
+    </details>
+    <details class="card" open><summary><i>3</i>Clean up<span></span></summary>
+      <p class="lead">Click a shape on the photo to remove it (it turns grey). Click again to bring it back.</p>
+      <div class="row"><button class="btn" id="restore">Bring all back</button><button class="btn" id="biggest">Remove biggest</button></div>
+    </details>
+    <button class="btn hot big" id="next">Next: music &amp; light</button>
+  </div>
+  <div id="p2" hidden>
+    <div class="phead"><small>Step 2 of 2</small><h2>Music &amp; light</h2><button class="linkbtn" data-fold>Collapse all</button><p>Load a song, choose how the light moves, then the colours. Space plays and pauses while you tweak.</p></div>
+    <details class="card" open><summary><i>1</i>Song<span id="track">Demo loop</span></summary>
+      <div class="row" style="margin-top:0"><label class="btn big hot">Upload song<input id="fAud" type="file" accept="audio/*,.mp3"></label></div>
+    </details>
+    <details class="card" open id="patCard"><summary><i>2</i>Movement<span id="patSum"></span></summary>
+      <div class="seg" id="segMove"><button data-v="single">One pattern</button><button data-v="map">Sound map</button></div>
+      <div id="singleBox">
+        <div class="ctl"><label for="c_pattern">Pattern</label><select id="c_pattern"></select></div>
+        <p class="desc" id="patDesc"></p>
+        <div class="row" id="orderRow" hidden><button class="btn" id="pickOrder">Pick order</button><button class="btn" id="clearOrder">Clear order</button></div>
+      </div>
+      <div id="mapBox" hidden>
+        <p class="desc">Each sound gets its own pattern and colour. The same sound always lights the same way: the same note hits the same spot, and a similar hit starts in the same place.</p>
+        <div class="layers" id="layers"></div>
+        <div class="row"><button class="btn" id="layerPal">Use palette colours</button></div>
+      </div>
+      <div id="patCtl"></div>
+    </details>
+    <details class="card" open id="beatCtl"><summary><i>3</i>Beat &amp; bass<span></span></summary></details>
+    <details class="card" open id="colCtl"><summary><i>4</i>Colour<span id="colSum"></span></summary>
+      <div class="pals" id="pals"></div>
+      <div class="custom" id="custom" hidden></div>
+    </details>
+    <details class="card" id="lookCtl"><summary><i>5</i>Frame &amp; look<span id="frameSum"></span></summary></details>
+    <details class="card"><summary><i>6</i>Save &amp; record<span></span></summary>
+      <p class="lead">Save a look to a slot and bring it back later. Slots are kept in this browser.</p>
+      <div class="slots" id="slots"></div>
+      <div class="row"><button class="btn" id="rnd">Surprise me</button><button class="btn" id="rst">Reset sliders</button></div>
+      <p class="note">Record clip plays the song from the start and saves the video with sound, in the frame you chose in card 5.</p>
+    </details>
+  </div>
+</aside>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+const PAL={
+ sodium:['Sodium night',['#ffb000','#ff7a00','#ffd56b','#fff3d6','#c2410c']],
+ tokyo:['Tokyo neon',['#ff2a6d','#05d9e8','#d1f7ff','#ff6ec7','#7b2cbf']],
+ vapor:['Vaporwave',['#ff71ce','#01cdfe','#05ffa1','#b967ff','#fffb96']],
+ miami:['Miami',['#f72585','#4cc9f0','#fca311','#ffffff','#7209b7']],
+ sunset:['Sunset',['#ff4e50','#fc913a','#f9d423','#ff006e','#8338ec']],
+ ember:['Ember',['#ff3d00','#ff9100','#ffd600','#ff1744','#fff8e1']],
+ ocean:['Ocean',['#00b4d8','#90e0ef','#caf0f8','#0077b6','#48cae4']],
+ forest:['Aurora',['#80ed99','#57cc99','#c7f9cc','#38a3a5','#e9ff70']],
+ uv:['Ultraviolet',['#7b2ff7','#f107a3','#4361ee','#c77dff','#ffffff']],
+ candy:['Candy',['#ff8fab','#ffc2d1','#a0e7e5','#b4f8c8','#fbe7c6']],
+ gold:['Gold leaf',['#ffd700','#fff1a8','#e6b800','#fffbe6','#ffb703']],
+ club:['Club RGB',['#ff1e1e','#1eff5a','#1e6bff','#ffffff']],
+ acid:['Acid',['#b6ff2e','#00ffa3','#f6ff00','#e0ff8a']],
+ white:['Pure white',['#ffffff','#fff6e5','#eaf4ff']],
+ photo:['From your photo',['#888888']],
+ custom:['Custom',['#ff3d7f','#ffd23f','#3dd6ff','#ffffff']]};
+const DEF={method:'contrast',polarity:'auto',contrast:16,detail:8,smooth:1,minSize:3,maxSize:12,separate:1,lineStr:40,gaps:1,boxy:0,edge:true,fill:'shape',
+ move:'single',pattern:'snake',spread:60,wander:35,trail:5,density:70,travel:450,decay:380,sens:55,gap:150,sparkle:4,punch:70,dropAt:60,dropPattern:'same',dropPal:'same',
+ palette:'sodium',palMode:'cycle',hue:45,hueVar:10,shift:0,frame:'orig',panX:50,panY:50,zoom:25,glow:40,bright:95,dim:40,blend:'screen'};
+let S={...DEF};
+const LDEF=[{id:'kick',name:'Kick',on:true,pat:'snake',col:null},{id:'snare',name:'Snare / clap',on:true,pat:'chain',col:null},{id:'hat',name:'Hi-hats',on:true,pat:'twinkle',col:null},{id:'bass',name:'808 / bass notes',on:true,pat:'notemap',col:null},{id:'mel',name:'Melody notes',on:false,pat:'notemap',col:null}];
+let LAYERS=LDEF.map(l=>({...l}));
+const LPATS={snake:'Snake',jump:'Jumper',chain:'Chain reaction',ripple:'Ripple',wave:'Wave left to right',twinkle:'Twinkle (same spots)',notemap:'Note map (same note, same spot)',flash:'Flash its own zone'};
+const GROUPS=[['One light',{snake:'Snake',jump:'Jumper',order:'Your order'}],['Organic',{chain:'Chain reaction',fireflies:'Fireflies',rain:'Rain'}],['Sweeps',{wave:'Wave left to right',step:'Step left to right',pingpong:'Ping-pong',center:'Burst from center',rise:'Rise from the bottom',ripple:'Ripple',scatter:'Random scatter',spectrum:'Spectrum (EQ)'}]];
+const PNAME={};GROUPS.forEach(([,o])=>Object.assign(PNAME,o));
+const DESC={snake:'One light crawls to a neighbouring shape on every beat, working across the picture and back. As the song gets louder it swells into the shapes around it.',
+ jump:'One light jumps to a new spot anywhere on every beat. Its halo grows with the loudness.',
+ order:'One light steps through the shapes in the order you choose. Press Pick order, then click shapes on the photo. With no order set, it runs left to right.',
+ chain:'Each beat sets off a chain that branches through neighbouring shapes, like lightning or dominoes. Louder beats travel further.',
+ fireflies:'Shapes glow softly on their own, each at its own pace. Beats make little groups flash together.',
+ rain:'Drops fall down the picture from shape to shape. More drops when it gets louder.',
+ wave:'A wave crosses left to right on every beat with a slightly ragged front.',step:'Each beat lights the next slice, moving left to right.',pingpong:'Waves alternate direction every beat.',
+ center:'Bursts out from the middle.',rise:'Climbs from the bottom up.',ripple:'Rings spread from a random point.',scatter:'Random shapes on each beat.',spectrum:'Bass on the left, highs on the right, like an EQ meter.'};
+const MDESC={contrast:'Finds areas that are lighter or darker than what\'s around them. Best for photos: lit windows, panels, tiles.',outline:'Finds areas enclosed by lines and edges, whatever their colour. Best for grids, drawings, frames and boxes divided by lines.'};
+const ONE=new Set(['snake','jump','order']);
+const D1=[
+ ['polarity','Shapes are','sel',{auto:'Auto (pick the best)',dark:'Darker than around them',light:'Lighter than around them',either:'Either'},0,0,0,'contrast'],
+ ['contrast','Contrast needed','rng',2,70,1,v=>v,'contrast'],
+ ['detail','Neighbourhood size','rng',2,40,1,v=>v+'%','contrast'],
+ ['separate','Split touching shapes','rng',0,4,1,v=>v,'contrast'],
+ ['lineStr','Line strength needed','rng',5,160,1,v=>v,'outline'],
+ ['gaps','Close gaps in lines','rng',0,5,1,v=>v,'outline'],
+ ['boxy','Only box-like shapes','rng',0,95,5,v=>v?v+'% filled':'any shape','outline'],
+ ['smooth','Smoothing','rng',0,4,1,v=>v],
+ ['minSize','Smallest shape','rng',1,60,1,v=>(v*v/100).toFixed(2)+'%'],
+ ['maxSize','Largest shape','rng',1,40,1,v=>v+'%'],
+ ['fill','Light up as','sel',{shape:'The exact shape',box:'Its bounding box'}]];
+const DP=[
+ ['spread','Grow with loudness','rng',0,100,1,v=>v+'%','one'],
+ ['wander','Wander','rng',0,100,1,v=>v+'%','snake'],
+ ['trail','Trail length','rng',0,12,1,v=>v?v+' shapes':'none','one'],
+ ['density','Amount','rng',1,100,1,v=>v+'%','many'],
+ ['travel','Speed (time to travel)','rng',0,1500,10,v=>v?v+' ms':'instant','many'],
+ ['decay','Fade time','rng',40,2500,10,v=>v+' ms']];
+const DB=[
+ ['sens','Beat sensitivity','rng',0,100,1,v=>v+'%'],
+ ['gap','Minimum time between beats','rng',60,600,10,v=>v+' ms'],
+ ['sparkle','Hi-hat sparkle (one pattern)','rng',0,40,1,v=>v+'% of shapes'],
+ ['punch','Bass punch','rng',0,100,1,v=>v+'%'],
+ ['dropAt','Drop mode kicks in at','rng',20,100,1,v=>v+'% bass'],
+ ['dropPattern','In drop mode','sel',{same:'Same pattern, bigger',strobe:'Strobe everything',chain:'Chain reaction',wave:'Wave left to right',scatter:'Random scatter'}],
+ ['dropPal','Drop colours','sel',{same:'Keep the same',...Object.fromEntries(Object.entries(PAL).filter(([k])=>k!=='custom'&&k!=='photo').map(([k,v])=>[k,v[0]]))}]];
+const DC=[
+ ['palMode','How colours are used','sel',{cycle:'Next colour each beat',mix:'Mixed on every shape',position:'Fade across the picture',loud:'Quiet to loud',hue:'Single hue (slider)',rainbow:'Rainbow (slider)',image:'Each shape\'s own colour'}],
+ ['hue','Hue','rng',0,360,1,v=>v+'°'],
+ ['hueVar','Colour variation','rng',0,90,1,v=>'±'+v+'°'],
+ ['shift','Colour drift per beat','rng',0,120,1,v=>v+'°']];
+const DL=[
+ ['frame','Frame','sel',{orig:'Original photo','9:16':'9:16 Reel / TikTok','4:5':'4:5 Instagram post','1:1':'1:1 Square','16:9':'16:9 YouTube'}],
+ ['panX','Frame position left / right','rng',0,100,1,v=>v+'%','crop'],
+ ['panY','Frame position up / down','rng',0,100,1,v=>v+'%','crop'],
+ ['zoom','Kick zoom pulse','rng',0,100,1,v=>v?v+'%':'off'],
+ ['glow','Glow','rng',0,100,1,v=>v+'%'],
+ ['bright','Light strength','rng',10,100,1,v=>v+'%'],
+ ['dim','Darken photo','rng',0,90,1,v=>v+'%'],
+ ['blend','Blend','sel',{screen:'Glow (screen)','source-over':'Solid paint',overlay:'Tint (overlay)',difference:'Invert (difference)'}]];
+const fmts={};
+const ctl=([k,l,type,a,b,st,f,grp])=>{if(type==='rng')fmts[k]=f;const g=grp?` data-g="${grp}"`:'';return type==='sel'
+ ?`<div class="ctl"${g}><label for="c_${k}">${l}</label><select id="c_${k}">${Object.entries(a).map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></div>`
+ :`<div class="ctl"${g}><label for="c_${k}">${l}</label><output id="o_${k}"></output><input type="range" id="c_${k}" min="${a}" max="${b}" step="${st}"></div>`};
+$('detCtl').insertAdjacentHTML('beforeend',D1.map(ctl).join('')+`<label class="chk"><input type="checkbox" id="c_edge">Ignore shapes touching the photo's edge</label><p class="note" id="detTip"></p>`);
+$('c_pattern').innerHTML=GROUPS.map(([g,o])=>`<optgroup label="${g}">${Object.entries(o).map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</optgroup>`).join('');
+$('patCtl').innerHTML=DP.map(ctl).join('');
+$('beatCtl').insertAdjacentHTML('beforeend',DB.map(ctl).join(''));
+$('colCtl').insertAdjacentHTML('beforeend',DC.map(ctl).join(''));
+$('lookCtl').insertAdjacentHTML('beforeend',DL.map(ctl).join(''));
+$('custom').innerHTML=PAL.custom[1].map((c,i)=>`<input type="color" id="cc${i}" value="${c}" aria-label="Custom colour ${i+1}">`).join('');
+function drawPals(){$('pals').innerHTML=Object.entries(PAL).map(([k,[n,c]])=>`<button class="pal" data-p="${k}" aria-pressed="${S.palette===k}"><b>${c.map(x=>`<i style="background:${x}"></i>`).join('')}</b>${n}</button>`).join('')}
+$('pals').onclick=e=>{const b=e.target.closest('.pal');if(!b)return;S.palette=b.dataset.p;if(['hue','rainbow','image'].includes(S.palMode))S.palMode='cycle';syncUI()};
+$('custom').oninput=e=>{const i=+e.target.id.slice(2);PAL.custom[1][i]=e.target.value;drawPals();drawLayers()};
+const layerCol=(L,i)=>{const p=palette(false);return L.col||p[i%p.length]};
+function drawLayers(){$('layers').innerHTML=LAYERS.map((L,i)=>`<div class="layer${L.on?'':' off'}"><label class="chk"><input type="checkbox" data-lon="${i}"${L.on?' checked':''}>${L.name}</label><span class="dot" id="ld${i}" style="--c:${layerCol(L,i)}"></span><input type="color" data-lcol="${i}" value="${layerCol(L,i)}" aria-label="${L.name} colour"><select data-lpat="${i}" aria-label="${L.name} pattern">${Object.entries(LPATS).map(([v,n])=>`<option value="${v}"${v===L.pat?' selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
+$('layers').addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.lon){LAYERS[d.lon].on=t.checked;drawLayers();syncUI()}else if(d.lpat){LAYERS[d.lpat].pat=t.value;LAYERS[d.lpat].st=null;syncUI()}else if(d.lcol){LAYERS[d.lcol].col=t.value;$('ld'+d.lcol).style.setProperty('--c',t.value)}});
+$('layerPal').onclick=()=>{LAYERS.forEach(L=>L.col=null);drawLayers()};
+function seg(id,key){$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[key]===b.dataset.v))}
+$('segMethod').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.method=b.dataset.v;syncUI();detect()};
+$('segMove').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.move=b.dataset.v;resetMotion();syncUI()};
+function syncUI(){for(const k in S){const el=$('c_'+k);if(!el)continue;if(el.type==='checkbox'){el.checked=S[k];continue}el.value=S[k];if(el.type==='range'){el.style.setProperty('--p',(S[k]-el.min)/(el.max-el.min)*100+'%');$('o_'+k).textContent=fmts[k](S[k])}}
+ seg('segMethod','method');seg('segMove','move');drawPals();if(!$('layers').contains(document.activeElement))drawLayers();$('custom').hidden=S.palette!=='custom';
+ $('methodDesc').textContent=MDESC[S.method];
+ $('detTip').textContent=S.method==='contrast'?'Missing shapes? Lower contrast or switch "Shapes are". Shapes merging? Raise split. Sky or walls showing up? Lower largest shape.':'Boxes merging through broken lines? Raise close gaps. Missing faint lines? Lower line strength. Odd slivers? Raise "Only box-like shapes".';
+ document.querySelectorAll('#detCtl [data-g]').forEach(d=>d.hidden=d.dataset.g!==S.method);
+ const map=S.move==='map',one=!map&&ONE.has(S.pattern),anyOne=map?LAYERS.some(L=>L.on&&ONE.has(L.pat)):one;
+ $('singleBox').hidden=map;$('mapBox').hidden=!map;
+ document.querySelectorAll('#patCtl [data-g]').forEach(d=>{const g=d.dataset.g;d.hidden=g==='one'?!anyOne:g==='many'?(!map&&one):g==='snake'?!(map?LAYERS.some(L=>L.on&&L.pat==='snake'):S.pattern==='snake'):false});
+ document.querySelectorAll('#lookCtl [data-g=crop]').forEach(d=>d.hidden=S.frame==='orig');
+ $('orderRow').hidden=map||S.pattern!=='order';$('patDesc').textContent=DESC[S.pattern];$('patSum').textContent=map?'Sound map':PNAME[S.pattern];
+ const usesHue=S.palMode==='hue'||S.palMode==='rainbow';$('c_hue').closest('.ctl').hidden=!usesHue;$('pals').hidden=usesHue||S.palMode==='image';
+ $('colSum').textContent=usesHue?(S.palMode==='hue'?'Single hue':'Rainbow'):S.palMode==='image'?'Photo colours':PAL[S.palette][0];
+ $('frameSum').textContent=$('c_frame').selectedOptions[0].textContent;
+ $('detSum').textContent=`${S.method==='contrast'?'Contrast':'Outlines'} · ${shapes.length} found`}
+const DETKEYS=new Set(['method','polarity','contrast','detail','smooth','minSize','maxSize','separate','lineStr','gaps','boxy','edge']);let dt0=0;
+document.querySelector('aside').addEventListener('input',e=>{const k=e.target.id.slice(2);if(!(k in S))return;
+ S[k]=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;
+ if(k==='pattern'){resetMotion();if(picking)togglePick()}if(k==='frame'||k==='panX'||k==='panY')setFrame();syncUI();
+ if(DETKEYS.has(k)){clearTimeout(dt0);dt0=setTimeout(detect,90)}});
+document.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{const cards=[...b.closest('#p1,#p2').querySelectorAll('details')],open=cards.some(c=>c.open);cards.forEach(c=>c.open=!open);b.textContent=open?'Expand all':'Collapse all'});
+$('rst').onclick=()=>{for(const k in DEF)if(!DETKEYS.has(k)&&!['fill','pattern','palette','move','frame'].includes(k))S[k]=DEF[k];setFrame();syncUI()};
+$('rnd').onclick=()=>{const pick=a=>a[Math.random()*a.length|0];
+ Object.assign(S,{pattern:pick(Object.keys(PNAME)),palette:pick(Object.keys(PAL).filter(k=>k!=='custom')),palMode:pick(['cycle','mix','position','loud']),hueVar:Math.random()*30|0,spread:30+Math.random()*70|0,wander:Math.random()*80|0,trail:Math.random()*8|0,density:30+Math.random()*70|0,travel:150+Math.random()*900|0,decay:150+Math.random()*800|0,glow:20+Math.random()*60|0,zoom:Math.random()*50|0});
+ if(S.move==='map')LAYERS.forEach(L=>{L.pat=pick(Object.keys(LPATS));L.st=null});resetMotion();syncUI()};
+document.addEventListener('click',e=>{const b=e.target.closest('button,summary');if(b)setTimeout(()=>b.blur(),0)});
+// saved looks
+const SKEY='luhviz-looks';
+function looks(){try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}}
+function drawSlots(){const L=looks();$('slots').innerHTML=[1,2,3].map(n=>`<span>Look ${n}${L[n]?'':' (empty)'}</span><button class="btn" data-save="${n}">Save</button><button class="btn" data-load="${n}"${L[n]?'':' disabled'}>Load</button>`).join('')}
+$('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;const L=looks();
+ if(b.dataset.save){const o={};for(const k in S)if(!DETKEYS.has(k))o[k]=S[k];L[b.dataset.save]={S:o,layers:LAYERS.map(({id,on,pat,col})=>({id,on,pat,col})),custom:PAL.custom[1]};try{localStorage.setItem(SKEY,JSON.stringify(L));st2(`Saved look ${b.dataset.save}.`)}catch(x){st2('This browser would not save the look.')}drawSlots()}
+ else if(b.dataset.load&&L[b.dataset.load]){const v=L[b.dataset.load];Object.assign(S,v.S);if(v.custom)PAL.custom[1]=v.custom;(v.layers||[]).forEach(x=>{const t=LAYERS.find(l=>l.id===x.id);if(t)Object.assign(t,x,{st:null})});resetMotion();setFrame();syncUI();st2(`Loaded look ${b.dataset.load}.`)}};
+drawSlots();
+
+// ---------- steps
+let step=1;
+function go(n){step=n;$('go1').setAttribute('aria-current',n===1);$('go2').setAttribute('aria-current',n===2);
+ $('p1').hidden=$('bar1').hidden=n!==1;$('p2').hidden=$('bar2').hidden=n!==2;stage.classList.toggle('pick',n===1||picking);$('cta').hidden=n!==1||userPhoto;
+ if(n===2)neighbours();if(n===1){if(!audio.paused)audio.pause();if(picking)togglePick()}setFrame()}
+$('go1').onclick=()=>go(1);$('go2').onclick=()=>go(2);$('next').onclick=()=>go(2);
+
+// ---------- state
+let bassFast=0,bassSlow=0,bassLvl=0,highLvl=0,vol=0,volPeak=.3,loud=0,dropUntil=0,beatN=0,hueOff=0,pending=[],kickEnv=0;
+let drops=[],userOrder=[],picking=false,nbDirty=true,photoPal=null;
+let W=1200,H=1500,FR={x:0,y:0,w:1200,h:1500},base=document.createElement('canvas'),userPhoto=false;
+let pw=0,ph=0,procData=null,label=null,shapes=[],ov=document.createElement('canvas'),ovx=ov.getContext('2d'),ovImg=null,ov32=null,byX=[];
+const MAIN={id:'main',col:null,st:null};
+const stOf=L=>L.st||(L.st={head:-1,trail:[],halo:[],sdir:[1,0],stepPos:0,dir:1,orderPos:0});
+function setImage(src){W=src.width;H=src.height;const m=1920/Math.max(W,H);if(m<1){W=Math.round(W*m);H=Math.round(H*m)}
+ base.width=W;base.height=H;base.getContext('2d').drawImage(src,0,0,W,H);
+ const k=Math.min(1,640/Math.max(W,H));pw=Math.max(8,Math.round(W*k));ph=Math.max(8,Math.round(H*k));
+ const t=document.createElement('canvas');t.width=pw;t.height=ph;const tx=t.getContext('2d');tx.drawImage(base,0,0,pw,ph);procData=tx.getImageData(0,0,pw,ph).data;
+ ov.width=pw;ov.height=ph;ovImg=ovx.createImageData(pw,ph);ov32=new Uint32Array(ovImg.data.buffer);detect();setFrame()}
+function setFrame(){let fw=W,fh=H;if(step===2&&S.frame!=='orig'){const[a,b]=S.frame.split(':').map(Number),r=a/b;if(W/H>r){fh=H;fw=Math.round(H*r)}else{fw=W;fh=Math.round(W/r)}}
+ fw-=fw%2;fh-=fh%2;FR={x:Math.round((W-fw)*S.panX/100),y:Math.round((H-fh)*S.panY/100),w:fw,h:fh};if(cv.width!==fw)cv.width=fw;if(cv.height!==fh)cv.height=fh;fit()}
+function fit(){const bw=stage.clientWidth-24,bh=stage.clientHeight-24,s=Math.max(.01,Math.min(bw/cv.width,bh/cv.height));cv.style.width=cv.width*s+'px';cv.style.height=cv.height*s+'px'}
+const ro=new ResizeObserver(fit);ro.observe(stage);
+
+// ---------- shape detection
+function detect(){if(!procData)return;const n=pw*ph;let g=new Float32Array(n);
+ for(let i=0;i<n;i++)g[i]=procData[i*4]*.299+procData[i*4+1]*.587+procData[i*4+2]*.114;
+ for(let p=0;p<S.smooth;p++)g=boxBlur(g,1);
+ let res;
+ if(S.method==='outline'){
+  const edge=new Uint8Array(n);for(let y=1;y<ph-1;y++)for(let x=1;x<pw-1;x++){const i=y*pw+x;
+   const gx=-g[i-pw-1]-2*g[i-1]-g[i+pw-1]+g[i-pw+1]+2*g[i+1]+g[i+pw+1],gy=-g[i-pw-1]-2*g[i-pw]-g[i-pw+1]+g[i+pw-1]+2*g[i+pw]+g[i+pw+1];edge[i]=Math.hypot(gx,gy)/4>S.lineStr/4}
+  let e=edge;for(let k=0;k<S.gaps;k++){const q=new Uint8Array(n);for(let y=1;y<ph-1;y++)for(let x=1;x<pw-1;x++){const i=y*pw+x;q[i]=e[i]||e[i-1]||e[i+1]||e[i-pw]||e[i+pw]}e=q}
+  const inside=new Uint8Array(n);for(let i=0;i<n;i++)inside[i]=!e[i];
+  res=regions(inside,0,null,S.gaps+2,S.boxy/100);res.pol=null}
+ else{
+  const I=new Float64Array((pw+1)*(ph+1));for(let y=0;y<ph;y++){let row=0;for(let x=0;x<pw;x++){row+=g[y*pw+x];I[(y+1)*(pw+1)+x+1]=I[y*(pw+1)+x+1]+row}}
+  const rad=Math.max(2,Math.round(S.detail/100*Math.min(pw,ph))),diff=new Float32Array(n);
+  for(let y=0;y<ph;y++){const y0=Math.max(0,y-rad),y1=Math.min(ph,y+rad+1);for(let x=0;x<pw;x++){const x0=Math.max(0,x-rad),x1=Math.min(pw,x+rad+1);
+   const s=I[y1*(pw+1)+x1]-I[y0*(pw+1)+x1]-I[y1*(pw+1)+x0]+I[y0*(pw+1)+x0];diff[y*pw+x]=g[y*pw+x]-s/((x1-x0)*(y1-y0))}}
+  const run=pol=>{const m=new Uint8Array(n),C=S.contrast;for(let i=0;i<n;i++){const d=diff[i];m[i]=pol==='dark'?d<-C:pol==='light'?d>C:Math.abs(d)>C}return regions(m,S.separate,m,S.separate,0)};
+  if(S.polarity==='auto'){const a=run('dark'),b=run('light');res=a.shapes.length>=b.shapes.length?a:b;res.pol=res===a?'darker':'lighter'}else res=run(S.polarity)}
+ label=res.lab;shapes=res.shapes;byX=shapes.map((s,i)=>i).sort((a,b)=>shapes[a].cx-shapes[b].cx);nbDirty=true;userOrder=[];photoPal=null;resetMotion();
+ $('count').textContent=shapes.length;syncUI();
+ $('status1').textContent=shapes.length?`${userPhoto?'':'Demo building. '}${res.pol?'Auto picked shapes '+res.pol+' than their surroundings. ':''}Click a shape to remove it.`:(S.method==='outline'?'No enclosed shapes found. Lower line strength or raise close gaps.':'No shapes found. Lower "Contrast needed" or change "Shapes are".')}
+function boxBlur(a,r){const o=new Float32Array(a.length),t=new Float32Array(a.length);
+ for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){let s=0,c=0;for(let k=-r;k<=r;k++){const xx=x+k;if(xx>=0&&xx<pw){s+=a[y*pw+xx];c++}}t[y*pw+x]=s/c}
+ for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){let s=0,c=0;for(let k=-r;k<=r;k++){const yy=y+k;if(yy>=0&&yy<ph){s+=t[yy*pw+x];c++}}o[y*pw+x]=s/c}return o}
+// label connected areas of mask; erode first, then grow labels back into growMask (null = anywhere)
+function regions(mask,erode,growMask,grow,boxy){const n=pw*ph;let m=mask.slice();
+ for(let e=0;e<erode;e++){const q=new Uint8Array(n);for(let y=1;y<ph-1;y++)for(let x=1;x<pw-1;x++){const i=y*pw+x;q[i]=m[i]&&m[i-1]&&m[i+1]&&m[i-pw]&&m[i+pw]}m=q}
+ const lab=new Int32Array(n),st=new Int32Array(n),raw=[];let id=0;
+ for(let i=0;i<n;i++){if(!m[i]||lab[i])continue;id++;let sp=0,area=0,sx=0,sy=0,x0=pw,y0=ph,x1=0,y1=0,r=0,gg=0,b=0,edge=false;st[sp++]=i;lab[i]=id;
+  while(sp){const j=st[--sp],x=j%pw,y=j/pw|0;area++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;r+=procData[j*4];gg+=procData[j*4+1];b+=procData[j*4+2];
+   if(x===0||y===0||x===pw-1||y===ph-1)edge=true;
+   if(x>0&&m[j-1]&&!lab[j-1]){lab[j-1]=id;st[sp++]=j-1}if(x<pw-1&&m[j+1]&&!lab[j+1]){lab[j+1]=id;st[sp++]=j+1}
+   if(y>0&&m[j-pw]&&!lab[j-pw]){lab[j-pw]=id;st[sp++]=j-pw}if(y<ph-1&&m[j+pw]&&!lab[j+pw]){lab[j+pw]=id;st[sp++]=j+pw}}
+  raw.push({area,cx:sx/area,cy:sy/area,x0,y0,x1,y1,rgb:[r/area,gg/area,b/area],edge,fill:area/((x1-x0+1)*(y1-y0+1))})}
+ const minA=n*S.minSize*S.minSize/1e4,maxA=n*S.maxSize/100,map=new Int32Array(id+1),shapes=[];
+ raw.forEach((s,k)=>{if(s.area>=minA&&s.area<=maxA&&!(S.edge&&s.edge)&&s.fill>=boxy&&shapes.length<2000){shapes.push({...s,on:true,v:0,c:[255,255,255],hue:Math.random()*360,ph:Math.random()*6.28,fr:.5+Math.random(),nb:[]});map[k+1]=shapes.length}});
+ for(let i=0;i<n;i++)lab[i]=map[lab[i]];
+ for(let e=0;e<grow;e++){const src=lab.slice();for(let y=1;y<ph-1;y++)for(let x=1;x<pw-1;x++){const i=y*pw+x;if(src[i]||(growMask&&!growMask[i]))continue;const v=src[i-1]||src[i+1]||src[i-pw]||src[i+pw];if(v){lab[i]=v;const s=shapes[v-1];if(x<s.x0)s.x0=x;if(x>s.x1)s.x1=x;if(y<s.y0)s.y0=y;if(y>s.y1)s.y1=y}}}
+ return{lab,shapes}}
+function neighbours(){if(!nbDirty)return;nbDirty=false;const n=shapes.length;
+ for(let i=0;i<n;i++){const a=shapes[i],d=[];for(let j=0;j<n;j++)if(j!==i){const b=shapes[j];d.push([(b.cx-a.cx)**2+(b.cy-a.cy)**2,j])}d.sort((p,q)=>p[0]-q[0]);a.nb=d.slice(0,10).map(x=>x[1])}}
+function nearest(i,k){const a=shapes[i];return shapes.map((b,j)=>[(b.cx-a.cx)**2+(b.cy-a.cy)**2,j]).filter(x=>x[1]!==i&&shapes[x[1]].on).sort((p,q)=>p[0]-q[0]).slice(0,k).map(x=>x[1])}
+$('restore').onclick=()=>{shapes.forEach(s=>s.on=true);$('count').textContent=shapes.length};
+$('biggest').onclick=()=>{let b=null;shapes.forEach(s=>{if(s.on&&(!b||s.area>b.area))b=s});if(b)b.on=false;$('count').textContent=shapes.filter(s=>s.on).length};
+function shapeAt(e){const r=cv.getBoundingClientRect(),ix=FR.x+(e.clientX-r.left)/r.width*FR.w,iy=FR.y+(e.clientY-r.top)/r.height*FR.h,x=ix/W*pw|0,y=iy/H*ph|0;
+ if(x<0||y<0||x>=pw||y>=ph)return -1;let id=label[y*pw+x];if(!id){outer:for(let d=1;d<6;d++)for(let a=-d;a<=d;a++)for(const[xx,yy]of[[x+a,y-d],[x+a,y+d],[x-d,y+a],[x+d,y+a]]){if(xx>=0&&yy>=0&&xx<pw&&yy<ph&&label[yy*pw+xx]){id=label[yy*pw+xx];break outer}}}return id-1}
+cv.onclick=e=>{if(!label)return;const i=shapeAt(e);if(i<0)return;
+ if(step===1){shapes[i].on=!shapes[i].on;$('count').textContent=shapes.filter(s=>s.on).length}
+ else if(picking){const k=userOrder.indexOf(i);if(k>=0)userOrder.splice(k,1);else userOrder.push(i);$('mode').textContent=`Picking order: ${userOrder.length} chosen. Click shapes in the order they should light.`}};
+function togglePick(){picking=!picking;$('pickOrder').classList.toggle('on',picking);$('pickOrder').textContent=picking?'Done picking':'Pick order';$('mode').hidden=!picking;stage.classList.toggle('pick',picking||step===1);
+ $('mode').textContent=`Picking order: ${userOrder.length} chosen. Click shapes in the order they should light.`}
+$('pickOrder').onclick=togglePick;$('clearOrder').onclick=()=>{userOrder=[];stOf(MAIN).orderPos=0;if(picking)$('mode').textContent='Picking order: 0 chosen. Click shapes in the order they should light.'};
+
+function demoBuilding(){const c=document.createElement('canvas');c.width=1200;c.height=1500;const g=c.getContext('2d');
+ const sky=g.createLinearGradient(0,0,0,1500);sky.addColorStop(0,'#141a33');sky.addColorStop(1,'#3b2a4a');g.fillStyle=sky;g.fillRect(0,0,1200,1500);
+ g.fillStyle='#2b2733';g.fillRect(120,90,960,1410);g.fillStyle='#211e29';g.fillRect(120,90,40,1410);g.fillRect(1040,90,40,1410);
+ let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+ for(let r=0;r<12;r++)for(let c2=0;c2<8;c2++){const x=180+c2*110,y=150+r*112;g.fillStyle='#121018';g.fillRect(x,y,90,86);g.fillStyle=rnd()<.18?'#7a5c30':'#45566e';g.fillRect(x+7,y+7,76,72)}
+ g.fillStyle='#0c0a10';g.fillRect(0,1460,1200,40);return c}
+setImage(demoBuilding());
+
+// ---------- audio
+const audio=new Audio();let ac=null,an=null,recDest=null,fd=null,BIN=10.77;
+const bin=hz=>Math.max(1,Math.round(hz/BIN));
+function ensureAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaElementSource(audio);
+ an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.1;src.connect(an);an.connect(ac.destination);recDest=ac.createMediaStreamDestination();an.connect(recDest);fd=new Uint8Array(an.frequencyBinCount);BIN=ac.sampleRate/an.fftSize}
+async function makeDemo(){const sr=22050,secs=32,oc=new OfflineAudioContext(1,sr*secs,sr);
+ const nb=oc.createBuffer(1,sr,sr),nd=nb.getChannelData(0);for(let i=0;i<sr;i++)nd[i]=Math.random()*2-1;
+ const noise=(t,hp,gain,len)=>{const s=oc.createBufferSource();s.buffer=nb;const f=oc.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=oc.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(g);g.connect(oc.destination);s.start(t);s.stop(t+len)};
+ const bassN=[55,55,65.41,49],mel=[440,523.25,659.25,587.33,523.25,392,440,329.63];
+ for(let b=0;b<64;b++){const t=b*.5,heavy=b>=16;
+  const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(heavy?1:.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(oc.destination);o.start(t);o.stop(t+.36);
+  if(b%2)noise(t,1500,.5,.18);
+  noise(t,7000,.12,.04);noise(t+.25,7000,.2,.05);
+  if(heavy){const bo=oc.createOscillator(),bf=oc.createBiquadFilter(),bg=oc.createGain();bo.type='sawtooth';bo.frequency.value=bassN[(b>>2)%4];bf.type='lowpass';bf.frequency.value=320;bg.gain.setValueAtTime(.4,t+.02);bg.gain.exponentialRampToValueAtTime(.001,t+.48);bo.connect(bf);bf.connect(bg);bg.connect(oc.destination);bo.start(t+.02);bo.stop(t+.5)}
+  if(b>=8&&b%2===0){const mo=oc.createOscillator(),mg=oc.createGain();mo.type='triangle';mo.frequency.value=mel[(b/2)%8];mg.gain.setValueAtTime(.18,t+.25);mg.gain.exponentialRampToValueAtTime(.001,t+.7);mo.connect(mg);mg.connect(oc.destination);mo.start(t+.25);mo.stop(t+.72)}}
+ const buf=await oc.startRendering();return URL.createObjectURL(wav(buf.getChannelData(0),sr))}
+function wav(ch,sr){const n=ch.length,b=new DataView(new ArrayBuffer(44+n*2));const w=(o,s)=>{for(let i=0;i<s.length;i++)b.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,ch[i]*.8));b.setInt16(44+i*2,v*32767,true)}return new Blob([b],{type:'audio/wav'})}
+makeDemo().then(u=>{if(!audio.src)audio.src=u}).catch(()=>st2('Could not build the demo loop. Upload a song to start.'));
+const fmt=t=>isFinite(t)?`${t/60|0}:${String(t%60|0).padStart(2,'0')}`:'0:00';
+function st2(t){$('status2').textContent=t}
+async function togglePlay(){ensureAudio();if(ac.state==='suspended')await ac.resume();if(audio.paused){try{await audio.play()}catch(e){st2('Playback was blocked. Press Play again.')}}else audio.pause()}
+$('play').onclick=togglePlay;
+audio.onplay=()=>$('play').textContent='Pause';audio.onpause=()=>$('play').textContent='Play';
+let seeking=false;
+audio.ontimeupdate=()=>{$('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);if(!seeking&&audio.duration){$('seek').value=audio.currentTime/audio.duration*1000;$('seek').style.setProperty('--p',$('seek').value/10+'%')}};
+$('seek').oninput=e=>{seeking=true;if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration;e.target.style.setProperty('--p',e.target.value/10+'%')};$('seek').onchange=()=>seeking=false;
+audio.onended=()=>{if(rec&&rec.state==='recording')rec.stop()};
+
+// ---------- files, drop, paste, keys
+function loadFile(f){if(!f)return;const u=URL.createObjectURL(f);
+ if(f.type.startsWith('image/')||/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name||'')){const im=new Image();
+  im.onload=()=>{userPhoto=true;setImage(im);go(1)};
+  im.onerror=()=>{go(1);$('status1').textContent=/heic|heif/i.test((f.name||'')+f.type)?'iPhone HEIC photos don\'t open in this browser. Export as JPEG (or screenshot it) and paste or upload that.':'That image could not be read. Try a JPEG or PNG.'};im.src=u}
+ else if(f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|aac)$/i.test(f.name||'')){audio.pause();audio.src=u;$('track').textContent=f.name||'Your song';go(2);st2('Song loaded. Press Play or Space.')}
+ else $('status1').textContent='Use an image or an audio file.'}
+$('fImg').onchange=e=>loadFile(e.target.files[0]);$('fImg2').onchange=e=>loadFile(e.target.files[0]);$('fAud').onchange=e=>loadFile(e.target.files[0]);
+stage.ondragover=e=>{e.preventDefault();stage.classList.add('drop')};stage.ondragleave=()=>stage.classList.remove('drop');
+stage.ondrop=e=>{e.preventDefault();stage.classList.remove('drop');[...e.dataTransfer.files].forEach(loadFile)};
+addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(x=>x.kind==='file'&&(x.type.startsWith('image/')||x.type.startsWith('audio/')));
+ if(it){e.preventDefault();loadFile(it.getAsFile())}else if(step===1)$('status1').textContent='Nothing to paste. Copy an image first (right-click an image, Copy image).'});
+addEventListener('keydown',e=>{const t=e.target,typing=t.tagName==='SELECT'||(t.tagName==='INPUT'&&!['range','button','checkbox','color'].includes(t.type));if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.code==='Space'){e.preventDefault();if(step===1)go(2);togglePlay()}
+ else if(e.code==='KeyT'&&step===2)tap(performance.now())});
+
+// ---------- beat analysis
+const mkOn=()=>({prev:0,hist:[],last:0,pc:-1,pcSince:0,fired:-1});const OD={low:mkOn(),high:mkOn(),kick:mkOn(),snare:mkOn(),hat:mkOn(),bass:mkOn(),mel:mkOn()};
+function onset(o,e,now,gap,floor=18){const flux=Math.max(0,e-o.prev);o.prev=e;o.hist.push(flux);if(o.hist.length>45)o.hist.shift();
+ const m=o.hist.reduce((a,b)=>a+b,0)/o.hist.length,sd=Math.sqrt(o.hist.reduce((a,b)=>a+(b-m)**2,0)/o.hist.length),k=2.8-S.sens/100*2.5;
+ if(flux>m+k*sd&&flux>2&&e>floor&&now-o.last>gap){o.last=now;return true}return false}
+const band=(a,b)=>{let s=0;const i0=bin(a),i1=Math.min(fd.length-1,bin(b));for(let i=i0;i<=i1;i++)s+=fd[i];return s/(i1-i0+1)};
+function peakPitch(a,b){let bi=-1,bv=0;const i0=bin(a),i1=bin(b);for(let i=i0;i<=i1;i++)if(fd[i]>bv){bv=fd[i];bi=i}if(bi<1||bv<60)return null;
+ const y0=fd[bi-1],y1=fd[bi],y2=fd[bi+1],den=y0-2*y1+y2,d=den?(y0-y2)/(2*den):0,f=(bi+d)*BIN,midi=Math.round(69+12*Math.log2(f/440));return{pc:((midi%12)+12)%12,oct:Math.floor(midi/12)-1}}
+function centroid(){let s=0,w=0;const i1=bin(8000);for(let i=1;i<=i1;i++){s+=fd[i]*i;w+=fd[i]}return w?Math.min(.999,s/w/i1*2.2):0}
+function noteTrig(o,p,e,now,gap){if(!p){o.pc=-1;return false}if(p.pc!==o.pc){o.pc=p.pc;o.pcSince=now;return false}if(now-o.pcSince>=35&&o.fired!==o.pcSince&&e>40&&now-o.last>gap){o.fired=o.pcSince;o.last=now;return true}return false}
+function analyse(now){const lo=band(25,130),hi=band(7000,15000),v=band(25,8000)/255;
+ bassFast+=(lo-bassFast)*.25;bassSlow+=(lo-bassSlow)*.004;bassLvl=bassFast/255;highLvl=hi/255;
+ vol+=(v-vol)*.2;volPeak=Math.max(vol,volPeak*.9995,.08);loud=Math.min(1,vol/volPeak);
+ const dropping=bassFast>S.dropAt*2.55||(bassFast>110&&bassFast>bassSlow*1.45);if(dropping)dropUntil=now+900;
+ $('badge').classList.toggle('on',now<dropUntil);
+ $('mLow').firstChild.style.height=bassLvl*100+'%';$('mVol').firstChild.style.height=loud*100+'%';$('mHigh').firstChild.style.height=Math.min(1,highLvl*2.5)*100+'%';
+ if(S.move==='single'){if(onset(OD.low,lo,now,S.gap)){kickEnv=1;hit(now)}else if(onset(OD.high,hi,now,90))sparkle()}
+ else{const fp=centroid();
+  const k=band(30,110),sn=band(900,3500),ht=band(7000,15000),bs=band(35,250),ml=band(250,2000);
+  if(onset(OD.kick,k,now,S.gap)){kickEnv=1;fire(0,now,{fp})}
+  if(onset(OD.snare,sn,now,Math.max(90,S.gap*.8),14))fire(1,now,{fp});
+  if(onset(OD.hat,ht,now,70,8))fire(2,now,{fp});
+  const bp=peakPitch(35,250);if(noteTrig(OD.bass,bp,bs,now,140))fire(3,now,bp);
+  const mp=peakPitch(250,2000);if(noteTrig(OD.mel,mp,ml,now,110))fire(4,now,mp)}}
+
+// ---------- colour
+const hexRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function hsl(h,s,l){h=((h%360)+360)%360/360;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return 255*(t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p)};return[f(h+1/3),f(h),f(h-1/3)]}
+function toHsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function getPhotoPal(){if(photoPal)return photoPal;const bins=new Array(12).fill(0);let grey=0;
+ shapes.forEach(s=>{const[h,sa,l]=toHsl(s.rgb);if(sa<.15||l<.08)grey+=s.area;else bins[((h+15)%360)/30|0]+=s.area*sa});
+ const top=bins.map((w,i)=>[w,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,4).map(([,i])=>'#'+hsl(i*30,.9,.6).map(x=>(x|0).toString(16).padStart(2,'0')).join(''));
+ photoPal=top.length?top:['#ffd56b'];if(grey>0||top.length<2)photoPal.push('#fff3e0');PAL.photo[1]=photoPal;return photoPal}
+function palette(drop){const k=drop&&S.dropPal!=='same'?S.dropPal:S.palette;return k==='photo'?getPhotoPal():PAL[k][1]}
+function jitter(c){if(!S.hueVar&&!hueOff)return c;const[h,s,l]=toHsl(c);return hsl(h+(Math.random()*2-1)*S.hueVar+hueOff,s,l)}
+function colorFor(s,drop,col){const p=palette(drop);
+ if(col&&!(drop&&S.dropPal!=='same'))return jitter(hexRgb(col));
+ if(S.palMode==='hue')return hsl(S.hue+hueOff+(Math.random()*2-1)*S.hueVar,.95,.6);
+ if(S.palMode==='rainbow')return hsl(S.hue+hueOff+(s.cx/pw+s.cy/ph)*180+(Math.random()*2-1)*S.hueVar,.95,.6);
+ if(S.palMode==='image'){const[h,sa]=toHsl(s.rgb);return sa<.1?[255,240,220]:hsl(h+hueOff,.95,.62)}
+ let idx;if(drop||S.palMode==='mix')idx=Math.random()*p.length|0;else if(S.palMode==='position')idx=Math.min(p.length-1,s.cx/pw*p.length|0);else if(S.palMode==='loud')idx=Math.min(p.length-1,loud*p.length|0);else idx=beatN%p.length;
+ return jitter(hexRgb(p[idx]))}
+function light(i,v,drop,force,col){const s=shapes[i];if(!s||!s.on)return;if(force||s.v<.3)s.c=colorFor(s,drop,col);s.v=Math.max(s.v,Math.min(1.4,v))}
+function later(i,ms,v,drop,now,col){if(ms<4)light(i,v,drop,true,col);else pending.push({t:now+ms,i,v,drop,col})}
+const rngOf=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hashStr=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+
+// ---------- patterns
+function resetMotion(){MAIN.st=null;LAYERS.forEach(L=>L.st=null);drops=[];pending=[];shapes.forEach(s=>s.v=0)}
+const onIdx=()=>shapes.map((s,i)=>i).filter(i=>shapes[i].on);
+function moveHead(pat,L,info){const st=stOf(L),on=onIdx();if(!on.length)return;neighbours();
+ if(pat==='order'){const seq=userOrder.filter(i=>shapes[i]?.on);const list=seq.length?seq:byX.filter(i=>shapes[i].on);st.head=list[st.orderPos++%list.length]}
+ else if(pat==='jump'){if(info&&info.key!=null){const r=rngOf(hashStr(L.id+':'+info.key));st.head=on[r()*on.length|0]}
+  else{let best=-1,bd=-1;for(let t=0;t<6;t++){const c=on[Math.random()*on.length|0];if(c===st.head)continue;const d=st.head<0?1:Math.hypot(shapes[c].cx-shapes[st.head].cx,shapes[c].cy-shapes[st.head].cy);const sc=d*(.5+Math.random());if(sc>bd){bd=sc;best=c}}st.head=best<0?on[0]:best}}
+ else{if(st.head<0||!shapes[st.head].on){st.head=byX.find(i=>shapes[i].on);st.sdir=[1,0]}else{const h=shapes[st.head];
+  let c=h.nb.filter(j=>shapes[j].on&&!st.trail.includes(j));if(!c.length)c=h.nb.filter(j=>shapes[j].on);
+  if(!c.length){st.head=on[Math.random()*on.length|0]}else{let best=c[0],bs=-9;c.forEach(j=>{const s=shapes[j],dx=s.cx-h.cx,dy=s.cy-h.cy,l=Math.hypot(dx,dy)||1;const sc=(dx/l*st.sdir[0]+dy/l*st.sdir[1])-l/Math.hypot(pw,ph)*2+(Math.random()-.5)*S.wander/25;if(sc>bs){bs=sc;best=j}});
+   const s=shapes[best],dx=s.cx-h.cx,dy=s.cy-h.cy,l=Math.hypot(dx,dy)||1;let sd=[st.sdir[0]*.6+dx/l*.4,st.sdir[1]*.6+dy/l*.4];
+   if(s.cx/pw>.9)sd[0]=-Math.abs(sd[0])-.3;if(s.cx/pw<.1)sd[0]=Math.abs(sd[0])+.3;if(s.cy/ph>.9)sd[1]=-.4;if(s.cy/ph<.1)sd[1]=.4;
+   const sl=Math.hypot(...sd)||1;st.sdir=[sd[0]/sl,sd[1]/sl];st.head=best}}}
+ st.trail.push(st.head);while(st.trail.length>Math.max(1,S.trail+1))st.trail.shift();st.halo=nearest(st.head,24)}
+// one run of a pattern for a layer; info.key makes it repeat the same way for the same sound
+function run(pat,L,now,info){const st=stOf(L),drop=now<dropUntil,boost=1+S.punch/100*bassLvl*1.5,col=L.col0;
+ const D=Math.min(1,S.density/100*boost),T=S.travel*(drop?.6:1),v=Math.min(1.3,.8+.4*bassLvl*S.punch/100+(drop?.25:0));
+ const key=info.key,r=key!=null?rngOf(hashStr(L.id+':'+key)):Math.random,on=onIdx();if(!on.length)return;
+ const seedShape=()=>on[r()*on.length|0];
+ if(ONE.has(pat)){moveHead(pat,L,info);light(st.head,1.3,drop,true,col);st.trail.forEach((t,k)=>light(t,.35+.5*k/st.trail.length,drop,false,col));
+  if(drop&&S.punch)st.halo.slice(0,Math.round(S.punch/12)).forEach(j=>light(j,1,drop,true,col))}
+ else if(pat==='strobe'){shapes.forEach((s,i)=>{if(beatN%2===0||Math.random()<.5)light(i,v,true,true)})}
+ else if(pat==='chain'){const seed=seedShape(),maxD=2+Math.round((loud*.7+.3)*D*12*(drop?1.5:1)),hop=Math.max(25,T/10),seen=new Set([seed]);let q=[[seed,0]];
+  while(q.length){const[i,d]=q.shift();later(i,d*hop+r()*hop*.6,v*(1-d/(maxD+3)),drop,now,col);if(d>=maxD)continue;
+   shapes[i].nb.slice(0,6).forEach(j=>{if(!seen.has(j)&&shapes[j].on&&r()<.32+D*.4){seen.add(j);q.push([j,d+1])}})}}
+ else if(pat==='twinkle'){const k=Math.max(1,Math.round(on.length*(.02+D*.08)*(drop?2:1)));for(let n=0;n<k;n++)light(on[r()*on.length|0],.85,drop,true,col)}
+ else if(pat==='flash'){const zr=rngOf(hashStr(L.id+':zone'));on.filter(()=>zr()<.14).forEach(i=>light(i,v,drop,true,col))}
+ else if(pat==='notemap'){const pc=info.pc!=null?info.pc:Math.floor((info.fp||0)*12),oct=info.oct!=null?info.oct:3,x0=pc/12,yc=1-Math.min(1,Math.max(0,(oct-1)/6));
+  const cand=on.filter(i=>{const x=shapes[i].cx/pw;return x>=x0&&x<x0+1/12}).sort((a,b)=>Math.abs(shapes[a].cy/ph-yc)-Math.abs(shapes[b].cy/ph-yc));
+  const pool=cand.length?cand:on.slice().sort((a,b)=>Math.abs(shapes[a].cx/pw-x0-1/24)-Math.abs(shapes[b].cx/pw-x0-1/24));
+  pool.slice(0,1+Math.round(D*2+loud*3)).forEach((i,k)=>later(i,k*30,v*(1-k*.12),drop,now,col))}
+ else if(pat==='fireflies'){const n=1+Math.round(loud*3*D*(drop?2:1));for(let k=0;k<n;k++){const s=seedShape();light(s,1.1,drop,true,col);shapes[s].nb.slice(0,2+Math.round(loud*4)).forEach(j=>later(j,40+Math.random()*120,.8,drop,now,col))}}
+ else if(pat==='rain'){const top=on.slice().sort((a,b)=>shapes[a].cy-shapes[b].cy);const pool=top.slice(0,Math.max(1,top.length/4|0)),n=1+Math.round((loud*.6+.4)*D*5*(drop?2:1));
+  for(let k=0;k<n;k++)drops.push({i:pool[Math.random()*pool.length|0],t:now+Math.random()*80,col})}
+ else if(pat==='wave'||pat==='pingpong'){if(pat==='pingpong')st.dir=-st.dir;shapes.forEach((s,i)=>{if(r()<D)later(i,((st.dir<0&&pat==='pingpong'?1-s.cx/pw:s.cx/pw)+(r()-.5)*.12)*T,v,drop,now,col)})}
+ else if(pat==='step'){const w=Math.max(.05,D*.5),a=st.stepPos;st.stepPos=(st.stepPos+w)%1;shapes.forEach((s,i)=>{let x=s.cx/pw-a;if(x<0)x+=1;if(x<w)later(i,x/w*T,v,drop,now,col)})}
+ else if(pat==='center'){shapes.forEach((s,i)=>{if(r()<D)later(i,Math.abs(s.cx/pw-.5)*2*T,v,drop,now,col)})}
+ else if(pat==='rise'){shapes.forEach((s,i)=>{if(r()<D)later(i,(1-s.cy/ph)*T,v,drop,now,col)})}
+ else if(pat==='scatter'){shapes.forEach((s,i)=>{if(r()<D*.6)light(i,v,drop,true,col)})}
+ else if(pat==='ripple'){const o=shapes[seedShape()],mx=Math.hypot(pw,ph);shapes.forEach((s,i)=>{const d=Math.hypot(s.cx-o.cx,s.cy-o.cy)/mx;if(d<D*.8+.05)later(i,d*2*T,v*(1-d*.5),drop,now,col)})}
+ else if(pat==='spectrum'){shapes.forEach((s,i)=>{if(Math.random()<D*.3)light(i,v*.8,drop,true,col)})}}
+function hit(now){if(!shapes.length)return;beatN++;const drop=now<dropUntil;hueOff=(hueOff+S.shift*(drop?2:1))%360;neighbours();
+ const pat=drop&&S.dropPattern!=='same'?S.dropPattern:S.pattern;MAIN.col0=null;run(pat,MAIN,now,{});
+ if(drop&&S.punch>0&&!ONE.has(pat))shapes.forEach((s,i)=>{if(Math.random()<S.punch/500)light(i,1.2,true,true)})}
+function fire(li,now,info){const L=LAYERS[li];if(!L.on||!shapes.length)return;neighbours();if(li===0){beatN++;hueOff=(hueOff+S.shift)%360}
+ L.col0=layerCol(L,li);const d=$('ld'+li);if(d){d.classList.add('hit');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('hit'),110)}
+ const drop=now<dropUntil,pat=drop&&li===0&&S.dropPattern!=='same'?S.dropPattern:L.pat;
+ const key=info.pc!=null?'n'+info.pc+'o'+info.oct:info.fp!=null?'f'+Math.floor(info.fp*10):null;run(pat,L,now,{...info,key})}
+function tap(now){kickEnv=1;if(S.move==='map')fire(0,now,{fp:Math.random()});else hit(now)}
+function sparkle(){if(!S.sparkle||!shapes.length)return;const k=Math.max(1,Math.round(shapes.length*S.sparkle/100));for(let n=0;n<k;n++)light(Math.random()*shapes.length|0,.5,false,true)}
+function continuous(now){const drop=now<dropUntil;
+ const halo=L=>{const st=L.st;if(!st||st.head<0)return;light(st.head,.95,drop,false,L.col0);const k=Math.round(Math.pow(loud,1.6)*S.spread/100*14*(drop?1.8:1));for(let j=0;j<k&&j<st.halo.length;j++)light(st.halo[j],(.85-.6*j/(k+1))*loud,drop,false,L.col0)};
+ if(S.move==='map')LAYERS.forEach(L=>{if(L.on&&ONE.has(L.pat))halo(L)});
+ else{const pat=S.pattern;if(ONE.has(pat))halo(MAIN);
+  else if(pat==='fireflies'){const t=now*.0015;shapes.forEach((s,i)=>{const b=Math.pow(Math.max(0,Math.sin(t*s.fr+s.ph)),8)*(.25+loud*.7);if(b>.05)light(i,b,drop,false)})}
+  else if(pat==='spectrum'&&!drop){const lo=Math.log(bin(40)),hi=Math.log(bin(12000)),NB=Math.min(32,Math.max(6,Math.round(Math.sqrt(shapes.length)*1.5)));
+   const lv=[];for(let b=0;b<NB;b++){const b0=Math.exp(lo+(hi-lo)*b/NB)|0,b1=Math.max(b0+1,Math.exp(lo+(hi-lo)*(b+1)/NB)|0);let e=0;for(let i=b0;i<b1;i++)e+=fd[i];lv.push(Math.pow(e/(b1-b0)/255,2))}
+   shapes.forEach((s,i)=>{const b=Math.min(NB-1,s.cx/pw*NB|0);if(lv[b]>(1-s.cy/ph)*.9+.05)light(i,.9,false,false)})}}
+ if(drops.length){const stp=Math.max(35,S.travel/7);drops=drops.filter(d=>{if(d.t>now)return true;light(d.i,1.1,drop,true,d.col);const a=shapes[d.i];
+  const below=a.nb.filter(j=>{const b=shapes[j];return b.on&&b.cy>a.cy+2&&Math.abs(b.cx-a.cx)<Math.max(a.x1-a.x0,6)}).sort((p,q)=>shapes[p].cy-shapes[q].cy)[0];
+  if(below===undefined)return false;d.i=below;d.t=now+stp;return true})}}
+
+// ---------- render
+let last=performance.now(),rec=null;
+function frame(now){const dt=Math.min(100,now-last);last=now;
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.filter='none';
+ kickEnv*=Math.exp(-dt/120);const z=step===2?1+S.zoom/100*.06*kickEnv*(1+(now<dropUntil?.6:0)):1;
+ ctx.translate(FR.w/2,FR.h/2);ctx.scale(z,z);ctx.translate(-FR.w/2-FR.x,-FR.h/2-FR.y);
+ ctx.drawImage(base,0,0);
+ if(step===1){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);paint(s=>s.on?[...hsl(s.hue,.9,.6),170]:[120,120,120,90]);ctx.drawImage(ov,0,0,W,H)}
+ else{
+  const playing=an&&!audio.paused;
+  if(playing){an.getByteFrequencyData(fd);analyse(now);continuous(now)}else{loud*=.95;bassLvl*=.95}
+  if(pending.length)pending=pending.filter(p=>{if(p.t<=now){light(p.i,p.v,p.drop,true,p.col);return false}return true});
+  const k=Math.exp(-dt/(S.decay/3));
+  if(S.dim){ctx.fillStyle=`rgba(0,0,0,${Math.min(.95,S.dim/100+(now<dropUntil?.15:0))})`;ctx.fillRect(0,0,W,H)}
+  const gain=S.bright/100*(1+bassLvl*S.punch/250);
+  ctx.globalCompositeOperation=S.blend;
+  if(S.fill==='box'){const sx=W/pw,sy=H/ph;shapes.forEach(s=>{if(s.v<.01)return;ctx.globalAlpha=Math.min(1,s.v*gain);ctx.fillStyle=`rgb(${s.c[0]|0},${s.c[1]|0},${s.c[2]|0})`;
+   ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=S.glow/100*30*sx;ctx.fillRect(s.x0*sx,s.y0*sy,(s.x1-s.x0+1)*sx,(s.y1-s.y0+1)*sy)});ctx.shadowBlur=0}
+  else{paint(s=>s.v<.01?null:[s.c[0],s.c[1],s.c[2],Math.min(255,s.v*gain*255)]);
+   if(S.glow){ctx.filter=`blur(${(S.glow/100*18*(1+bassLvl*.6)*W/pw/2).toFixed(1)}px)`;ctx.drawImage(ov,0,0,W,H);ctx.filter='none'}ctx.drawImage(ov,0,0,W,H)}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  shapes.forEach(s=>{s.v=s.v<.01?0:s.v*k});
+  if(picking){const sx=W/pw,fs=Math.max(14,W/60);ctx.font=`800 ${fs}px Archivo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+   shapes.forEach(s=>{if(!s.on)return;ctx.strokeStyle='rgba(255,210,63,.5)';ctx.lineWidth=sx;ctx.strokeRect(s.x0*sx,s.y0*sx,(s.x1-s.x0+1)*sx,(s.y1-s.y0+1)*sx)});
+   userOrder.forEach((i,n)=>{const s=shapes[i];if(!s)return;ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(s.cx*sx,s.cy*sx,fs*.8,0,7);ctx.fill();ctx.fillStyle='#1a1300';ctx.fillText(n+1,s.cx*sx,s.cy*sx)})}}
+ requestAnimationFrame(frame)}
+const lut=new Uint32Array(2001);
+function paint(fn){lut[0]=0;for(let i=0;i<shapes.length;i++){const c=fn(shapes[i]);lut[i+1]=c?((c[3]&255)<<24|(c[2]&255)<<16|(c[1]&255)<<8|(c[0]&255))>>>0:0}
+ const n=pw*ph;for(let i=0;i<n;i++)ov32[i]=lut[label[i]];ovx.putImageData(ovImg,0,0)}
+requestAnimationFrame(frame);
+
+// ---------- record
+let clip=null,clipExt='webm';
+$('tap').onclick=()=>tap(performance.now());
+$('rec').onclick=async()=>{if(rec&&rec.state==='recording'){rec.stop();return}
+ if(!window.MediaRecorder||!cv.captureStream){st2('Recording is not supported in this browser.');return}
+ ensureAudio();if(ac.state==='suspended')await ac.resume();if(picking)togglePick();
+ const types=['video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm'],mt=types.find(t=>MediaRecorder.isTypeSupported(t))||'';clipExt=mt.includes('mp4')?'mp4':'webm';
+ const ms=new MediaStream([...cv.captureStream(30).getVideoTracks(),...recDest.stream.getAudioTracks()]),chunks=[];
+ rec=new MediaRecorder(ms,mt?{mimeType:mt,videoBitsPerSecond:12e6}:{});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{audio.pause();$('rec').classList.remove('on');$('rec').textContent='Record clip';clip=new Blob(chunks,{type:mt||'video/webm'});
+  const s=$('status2');s.textContent='';const t=document.createElement('span');t.textContent=`Clip ready: ${(clip.size/1048576).toFixed(1)} MB ${clipExt.toUpperCase()}, ${cv.width}×${cv.height}. `;const b=document.createElement('button');b.className='btn hot';b.textContent='Save video';b.onclick=saveClip;s.append(t,b)};
+ audio.currentTime=0;resetMotion();rec.start(250);$('rec').classList.add('on');$('rec').textContent='Stop recording';st2('Recording. It stops at the end of the song or when you press Stop.');
+ try{await audio.play()}catch(e){rec.stop()}};
+function saveClip(){const a=document.createElement('a'),u=URL.createObjectURL(clip);a.href=u;a.download='luh-viz.'+clipExt;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);st2('Saved to your downloads.')}
+syncUI();go(1);
+}
+</script>
+
+</body></html>
