@@ -25,7 +25,7 @@ jobs:
           node-version: 22
       - name: get fresh NOAA data
         run: node update.mjs || echo "NOAA did not answer, keeping the last data"
-        working-directory: surf
+        working-directory: lines
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
