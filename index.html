@@ -160,10 +160,9 @@ p{margin:0}a{color:inherit}
 #contact{height:100svh;display:flex;align-items:flex-end;padding:0 clamp(64px,5vw,90px) 38svh clamp(18px,3vw,44px)}
 #ways{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 40px;margin:0;padding:0;list-style:none}
 #ways a{display:inline-block;padding:8px 0;font:300 clamp(25px,2.5vw,40px)/1.2 Newsreader,Georgia,serif;letter-spacing:-.025em;text-decoration:none;transition:color .3s}
-#ways a:hover,#copy:hover{color:var(--pink)}
+#ways a:hover{color:var(--pink)}
 #ways li{position:relative}
-#copy{position:absolute;left:0;top:100%;margin-top:-6px;padding:6px 12px 6px 0;min-height:32px;font:400 15px/1.2 Jost,sans-serif;color:var(--soft);background:none;border:0;cursor:pointer;transition:color .3s}
-@media(max-width:760px){#contact{padding:0 18px 39svh}#ways{flex-direction:column;gap:4px}#ways a{font-size:29px}#copy{position:static;display:block;margin:-6px 0 6px;min-height:40px;font-size:16px}}
+@media(max-width:760px){#contact{padding:0 18px 39svh}#ways{flex-direction:column;gap:4px}#ways a{font-size:29px}}
 </style>
 <section id="contact" data-s="contact">
   <h2 class="vh">Contact</h2>
@@ -419,8 +418,7 @@ const dots=()=>$('dots').innerHTML=secs.map(q=>`<a href="#${q.id}" aria-label="$
 const mark=()=>{let j=0;secs.forEach((q,i)=>{if(q.getBoundingClientRect().top<H*.5)j=i});[...$('dots').children].forEach((a,i)=>a.classList.toggle('on',i===j))};addEventListener('scroll',mark,{passive:true});mark();
 addEventListener('pointerdown',e=>{if(calm||e.target.closest('a,button'))return;rip.push([e.clientX,e.clientY,performance.now()]);if(rip.length>4)rip.shift()});
 
-$('ways').innerHTML=`<li><a href="mailto:${ME.email}">${ME.email}</a><button id="copy" aria-live="polite">copy</button></li>`+['LinkedIn','Instagram','Spotify','YouTube','Substack'].filter(k=>ME[k]).map(k=>`<li><a href="${ME[k]}">${k.toLowerCase()}</a></li>`).join('');
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(ME.email);$('copy').textContent='copied'}catch{$('copy').textContent='couldn’t copy'}setTimeout(()=>$('copy').textContent='copy',2000)};
+$('ways').innerHTML=`<li><a href="mailto:${ME.email}">${ME.email}</a></li>`+['LinkedIn','Instagram','Spotify','YouTube','Substack'].filter(k=>ME[k]).map(k=>`<li><a href="${ME[k]}">${k.toLowerCase()}</a></li>`).join('');
 
 /* ---------- photos: whatever is in the photos folder, scattered down the page. Add ?demo to the address to see it with stand-ins ---------- */
 let pics=[],spots=[];const wall=$('wall'),show=$('show');
