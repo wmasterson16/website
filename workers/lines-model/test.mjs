@@ -15,5 +15,10 @@ await say('Re: hi [0000000000000000]','yes');assert.match(sent.at(-1).text,/noth
 assert.equal((await post({beach:'mars',note:'x',ft:1,score:1})).status,400);assert.equal((await post('{')).status,400);assert.equal((await post({beach:'higgins',note:'hi',ft:1,score:1},{origin:'https://evil.com'})).status,403);
 const n0=sent.length;await post({beach:'oob',note:'x',ft:1,score:1,site:'spam'});assert.equal(sent.length,n0);
 await post({beach:'oob',note:'line\r\nBcc: a@b.c, 50 ft',ft:1,score:1},{ip:'2'});assert.ok(!/[\r\n]/.test(sent.at(-1).subject));
+// shape, and talking to it
+await post({beach:'goochs',note:'way mushier than it shows, all over the place',ft:2,score:31,own:1,model:2,shape:{b:.2,m:.2,c:0},facts:''},{ip:'5'});{const m=sent.at(-1),s='Re: '+m.subject;console.log(m.text+'\n=====');assert.match(m.text,/mushier/);
+ await say(s,'yeah prob a 22/100, more like 1 foot and choppy mush');console.log(sent.at(-1).text+'\n=====');assert.equal((await tun()).beaches.goochs,undefined);assert.match(sent.at(-1).text,/Nothing has changed yet/);
+ await say(s,'yes');console.log(sent.at(-1).text+'\n=====');const g=(await tun()).beaches.goochs;assert.ok(g.m>.3&&g.h<1&&g.s<0,JSON.stringify(g));await say(s,'undo');const u=(await tun()).beaches.goochs;assert.ok(Math.abs(u.m)<.01&&Math.abs(u.h-1)<.001)}
+for(const [x,d] of [['yeah prob a 22/100 but it gives false hope','talk'],['make it mushier','talk'],['hollow +20','set'],['yes but not the rating','ask'],['yes push it, looks good','yes']])assert.equal(want(x).do,d,x);
 let c=0;for(let i=0;i<8;i++)c+=(await post({beach:'oob',note:'knee high',ft:1,score:10},{ip:'9'})).status===200;assert.equal(c,5);
 console.log('one report',suggest({h:1,s:0},[{t:0,base:2,seen:3,raw:20}])[0],'\ntwenty sessions',suggest({h:1,s:0},Array.from({length:20},(_,i)=>({t:i*9e7,base:2,seen:3,raw:20})))[0]);console.log(bad?bad+' BAD':'all passed')
