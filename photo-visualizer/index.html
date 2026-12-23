@@ -166,6 +166,46 @@ input[type=range]::-moz-range-thumb{width:5px;height:24px;border-radius:0;backgr
 .custom input,.layer input[type=color]{border-radius:0}
 .layers{gap:0}.layer{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0}.layer .chk{font-weight:400;font-size:17px}.layer select{font-size:16px;padding:4px 24px 4px 0}
 .dot{background:#3b221926}
+/* --- telling things apart: tinted heads are sections, filled squares are the main action, outlined squares are other
+   actions, joined squares are either/or choices, rules are sliders --- */
+.step,.btn{text-decoration:none!important}
+.steps{gap:0;border:1px solid var(--ink)}
+.step{padding:0 20px;min-height:44px;color:var(--ink)}.step+.step{border-left:1px solid var(--ink)}
+.step[aria-current=true]{background:var(--ink);color:#fbf5ee;box-shadow:none}.step[aria-current=true]:hover{color:#fbf5ee}
+.btn{border:1px solid #3b221966;padding:0 14px;min-height:40px;background:#fbf6f0}
+.btn:hover{border-color:var(--ink);color:var(--ink);background:#fff}
+.btn.hot{background:var(--ink)!important;border-color:var(--ink);color:#fbf5ee!important;font-size:18px;padding:0 20px;min-height:46px}.btn.hot:hover{background:#5a3627!important}
+.btn.big{justify-content:center;padding:0 18px;font-size:18px;min-height:46px}
+.btn.on{background:#f1cdd3;border-color:var(--pink);color:var(--ink)}
+.btn.rec{border-color:var(--pink)}
+.row .btn{padding:0 14px;margin-right:0}.row .btn.big{flex:1}
+#next{width:100%;margin-top:4px;min-height:54px;font-size:20px}
+.cta{position:static;display:block;padding:0;margin-right:10px}.cta .btn{background:var(--ink);padding:0 20px}
+aside{background:#ece1d5;padding-top:0}
+.phead{background:#ece1d5;padding-bottom:14px}
+.card{border:0;background:#faf5ef;margin-bottom:12px;padding:0 16px}
+.card[open]{padding-bottom:18px}
+summary{margin:0 -16px;padding:0 16px;min-height:52px;font-family:Newsreader,Georgia,serif;font-weight:300;font-size:25px;letter-spacing:-.02em;background:var(--tint)}
+.card[open]>summary{margin-bottom:14px}
+summary i{font-family:Jost,sans-serif;font-size:16px;letter-spacing:0;width:26px;height:26px;border:1px solid var(--ink)!important;border-radius:50%;display:grid;place-items:center;color:var(--ink)!important;background:none!important}
+summary span{font-family:Jost,sans-serif;letter-spacing:0;color:var(--ink)}
+.card:nth-of-type(1){--tint:#f2d3bd}.card:nth-of-type(2){--tint:#f0ccd2}.card:nth-of-type(3){--tint:#dccfe3}.card:nth-of-type(4){--tint:#cbd5ec}.card:nth-of-type(5){--tint:#d3e1ea}.card:nth-of-type(6){--tint:#e2d3c4}
+.card:focus-within{outline:0}
+.seg{gap:0;border:1px solid var(--ink);display:grid}
+.seg button{min-height:42px;color:var(--ink)}.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fbf5ee;box-shadow:none}
+.seg button[aria-pressed=true]:hover{color:#fbf5ee}
+.ctl{margin-top:16px}.ctl label{font-weight:500}.ctl output{color:var(--ink);font-size:16px}
+.layer .chk{font-weight:500}
+select{border:1px solid #3b221966;background-color:#fff;padding:7px 30px 7px 12px;background-position:right 12px center}
+.layer select{padding:5px 28px 5px 10px}
+.desc{margin-top:12px}
+input[type=range]::-webkit-slider-runnable-track{height:3px}input[type=range]::-moz-range-track,input[type=range]::-moz-range-progress{height:3px}
+input[type=range]::-webkit-slider-thumb{border-color:#faf5ef;margin-top:-10.5px}
+.pals{gap:8px}.pal{border:1px solid #3b221933;padding:6px;background:#efe4d9}.pal b{height:20px;margin-bottom:5px}
+.pal[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bar{gap:10px 14px}#play{min-width:92px}
+@media(max-width:860px){aside{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){.badge,.card,summary::after{transition:none}}
 </style>
 
@@ -182,13 +222,13 @@ input[type=range]::-moz-range-thumb{width:5px;height:24px;border-radius:0;backgr
 <div class="left">
   <div class="stage pick" id="stage">
     <canvas id="cv"></canvas>
-    <div class="cta" id="cta"><label class="btn hot">Upload your photo<input id="fImg2" type="file" accept="image/*"></label><small>or paste one with Ctrl/⌘ V</small></div>
     <span class="mode" id="mode" hidden></span>
     <span class="badge" id="badge">BASS</span>
   </div>
   <div class="bar" id="bar1">
+    <div class="cta" id="cta"><label class="btn hot">Upload your photo<input id="fImg2" type="file" accept="image/*"></label></div>
     <span class="count" id="count">0</span><span class="time">shapes found</span>
-    <div class="status" id="status1">Showing a demo building. Upload or paste your own photo to find its shapes.</div>
+    <div class="status" id="status1">This is a drawing to try things on. Upload your own photo or paste one to find its shapes.</div>
   </div>
   <div class="bar" id="bar2" hidden>
     <button class="btn hot" id="play">Play</button>
@@ -434,7 +474,7 @@ function detect(){if(!procData)return;const n=pw*ph;let g=new Float32Array(n);
   if(S.polarity==='auto'){const a=run('dark'),b=run('light');res=a.shapes.length>=b.shapes.length?a:b;res.pol=res===a?'darker':'lighter'}else res=run(S.polarity)}
  label=res.lab;shapes=res.shapes;byX=shapes.map((s,i)=>i).sort((a,b)=>shapes[a].cx-shapes[b].cx);nbDirty=true;userOrder=[];photoPal=null;resetMotion();
  $('count').textContent=shapes.length;syncUI();
- $('status1').textContent=shapes.length?`${userPhoto?'':'Demo building. '}${res.pol?'Auto picked shapes '+res.pol+' than their surroundings. ':''}Click a shape to remove it.`:(S.method==='outline'?'No enclosed shapes found. Lower line strength or raise close gaps.':'No shapes found. Lower "Contrast needed" or change "Shapes are".')}
+ $('status1').textContent=shapes.length?`${userPhoto?'':'Demo drawing. '}${res.pol?'Auto picked shapes '+res.pol+' than their surroundings. ':''}Click a shape to remove it.`:(S.method==='outline'?'No enclosed shapes found. Lower line strength or raise close gaps.':'No shapes found. Lower "Contrast needed" or change "Shapes are".')}
 function boxBlur(a,r){const o=new Float32Array(a.length),t=new Float32Array(a.length);
  for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){let s=0,c=0;for(let k=-r;k<=r;k++){const xx=x+k;if(xx>=0&&xx<pw){s+=a[y*pw+xx];c++}}t[y*pw+x]=s/c}
  for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){let s=0,c=0;for(let k=-r;k<=r;k++){const yy=y+k;if(yy>=0&&yy<ph){s+=t[yy*pw+x];c++}}o[y*pw+x]=s/c}return o}
@@ -467,13 +507,15 @@ function togglePick(){picking=!picking;$('pickOrder').classList.toggle('on',pick
  $('mode').textContent=`Picking order: ${userOrder.length} chosen. Click shapes in the order they should light.`}
 $('pickOrder').onclick=togglePick;$('clearOrder').onclick=()=>{userOrder=[];stOf(MAIN).orderPos=0;if(picking)$('mode').textContent='Picking order: 0 chosen. Click shapes in the order they should light.'};
 
-function demoBuilding(){const c=document.createElement('canvas');c.width=1200;c.height=1500;const g=c.getContext('2d');
- const sky=g.createLinearGradient(0,0,0,1500);sky.addColorStop(0,'#141a33');sky.addColorStop(1,'#3b2a4a');g.fillStyle=sky;g.fillRect(0,0,1200,1500);
- g.fillStyle='#2b2733';g.fillRect(120,90,960,1410);g.fillStyle='#211e29';g.fillRect(120,90,40,1410);g.fillRect(1040,90,40,1410);
- let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
- for(let r=0;r<12;r++)for(let c2=0;c2<8;c2++){const x=180+c2*110,y=150+r*112;g.fillStyle='#121018';g.fillRect(x,y,90,86);g.fillStyle=rnd()<.18?'#7a5c30':'#45566e';g.fillRect(x+7,y+7,76,72)}
- g.fillStyle='#0c0a10';g.fillRect(0,1460,1200,40);return c}
-setImage(demoBuilding());
+/* the picture you start on: seeds laid out the way a sunflower does it, one every 137.5 degrees */
+function demoSeeds(){const W=1600,H=1100,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),cx=W*.5,cy=H*.5;
+ const bg=g.createRadialGradient(cx,cy,0,cx,cy,W*.62);bg.addColorStop(0,'#33201a');bg.addColorStop(1,'#1c100c');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const RUN=[[196,112,74],[222,150,112],[206,112,134],[158,122,172],[108,128,190],[140,168,204]];
+ for(let n=1;n<420;n++){const a=n*2.399963,r=50*Math.sqrt(n+.8),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(x<48||y<48||x>W-48||y>H-48)continue;
+  const t=Math.min(.999,r/900)*5,i=t|0,q=RUN[i].map((v,k)=>v+(RUN[i+1][k]-v)*(t-i)|0),z=Math.min(1.5,1.12+r/1400);
+  g.save();g.translate(x,y);g.rotate(a);g.fillStyle=`rgb(${q})`;g.beginPath();g.moveTo(-27*z,0);g.bezierCurveTo(-14*z,-19*z,14*z,-23*z,25*z,-8*z);g.quadraticCurveTo(30*z,0,25*z,8*z);g.bezierCurveTo(14*z,23*z,-14*z,19*z,-27*z,0);g.fill();g.restore()}
+ return c}
+setImage(demoSeeds());
 
 // ---------- audio
 const audio=new Audio();let ac=null,an=null,recDest=null,fd=null,BIN=10.77;
@@ -637,7 +679,7 @@ function frame(now){const dt=Math.min(100,now-last);last=now;
  kickEnv*=Math.exp(-dt/120);const z=step===2?1+S.zoom/100*.06*kickEnv*(1+(now<dropUntil?.6:0)):1;
  ctx.translate(FR.w/2,FR.h/2);ctx.scale(z,z);ctx.translate(-FR.w/2-FR.x,-FR.h/2-FR.y);
  ctx.drawImage(base,0,0);
- if(step===1){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);paint(s=>s.on?[...hsl(s.hue,.9,.6),170]:[120,120,120,90]);ctx.drawImage(ov,0,0,W,H)}
+ if(step===1){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);paint(s=>s.on?[...hsl(s.hue,.62,.68),200]:[120,120,120,90]);ctx.drawImage(ov,0,0,W,H)}
  else{
   const playing=an&&!audio.paused;
   if(playing){an.getByteFrequencyData(fd);analyse(now);continuous(now)}else{loud*=.95;bassLvl*=.95}
