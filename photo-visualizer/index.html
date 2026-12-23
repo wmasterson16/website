@@ -228,7 +228,7 @@ input[type=range]::-webkit-slider-thumb{border-color:#faf5ef;margin-top:-10.5px}
   <div class="bar" id="bar1">
     <div class="cta" id="cta"><label class="btn hot">Upload your photo<input id="fImg2" type="file" accept="image/*"></label></div>
     <span class="count" id="count">0</span><span class="time">shapes found</span>
-    <div class="status" id="status1">This is a drawing to try things on. Upload your own photo or paste one to find its shapes.</div>
+    <div class="status" id="status1">Click the picture to upload yours. You can also drop or paste one.</div>
   </div>
   <div class="bar" id="bar2" hidden>
     <button class="btn hot" id="play">Play</button>
@@ -474,7 +474,7 @@ function detect(){if(!procData)return;const n=pw*ph;let g=new Float32Array(n);
   if(S.polarity==='auto'){const a=run('dark'),b=run('light');res=a.shapes.length>=b.shapes.length?a:b;res.pol=res===a?'darker':'lighter'}else res=run(S.polarity)}
  label=res.lab;shapes=res.shapes;byX=shapes.map((s,i)=>i).sort((a,b)=>shapes[a].cx-shapes[b].cx);nbDirty=true;userOrder=[];photoPal=null;resetMotion();
  $('count').textContent=shapes.length;syncUI();
- $('status1').textContent=shapes.length?`${userPhoto?'':'Demo drawing. '}${res.pol?'Auto picked shapes '+res.pol+' than their surroundings. ':''}Click a shape to remove it.`:(S.method==='outline'?'No enclosed shapes found. Lower line strength or raise close gaps.':'No shapes found. Lower "Contrast needed" or change "Shapes are".')}
+ $('status1').textContent=shapes.length?userPhoto?`${res.pol?'Auto picked shapes '+res.pol+' than their surroundings. ':''}Click a shape to remove it.`:'Click the picture to upload yours. You can also drop or paste one.':(S.method==='outline'?'No enclosed shapes found. Lower line strength or raise close gaps.':'No shapes found. Lower "Contrast needed" or change "Shapes are".')}
 function boxBlur(a,r){const o=new Float32Array(a.length),t=new Float32Array(a.length);
  for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){let s=0,c=0;for(let k=-r;k<=r;k++){const xx=x+k;if(xx>=0&&xx<pw){s+=a[y*pw+xx];c++}}t[y*pw+x]=s/c}
  for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){let s=0,c=0;for(let k=-r;k<=r;k++){const yy=y+k;if(yy>=0&&yy<ph){s+=t[yy*pw+x];c++}}o[y*pw+x]=s/c}return o}
@@ -507,15 +507,20 @@ function togglePick(){picking=!picking;$('pickOrder').classList.toggle('on',pick
  $('mode').textContent=`Picking order: ${userOrder.length} chosen. Click shapes in the order they should light.`}
 $('pickOrder').onclick=togglePick;$('clearOrder').onclick=()=>{userOrder=[];stOf(MAIN).orderPos=0;if(picking)$('mode').textContent='Picking order: 0 chosen. Click shapes in the order they should light.'};
 
-/* the picture you start on: seeds laid out the way a sunflower does it, one every 137.5 degrees */
+/* the picture you start on: the words themselves, with seeds around them laid out the way a sunflower does it */
 function demoSeeds(){const W=1600,H=1100,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),cx=W*.5,cy=H*.5;
  const bg=g.createRadialGradient(cx,cy,0,cx,cy,W*.62);bg.addColorStop(0,'#33201a');bg.addColorStop(1,'#1c100c');g.fillStyle=bg;g.fillRect(0,0,W,H);
  const RUN=[[196,112,74],[222,150,112],[206,112,134],[158,122,172],[108,128,190],[140,168,204]];
- for(let n=1;n<420;n++){const a=n*2.399963,r=50*Math.sqrt(n+.8),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(x<48||y<48||x>W-48||y>H-48)continue;
-  const t=Math.min(.999,r/900)*5,i=t|0,q=RUN[i].map((v,k)=>v+(RUN[i+1][k]-v)*(t-i)|0),z=Math.min(1.5,1.12+r/1400);
+ for(let n=1;n<400;n++){const a=n*2.399963,r=54*Math.sqrt(n+.8),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(x<44||y<44||x>W-44||y>H-44)continue;
+  if(((x-cx)/600)**4+((y-cy)/330)**4<1)continue;
+  const t=Math.min(.999,(r-300)/700)*5,i=Math.max(0,t)|0,q=RUN[i].map((v,k)=>v+(RUN[i+1][k]-v)*(Math.max(0,t)-i)|0),z=1.5;
   g.save();g.translate(x,y);g.rotate(a);g.fillStyle=`rgb(${q})`;g.beginPath();g.moveTo(-27*z,0);g.bezierCurveTo(-14*z,-19*z,14*z,-23*z,25*z,-8*z);g.quadraticCurveTo(30*z,0,25*z,8*z);g.bezierCurveTo(14*z,23*z,-14*z,19*z,-27*z,0);g.fill();g.restore()}
- return c}
+ g.fillStyle='#f4ede5';g.textAlign='center';g.textBaseline='alphabetic';g.font='500 226px Jost,"Century Gothic",sans-serif';try{g.letterSpacing='6px'}catch{}
+ g.fillText('upload',cx,cy-28);g.fillText('photo here',cx,cy+190,1060);return c}
 setImage(demoSeeds());
+/* draw it again once the site's own lettering has arrived */
+document.fonts?.load('500 226px Jost','upload photo here').then(()=>{if(!userPhoto)setImage(demoSeeds())}).catch(()=>{});
+stage.addEventListener('click',e=>{if(step===1&&!userPhoto){e.stopPropagation();$('fImg2').click()}},true);
 
 // ---------- audio
 const audio=new Audio();let ac=null,an=null,recDest=null,fd=null,BIN=10.77;
