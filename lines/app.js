@@ -1,8 +1,8 @@
 import {SPOTS,FEED} from './spots.js?v=14';
 import * as M from './surf.js?v=14';
-import {Sea,rgb,mix,css,paper} from './sea.js?v=14';
+import {Sea,rgb,mix,css,paper} from './sea.js?v=20';
 import {pull} from './feed.js?v=11';
-import {stage,skyAt,shapeOf} from './stage.js?v=16';
+import {stage,skyAt,shapeOf} from './stage.js?v=20';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
@@ -156,7 +156,7 @@ addEventListener('claude:export',e=>D&&e.detail.setRows('#rows',SPOTS.map(s=>{co
 let last=0,vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe($('stage'));
 function frame(n){const dt=still?9:Math.min(.05,(n-last)/1e3||.016);last=n;if(D){if(playing){acc+=dt;if(acc>HOUR){acc-=HOUR;tickPlay()}}const T=still?1:n/1e3;if(vis&&flat?.cur){flat.step(dt);flat.draw(T)}for(const r of rows)if(r.s!==open&&r.sea.seen&&r.sea.cur){r.sea.step(dt);r.sea.draw(T)}}if(!still)requestAnimationFrame(frame)}
 const data=await(await fetch('data.json')).json();await document.fonts?.load('16px Jost').catch(()=>{});
-top=stage({spots:()=>{const l=spots();return open&&!l.includes(open)?[...l,open]:l.length?l:[SPOTS[0]]},spot:lead,hour:H_,week:s=>F_[s.id],N:()=>N,T0:()=>T0,t:()=>t,setT,nowI,best:bestAt,pick:id=>{pickd=SPOTS.find(s=>s.id===id);if(open)location.hash=id;else paint()},play:setPlay,playing:()=>playing,mine:()=>mine,setMine:m=>{mine=m;paint()},wind:windWord,sky:(s,real)=>{const at=real?Date.now()/1e3:T0+t*3600,w=windAt(s.zone,at);return skyAt(at,M.sun(s.lat,s.lon,at),w.c,M.INK.dark)},wd:x=>low(wd(x)),h1,hN});
+top=stage({spots:()=>{const l=spots();return open&&!l.includes(open)?[...l,open]:l.length?l:[SPOTS[0]]},spot:lead,hour:H_,week:s=>F_[s.id],N:()=>N,T0:()=>T0,t:()=>t,setT,nowI,best:bestAt,pick:id=>{pickd=SPOTS.find(s=>s.id===id);if(open)location.hash=id;else paint()},play:setPlay,playing:()=>playing,mine:()=>mine,setMine:m=>{mine=m;paint()},wind:windWord,source:()=>{const b=D.buoys?.['44007'];return `NOAA${b?.t?` buoy ${hm(b.t)}`:''}${D.at?.waves?`${b?.t?', ':' '}forecast ${hm(D.at.waves)}`:''}`},sky:(s,real)=>{const at=real?Date.now()/1e3:T0+t*3600,w=windAt(s.zone,at);return skyAt(at,M.sun(s.lat,s.lon,at),w.c,M.INK.dark)},wd:x=>low(wd(x)),h1,hN});
 // no 3D on this machine: the flat drawing takes its place
 if(!top){$('stage').classList.add('flat');flat=new Sea($('gl2'),{rows:24,n:180,big:true,seed:3})}
 ready(data);frame(0);

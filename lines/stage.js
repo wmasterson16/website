@@ -1,5 +1,5 @@
 // The top of the page: the 3D ocean and everything you touch around it. app.js owns the forecast and the clock.
-import {Ocean,BREAKS,clamp} from './ocean.js?v=14';
+import {Ocean,BREAKS,clamp} from './ocean.js?v=20';
 import * as M from './surf.js?v=14';
 const $=i=>document.getElementById(i),low=s=>s.toLowerCase(),rad=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // the water wears the rating: the same five colours as the week, the spot names and the list below
@@ -16,17 +16,17 @@ const mini=k=>{const d='M0 6'+Array.from({length:6},(_,i)=>{const x=i*5,h=1+i*.9
 
 /* A = {spots, spot, hour(s), week(s), N, T0, t, setT, nowI, best, pick, play, playing, mine, setMine, wind(o,s), wd, h1, hN} */
 // one beach at one hour, as the ocean wants it
-export const cond=(s,a)=>{const b=BREAKS[s.id]||BREAKS.fortunes,p=a.h.sw[0],q=a.h.sw[1],w=a.w,wind=.7*w.s+.3*Math.max(w.g||0,w.s),o=a.off;return{ft:a.h.ft,T:a.h.T||8,wind,gust:Math.max(w.g||0,w.s),windA:M.ang(w.d,s.facing)*rad,tide:tideQ(a.td.ft),swellA:p?clamp(M.ang(p.d,s.facing),-65,65)*rad:0,ft2:q?Math.min(q.ft,a.h.ft):0,T2:q?q.p:7,A2:q?M.ang(q.d,s.facing)*rad:0,bk:b,size:s.size,pk:b.peaks,bz:[b.shore,b.shift,b.wedge],col:M.INK.dark?(c=>[mx(c,[0,0,.1],.2),c,mx(c,[1,1,1],.14)])(hex(M.COLOR[a.word])):RAMP[a.word].map(hex)}};
+export const cond=(s,a)=>{const b=BREAKS[s.id]||BREAKS.fortunes,p=a.h.sw[0],q=a.h.sw[1],w=a.w,wind=.7*w.s+.3*Math.max(w.g||0,w.s),o=a.off;return{q:a.score,ft:a.h.ft,T:a.h.T||8,wind,gust:Math.max(w.g||0,w.s),windA:M.ang(w.d,s.facing)*rad,tide:tideQ(a.td.ft),swellA:p?clamp(M.ang(p.d,s.facing),-65,65)*rad:0,ft2:q?Math.min(q.ft,a.h.ft):0,T2:q?q.p:7,A2:q?M.ang(q.d,s.facing)*rad:0,bk:b,size:s.size,pk:b.peaks,bz:[b.shore,b.shift,b.wedge],col:M.INK.dark?(c=>[mx(c,[0,0,.1],.2),c,mx(c,[1,1,1],.14)])(hex(M.COLOR[a.word])):RAMP[a.word].map(hex)}};
 export const shapeOf=(s,a)=>Ocean.shape(cond(s,a));
 export function stage(A){
   let O=null;try{O=new Ocean($('gl'))}catch(e){return null}
   const VIEW={barrel:{yaw:-1.16,pitch:.17},bird:{yaw:-Math.PI/2,pitch:1.5}};let flying=null,view='barrel',live=true,S={},sky=null;
   const heaven=()=>{const D=M.INK.dark;O.bgTo=hex(M.INK.bg);O.dkTo=D?1:0;sky=A.sky(A.spot(),live&&!A.mine()&&A.t()===A.nowI());if(still||!O.sky.set){O.sky=structuredClone(sky);O.sky.set=1;O.bg=O.bgTo;O.dk=O.dkTo}};
-  const frameCam=()=>{const a=O.W/O.H;if(!O.round)return{dist:a<1?2.2:1.85,ty:.07,sx:.2};return a<.8?{dist:3.5,ty:.05,sx:.34}:a<1.3?{dist:2.9,ty:.06,sx:.12}:{dist:Math.max(2.05,4.95/a),ty:.06-.12*clamp((820-O.H)/130)}};
+  const frameCam=()=>{const a=O.W/O.H;if(!O.round)return{dist:a<1?2.2:1.85,ty:.07,sx:.2};return a<.8?{dist:3.75,ty:.05,sx:.42}:a<1.3?{dist:2.9,ty:.06,sx:.12}:{dist:Math.max(2.05,4.95/a),ty:.06-.12*clamp((820-O.H)/130)}};
   const target=()=>{const s=A.spot(),a=A.hour(s);return{a,c:cond(s,a)}};
   function paint(){const s=A.spot(),{a,c}=target();O.set(c);heaven();S={a,c,s,sw:a.h.sw.filter((p,i)=>p.h>.15&&p.k>.15&&(!i||p.p>=4&&p.ft>a.h.ft*.16)).slice(0,3)};const sh=Ocean.shape(c),mine=!!A.mine(),miss=mine&&a.h.sw[0]&&a.h.sw[0].k<.3;
-    $('nm').textContent=s.name;$('ds').innerHTML=`${a.h.ft<.5?'flat':`${M.range(a.h.ft)} ft, ${M.body(a.h.ft)}`}${extra(sh,c)}${miss?', swell misses it':''}<br>${A.wind(a.off,a.w.s)}, ${tideName(c.tide)}`;
-    if(!mine){$('when').textContent=`${A.wd(a.at)} ${A.h1(a.at)}`;$('slide').value=A.t();$('slide').setAttribute('aria-valuetext',$('when').textContent)}else $('when').textContent='your conditions';
+    $('nm').textContent=s.name;$('ds').innerHTML=`${a.h.ft<.5?'flat':`${M.range(a.h.ft)} ft, ${M.body(a.h.ft)}`}${extra(sh,c)}${miss?', swell misses it':''}<br>${A.wind(a.off,a.w.s)}, ${tideName(c.tide)}`;$('src').textContent=mine?'':A.source();
+    if(!mine){$('when').textContent=`${A.wd(a.at)} ${A.h1(a.at)}`;$('slide').value=A.t();$('slide').setAttribute('aria-valuetext',$('when').textContent)}else $('when').textContent=(innerWidth>800?'your conditions':'');
     $('try').hidden=!mine;$('slidew').hidden=mine;$('ctl').style.visibility=mine?'hidden':'';$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='try')===mine));
     for(const b of $('spots').children){const z=A.spots().find(x=>'s-'+x.id===b.id),on=z===s;on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');b.querySelector('svg,i')?.remove();b.insertAdjacentHTML('beforeend',on?mini(M.stoke(s,a)):`<i style="--c:${M.COLOR[A.hour(z).word]}"></i>`)}
     if(!mine)strip();if(still){O.cur=null;O.set(c);O.step(2);draw()}}
@@ -66,14 +66,14 @@ export function stage(A){
   const ov=$('ov'),g=ov.getContext('2d');
   function ring(){const d=O.dpr,W=O.W,H=O.H;if(ov.width!==gl.width||ov.height!==gl.height){ov.width=gl.width;ov.height=gl.height}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);if(!O.round||!S.a)return;const c=O.cur,w=S.a.w;g.lineCap=g.lineJoin='round';
     const P=(a,r)=>O.project(Math.cos(a)*r,0,Math.sin(a)*r),bot=H-$('foot').offsetHeight+4,done=[];
-    const mark=(h,s)=>{const a=h+Math.PI;let R=1.03;while(R>.45&&P(a,R+.17)[1]>bot-14)R-=.04;const C=P(a,R+.05),D0=P(a,R-.05),L=Math.hypot(D0[0]-C[0],D0[1]-C[1])||1,u=(D0[0]-C[0])/L,v=(D0[1]-C[1])/L;
+    const mark=(h,s,ink)=>{const a=h+Math.PI;let R=1.03;while(R>.45&&P(a,R+.17)[1]>bot-14)R-=.04;const C=P(a,R+.05),D0=P(a,R-.05),L=Math.hypot(D0[0]-C[0],D0[1]-C[1])||1,u=(D0[0]-C[0])/L,v=(D0[1]-C[1])/L;
       g.font='400 15px Jost,sans-serif';const bw=g.measureText(s).width,x0=C[0]-u*bw*.5;let x=clamp(x0,bw/2+14,W-bw/2-14),y=clamp(C[1]-v*12+(Math.abs(x-x0)>12?22:0),W<800?150:40,bot-12);for(const e of done)if(Math.abs(e[0]-x)<(e[2]+bw)/2+10&&Math.abs(e[1]-y)<21)y=e[1]>bot-60?e[1]-22:e[1]+22;done.push([x,y,bw]);
-      g.textAlign='center';g.lineWidth=5;g.strokeStyle=`rgba(${mx(O.bg,O.sky.hue2,O.sky.glow*.5).map(v=>v*255|0)},.85)`;g.strokeText(s,x,y+5);g.fillStyle=M.INK.ink;g.fillText(s,x,y+5)};
-    S.sw.forEach((p,i)=>mark(i?clamp(M.ang(p.d,S.s.facing),-100,100)*rad:c.swellA,`${(p.h*3.28).toFixed(1)} ft ${Math.round(p.p)}s ${M.card(p.d)}`));if(w.s>1)mark(c.windA,`${w.s}${w.g?`–${w.g}`:''} mph ${M.card(w.d)}`)}
+      g.textAlign='center';g.lineWidth=5;g.strokeStyle=`rgba(${mx(O.bg,O.sky.hue2,O.sky.glow*.5).map(v=>v*255|0)},.85)`;g.strokeText(s,x,y+5);g.fillStyle=ink||M.INK.ink;g.fillText(s,x,y+5)};
+    S.sw.forEach((p,i)=>mark(i?clamp(M.ang(p.d,S.s.facing),-100,100)*rad:c.swellA,`${(p.h*3.28).toFixed(1)} ft ${Math.round(p.p)}s ${M.card(p.d)}`));if(w.s>1)mark(c.windA,`${w.s}${w.g?`–${w.g}`:''} mph ${M.card(w.d)}`,M.INK.dark?'#6fe3a6':'#23774d')}
   function draw(){if(O.cur){O.draw();ring()}}
   let last=0,seen=true,dr=0,dw=0;new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(st);
   function frame(n){const dt=Math.min(.05,(n-last)/1e3||.016);last=n;if(seen&&!document.hidden){const a=O.cam,f=frameCam();if(flying){const k=1-Math.exp(-dt*5);a.yaw+=(flying.yaw-a.yaw)*k;a.pitch+=(flying.pitch-a.pitch)*k;if(Math.abs(flying.yaw-a.yaw)+Math.abs(flying.pitch-a.pitch)<.002)flying=null}
     const up=O.round?.17*clamp((a.pitch-.4)/1):0;a.tx=Math.cos(a.yaw)*up+(f.sx||0)*clamp((1-a.pitch)/.6);a.tz=Math.sin(a.yaw)*up;a.fov+=((O.round?.52:.74)-a.fov)*.12;a.dist+=(f.dist*(1+(O.round?1.08+.22*clamp((820-O.H)/130):.3)*clamp((a.pitch-.3)/1.1))-a.dist)*.12;a.ty+=(f.ty*(1-clamp((a.pitch-.3)/.8))-a.ty)*.12;
-    if(!O.round&&st.classList.contains('idle')&&!flying){dr+=dt;const w=Math.sin(dr*.045)*.14;a.yaw+=w-dw;dw=w}O.fast=A.playing()?2.2:1;if(sky){const q=1-Math.exp(-dt*2.5),Y=O.sky;O.dk+=(O.dkTo-O.dk)*q;O.bg=mx(O.bg,O.bgTo,q);for(const k of['hue','hue2','deep'])Y[k]=mx(Y[k],sky[k],Y.glow<.02?1:q);Y.glow+=(sky.glow-Y.glow)*q}O.step(dt);draw()}if(!still)requestAnimationFrame(frame)}
+    if(!O.round&&st.classList.contains('idle')&&!flying){dr+=dt;const w=Math.sin(dr*.045)*.14;a.yaw+=w-dw;dw=w}O.fast=A.playing()?3:1;if(sky){const q=1-Math.exp(-dt*2.5),Y=O.sky;O.dk+=(O.dkTo-O.dk)*q;O.bg=mx(O.bg,O.bgTo,q);for(const k of['hue','hue2','deep'])Y[k]=mx(Y[k],sky[k],Y.glow<.02?1:q);Y.glow+=(sky.glow-Y.glow)*q}O.step(dt);draw()}if(!still)requestAnimationFrame(frame)}
   Object.assign(O.cam,VIEW.barrel,frameCam(),{tx:0,tz:0,fov:.52});new ResizeObserver(()=>{O.size();if(S.a){strip();if(still)draw()}}).observe(st);document.fonts?.load('15px Jost').then(()=>S.a&&!A.mine()&&strip());
   if(!still)requestAnimationFrame(frame);window.__O=O;return{paint,build}}

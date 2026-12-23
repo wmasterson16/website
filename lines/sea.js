@@ -11,7 +11,25 @@ export const paper=(bg,ink)=>{BG=rgb(bg);INK=rgb(ink)};
 // The front of a wave, crest to trough, at five moments. x runs toward the beach, both axes in wave heights.
 // Points 0-6 are the top of the lip out to its tip, 7-10 its underside, 11-13 the face and the trough ahead.
 // Three families, the same ones the 3D ocean uses: throwing, pitching and spilling. How hollow the hour is picks between them.
-import {THROW,PITCH,SPILL} from './ocean.js?v=14';
+// front of a wave from crest to trough, x toward the beach, in wave heights
+const SWELL=[0,1,.2,.98,.4,.93,.58,.86,.75,.77,.9,.68,1.05,.58,1.18,.5,1.32,.41,1.47,.32,1.65,.23,1.9,.13,2.25,.05,2.7,0],FOAM=[0,.8,.16,.83,.32,.82,.48,.77,.62,.7,.75,.61,.86,.51,.95,.42,1.02,.33,1.09,.25,1.16,.17,1.24,.1,1.34,.04,1.5,0];
+/* three ways a wave can go, each at five moments: swell, steep, lip out, lip down, whitewater */
+const THROW=[SWELL,
+[0,1,.13,1,.26,.98,.37,.94,.46,.88,.52,.8,.55,.71,.555,.62,.56,.52,.58,.41,.63,.3,.75,.17,1.02,.06,1.55,0],
+[0,1,.18,1.04,.4,1.06,.62,1.03,.82,.95,.99,.84,1.1,.7,.95,.81,.76,.88,.54,.85,.36,.68,.33,.4,.56,.13,1.3,0],
+[0,.98,.22,1.04,.5,1.06,.8,.98,1.07,.8,1.26,.5,1.34,.12,1.18,.48,.97,.75,.7,.87,.4,.74,.27,.42,.45,.12,1.32,.0],
+FOAM],
+PITCH=[SWELL,
+[0,1,.14,1,.28,.97,.4,.92,.5,.85,.57,.77,.62,.68,.65,.59,.68,.5,.72,.4,.79,.29,.93,.17,1.2,.06,1.7,0],
+[0,1,.16,1.02,.32,1.01,.47,.97,.6,.9,.7,.81,.76,.71,.69,.75,.61,.74,.54,.67,.5,.54,.54,.33,.76,.12,1.4,0],
+[0,.96,.18,.99,.37,.98,.56,.9,.72,.76,.83,.58,.88,.4,.8,.54,.7,.63,.58,.62,.49,.49,.49,.3,.67,.11,1.3,0],
+FOAM],
+SPILL=[SWELL,
+[0,1,.15,.99,.3,.955,.44,.895,.57,.82,.68,.735,.79,.645,.89,.55,1,.45,1.13,.34,1.29,.23,1.5,.125,1.78,.05,2.1,0],
+[0,.95,.15,.955,.3,.93,.45,.88,.58,.81,.7,.73,.81,.64,.92,.54,1.03,.44,1.16,.33,1.32,.225,1.52,.12,1.78,.045,2.1,0],
+[0,.87,.15,.885,.3,.87,.45,.825,.58,.76,.7,.68,.81,.59,.92,.49,1.02,.4,1.14,.3,1.28,.2,1.46,.11,1.68,.04,1.95,0],
+FOAM];
+
 const lerpA=(a,b,t)=>t<=0?a:t>=1?b:a.map((v,i)=>v+(b[i]-v)*t);
 const poses=h=>[0,1,2,3,4].map(i=>h<.5?lerpA(SPILL[i],PITCH[i],sm(.22,.42,h)):lerpA(PITCH[i],THROW[i],sm(.5,.85,h)));
 // water depth over breaking depth, to how far through the break the wave is
