@@ -1,0 +1,19 @@
+import W,{read,want,suggest}from'./index.js';import assert from'assert';
+const R=[['waist high and clean',3,'good'],['3-4 ft, barreling!',3.5,'great'],['head high, blown out',5.5,'poor'],['2 to 3 foot mush, meh',2.5,'fair'],['totally flat',.3,'flat'],['way smaller than it says',1.2,null],['not good at all',null,null],['looks right to me',2,null],['chest to head high and firing',4.75,'great'],['Three foot and fun',3,'good'],['overhead sets',6.5,null],['asdf',null,null]];
+let bad=0;for(const[t,f,r]of R){const o=read(t,2);const ok=(f==null?o.ft==null:Math.abs((o.ft??-9)-f)<.01)&&o.rating===r;if(!ok){bad++;console.log('READ',t,o,'wanted',f,r)}}
+const C=[['yes','yes'],['yes push this change','yes'],['Yep apply it\n\nOn Wed, Dec 23, 2026 at 2pm lines <x> wrote:\n> Reply "no" to skip','yes'],['no','no'],["don't apply this",'no'],['undo','undo'],['height +10%','set'],['make the height down 5%','set'],['hmm what?','ask'],['yes 2','yes'],['no wait yes','ask'],['nah skip it','no'],['Yes apply.\r\n\r\nSent from my iPhone\r\n\r\n> no','yes']];
+for(const[t,d]of C){const o=want(t);if(o.do!==d){bad++;console.log('WANT',JSON.stringify(t),o,d)}}assert.equal(want('make the height down 5%').set[0].by,.95);
+// the whole loop, with pretend storage and mail
+const kv=new Map(),sent=[],env={OWNER:'wil@gmail.com',FROM:'lines@wilmasterson.com',LINES:{get:async k=>kv.has(k)?JSON.parse(kv.get(k)):null,put:async(k,v)=>void kv.set(k,v)},EMAIL:{send:async m=>{sent.push(m);return{messageId:'1'}}}};
+const U='https://wilmasterson.com/lines/api/',post=(b,h={})=>W.fetch(new Request(U+'report',{method:'POST',headers:{origin:'https://wilmasterson.com','cf-connecting-ip':h.ip||'1.1.1.1',...h},body:typeof b==='string'?b:JSON.stringify(b)}),env),tun=async()=>(await W.fetch(new Request(U+'tuning'),env)).json();
+const say=async(subject,text,from='wil@gmail.com',x='')=>{let rej=null;await W.email({from,to:env.FROM,raw:new TextEncoder().encode(`From: Wil <${from}>\r\nTo: lines@wilmasterson.com\r\nSubject: ${subject}\r\n${x}Content-Type: text/plain; charset=utf-8\r\n\r\n${text}`),setReject:r=>rej=r},env);return rej};
+let r=await post({beach:'higgins',note:'waist to chest and really clean',ft:2.1,score:13,own:1,facts:'beach: higgins'});assert.equal(r.status,200);console.log(sent[0].subject+'\n\n'+sent[0].text+'\n=====');assert.deepEqual((await tun()).beaches,{});
+const s='Re: '+sent[0].subject;assert.ok(await say(s,'yes','evil@x.com'));assert.ok(await say(s,'yes','wil@gmail.com','Authentication-Results: mx.cloudflare.net; dmarc=fail\r\n'));assert.deepEqual((await tun()).beaches,{});
+await say(s,'yes push this change\r\n\r\nOn Wed someone wrote:\r\n> no');console.log(sent.at(-1).text+'\n=====');const a=(await tun()).beaches.higgins;console.log(a);assert.ok(a.h>1&&a.s>0);
+await say(s,'yes');assert.deepEqual((await tun()).beaches.higgins,a);await say(s,'undo');const z=(await tun()).beaches.higgins;assert.ok(Math.abs(z.h-1)<.001&&Math.abs(z.s)<.02);
+await say('Re: hi [0000000000000000]','yes');assert.match(sent.at(-1).text,/nothing changed/);
+assert.equal((await post({beach:'mars',note:'x',ft:1,score:1})).status,400);assert.equal((await post('{')).status,400);assert.equal((await post({beach:'higgins',note:'hi',ft:1,score:1},{origin:'https://evil.com'})).status,403);
+const n0=sent.length;await post({beach:'oob',note:'x',ft:1,score:1,site:'spam'});assert.equal(sent.length,n0);
+await post({beach:'oob',note:'line\r\nBcc: a@b.c, 50 ft',ft:1,score:1},{ip:'2'});assert.ok(!/[\r\n]/.test(sent.at(-1).subject));
+let c=0;for(let i=0;i<8;i++)c+=(await post({beach:'oob',note:'knee high',ft:1,score:10},{ip:'9'})).status===200;assert.equal(c,5);
+console.log('one report',suggest({h:1,s:0},[{t:0,base:2,seen:3,raw:20}])[0],'\ntwenty sessions',suggest({h:1,s:0},Array.from({length:20},(_,i)=>({t:i*9e7,base:2,seen:3,raw:20})))[0]);console.log(bad?bad+' BAD':'all passed')
