@@ -395,7 +395,7 @@ const SEA=(()=>{const c=document.createElement('canvas'),G=c.getContext('webgl2'
  const NW=13,FS=`#version 300 es
 precision highp float;out vec4 o;uniform vec2 res,ms;uniform float px,T,m,al,lv,n,ay,amp,z,far,lw,mk;uniform vec3 zo,F;uniform vec4 wv[${NW}];uniform vec3 ink[6],lo,hi,bg;
 vec3 run(float t){t=clamp(t,0.,.9999)*5.;int i=int(t);return mix(ink[i],ink[min(i+1,5)],t-float(i));}
-float sea(vec2 p){vec2 q=p;for(int i=0;i<5;i++){vec4 w=wv[i];q+=normalize(w.xy)*cos(dot(w.xy,p)-w.z*T+float(i)*1.7)*w.w*26.;}
+float sea(vec2 p){vec2 q=p;for(int i=0;i<5;i++){vec4 w=wv[i];q+=normalize(w.xy)*cos(dot(w.xy,p)-w.z*T+float(i)*1.7)*w.w*14.;}
  float h=0.;for(int i=0;i<${NW};i++){vec4 w=wv[i];h+=w.w*sin(dot(w.xy,q)-w.z*T+float(i)*1.7);}
  float set=.8+.2*sin(dot(wv[0].xy,p)*.17-T*.11);return h*set;}
 /* which of the title's nested lines passes through a point */
