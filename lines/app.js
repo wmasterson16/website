@@ -1,6 +1,6 @@
 import {SPOTS,FEED} from './spots.js';
-import * as M from './surf.js';
-import {Sea,rgb,mix,css} from './sea.js';
+import * as M from './surf.js?v=2';
+import {Sea,rgb,mix,css} from './sea.js?v=2';
 import {pull} from './feed.js';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
