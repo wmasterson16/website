@@ -58,7 +58,7 @@ p{margin:0}a{color:inherit}
 </style>
 <header class="top">
   <a class="now" href="#top" aria-label="Back to the top"><svg viewBox="0 0 46 30" fill="none" stroke="#3b2219" stroke-linecap="round" aria-hidden="true"><path d="M5 22a18 18 0 0 1 36 0" stroke-opacity=".3"/><path id="gone" stroke-width="1.3"/><path d="M0 22h46" stroke-opacity=".55"/><circle id="sun" r="3.6"/></svg></a>
-  <nav aria-label="Main"><a href="#about">about</a><a href="#projects">projects</a><a href="#photos">photos</a><a href="#contact">contact</a></nav>
+  <nav aria-label="Main"><a href="#about">about</a><a href="#projects">work</a><a href="#contact">contact</a></nav>
 </header>
 <nav id="dots" aria-label="Sections"></nav>
 <main>
@@ -84,7 +84,7 @@ p{margin:0}a{color:inherit}
 </style>
 <section class="s" id="about" data-s="about"><div>
   <h2>hi, i’m wil.</h2>
-  <p class="big words" id="words">I grew up in York, Maine, surfing and playing lacrosse. Somewhere in there I got hooked on <span class="nb"><button data-m="0" aria-pressed="false">people</button>,</span> <span class="nb"><button data-m="3" aria-pressed="false">music</button>,</span> <span class="nb"><button data-m="2" aria-pressed="false">design</button>,</span> <button data-m="1" aria-pressed="false">data</button> and the <span class="nb"><button data-m="4" aria-pressed="false">ocean</button>,</span> and I’ve been chasing the overlap ever since.</p>
+  <p class="big words" id="words">Raised in York, Maine, on surf and lacrosse. Still hooked on <span class="nb"><button data-m="0" aria-pressed="false">people</button>,</span> <span class="nb"><button data-m="3" aria-pressed="false">music</button>,</span> <span class="nb"><button data-m="2" aria-pressed="false">design</button>,</span> <span class="nb"><button data-m="1" aria-pressed="false">data</button></span> and the <span class="nb"><button data-m="4" aria-pressed="false">ocean</button>.</span></p>
 </div></section>
 
 <style>
@@ -95,7 +95,7 @@ p{margin:0}a{color:inherit}
 </style>
 <section class="s" id="life" data-s="my story"><div>
   <h2 class="vh">My story</h2>
-  <p id="ch"><span>I’ve always wanted to know why people do what they do.</span> <span>I studied psychology to get closer to an answer, then analytics to back up my crazy ideas with evidence.</span> <span>Now I’m in Portland, working with data by day and making things the rest of the time.</span></p>
+  <p id="ch"><span>I like knowing why people do what they do.</span> <span>Psychology got me closer to an answer. Analytics helps me back it up.</span> <span>Now I’m in Portland, working with data and making things.</span></p>
   <a class="go" href="#resume" data-resume>Resume</a>
 </div></section>
 
@@ -117,21 +117,27 @@ p{margin:0}a{color:inherit}
   <a class="go" href="/key-lab/">Open key lab</a>
 </div></section>
 
+
+
+<section class="s" id="outbreak" data-s="outbreak"><div>
+  <h2>outbreak</h2>
+  <p class="big">Wanted to see how a virus worked.</p>
+  <a class="go" href="/outbreak/">Open outbreak</a>
+</div></section>
+
 <section class="s" id="photos" data-s="photos"><div>
   <h2>photos</h2>
   <p class="big" id="soon">On the way.</p>
   <p class="big more" id="albums" hidden></p>
   <button class="go" id="play" hidden>Play</button>
 </div></section>
-
 <style>
-#photos,#gallery{scroll-margin-top:0}
-#gallery{padding:4svh 0 22svh}
+#five{position:fixed;inset:0;z-index:1;pointer-events:none;visibility:hidden}
+#five button{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;pointer-events:auto;will-change:transform,opacity;outline:5px solid var(--bg)}
+#five button:focus-visible{outline:3px solid var(--blue)}
+#five img{display:block;width:100%;height:100%;object-fit:cover}
 #play,#show .go{font-family:inherit;color:inherit;background:none;border-width:0 0 1.5px;cursor:pointer}
-#wall{position:relative}
-#wall button{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;will-change:transform}
-#wall img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;scale:.95;transition:opacity 1s,scale 1.4s cubic-bezier(.2,.7,.2,1)}
-#wall .in img{opacity:1;scale:1}
+@media(max-width:760px){#photos>div::before{inset:66svh -18px -44px}}
 #show{border:0;margin:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);overflow:hidden}
 #show::backdrop{background:var(--bg)}
 #show img{position:absolute;inset:4svh 3vw 78px;width:94vw;height:calc(96svh - 78px);object-fit:contain;opacity:0;transition:opacity 1.3s}
@@ -140,15 +146,7 @@ p{margin:0}a{color:inherit}
 #show div{position:absolute;inset:auto 0 0;display:flex;justify-content:center;gap:34px;padding:0 18px 20px}
 #show .go{font-size:18px;align-self:auto}
 </style>
-<section id="gallery" data-s="gallery" aria-label="Photos" hidden>
-  <div id="wall"></div>
-</section>
-
-<section class="s" id="outbreak" data-s="outbreak"><div>
-  <h2>outbreak</h2>
-  <p class="big">Wanted to see how a virus worked.</p>
-  <a class="go" href="/outbreak/">Open outbreak</a>
-</div></section>
+<div id="five"></div>
 
 <section class="s" id="other" data-s="other projects"><div>
   <h2>other projects</h2>
@@ -232,6 +230,14 @@ const contour=(F,l)=>{const {d,w,h,s,X,Y}=F,adj=new Map(),add=(a,b)=>{(adj.get(a
  const pt=k=>{const i=k>>1,v=k&1,x=i%w,y=(i/w)|0,a=d[i],b=d[v?i+w:i+1],t=cl((l-a)/((b-a)||1));return [X+(x+(v?0:t))*s,Y+(y+(v?t:0))*s]},out=[],seen=new Set();
  for(const k0 of adj.keys()){if(seen.has(k0))continue;const p=[];let k=k0;while(k!==undefined&&!seen.has(k)){seen.add(k);p.push(...pt(k));k=adj.get(k).find(n=>!seen.has(n))}p.push(p[0],p[1]);if(p.length>16)out.push(p)}return out};
 
+/* ---------- the five photos: centre and height of each, inside the space the drawing gets ---------- */
+let pics=[],SPOT=[];const five=$('five');
+const place=()=>{const X=sm_?W*.04:W*.41,Y=sm_?H*.135:H*.1,w=sm_?W*.92:W*.53,h=sm_?H*.5:H*.83,u=Math.min(h,w*(sm_?1:.98));
+ SPOT=[[.37,.4,.76],[.8,.27,.5],[.84,.76,.44],[.1,.74,.42],[.55,.86,.31]].map(([cx,cy,q],i)=>{const ar=pics[i]?pics[i].w/pics[i].h:2/3,a=q*q*u*u*2/3,pw=Math.sqrt(a*ar),ph=pw/ar,lo=sm_?8:W*.39;return {w:pw,h:ph,x:Math.min(W-pw-(sm_?8:58),Math.max(lo,X+cx*w-pw/2)),y:Math.min(Y+h-ph+(sm_?0:H*.03),Math.max(Y-H*.02,Y+cy*h-ph/2))}});
+ [...five.children].forEach((b,i)=>{const s=SPOT[i];b.style.left=s.x+'px';b.style.top=s.y+'px';b.style.width=s.w+'px';b.style.height=s.h+'px'})};
+/* a slow float, the same for a photo and the rings around it */
+const sway=(a,T)=>{const m=calm?0:sm_?2.5:5,f=a*2.4;SX=m*Math.sin(T*.42+f);SY=m*Math.cos(T*.35+f*1.6)};
+
 /* ---------- stages: each one is a different arrangement of the same lines ---------- */
 const mk=()=>({p:new Float32Array(L*K*2),c:Array(L).fill(TN),w:new Float32Array(L).fill(1),a:new Float32Array(L),o:new Float32Array(L)});
 const put=(S,i,pts,c,w,a)=>{S.p.set(pts,i*K*2);S.c[i]=c;S.w[i]=w;S.a[i]=a};
@@ -259,15 +265,15 @@ const build=()=>{const F=fig();ST=[];seed=7;
  /* 2 photo visualizer: a beat */
  {const S=mk(),env=Array.from({length:40},()=>.12+Math.pow(rnd(),2.6));S.ex=new Float32Array(L*K);for(let i=0;i<L;i++){const p=[],hot=i%30===7,off=rnd()*TAU/K,base=F.r*(.3+.05*rnd());for(let k=0;k<K;k++){const th=k/(K-1)*TAU-Math.PI/2,q=(k%(K-1))/(K-1)*40,e=lp(env[q|0],env[(q|0)+1&&((q|0)+1)%40],q%1),sp=hot?e*(.45+.25*Math.sin(k*1.9)):Math.pow(rnd(),7)*e*1.5,s=k===K-1?0:sp,r=base+F.r*.92*s;S.ex[i*K+k]=s;p.push(F.x+Math.cos(th+off)*r,F.y+Math.sin(th+off)*r)}p[2*K-2]=p[0];p[2*K-1]=p[1];put(S,i,p,hot?PK:i%3?CN:i%2?PW:BR,hot?2.4:.7,hot?1:i%3?.3:.6)}
   S.bg=[243,228,225];S.glow=[LP,PK];S.at=F;S.beat=1;ST.push(S)}
- /* 3 photos: a wall of frames, each holding a small scene drawn with the same lines */
- {const S=mk(),R=F.r*(sm_?.88:.98),q=1,FR=[[-.42,-.4,1.04,.74],[.5,-.48,.6,.9],[-.72,.45,.56,.76],[.11,.4,.9,.62],[.86,.24,.4,.36],[.86,.72,.4,.42]],nf=FR.length,area=FR.reduce((a,f)=>a+f[2]*f[3],0);S.fr=new Int8Array(L);let n=0;
-  /* corners land exactly on points, so they stay square */
-  const box=(X,Y,w,h)=>{const c=[[X,Y],[X+w,Y],[X+w,Y+h],[X,Y+h],[X,Y]],o=[];for(let k=0;k<K;k++){const t=k/(K-1)*4,a=Math.min(3,t|0),k0=Math.ceil(a*(K-1)/4),k1=Math.ceil((a+1)*(K-1)/4),z=(k-k0)/(k1-k0);o.push(lp(c[a][0],c[a+1][0],Math.max(0,z)),lp(c[a][1],c[a+1][1],Math.max(0,z)))}return o};
-  for(const [x,y,w,h] of FR){const X=F.x+(x-.04-w/2)*R*q,Y=F.y+(y-h/2)*R*q,w1=w*R*q,h1=h*R*q;S.fr[n]=n;put(S,n,box(X,Y,w1,h1),BR,1.3,.9);n++}
-  /* what is in each frame: how far a line lifts at (u across, v down) */
-  const SC=[(u,v)=>.2*Math.pow(.5+.5*Math.sin(u*7+v*5),2.4)*(.3+v),(u,v)=>{const a=(u-.56)*.68,b=v-.4;return -b*.03/(a*a+b*b+.012)},(u,v)=>.34*Math.exp(-((u-.62)**2)/.018)*sm(cl((v-.3)*3))+.2*Math.exp(-((u-.25)**2)/.012)*sm(cl((v-.42)*3))+.012*Math.sin(u*40+v*20),(u,v)=>.16*Math.sin(u*3.4-v*3.2+.6)*v+.05*Math.sin(u*9+v*8),(u,v)=>.05*Math.sin(Math.hypot(u-.5,(v-.5))*30),(u,v)=>.3*Math.exp(-((u-.4)**2)/.05)*v];
-  const cnt=FR.map(f=>Math.max(5,Math.floor((L-nf)*f[2]*f[3]/area)));while(cnt.reduce((a,b)=>a+b)>L-nf)cnt[0]--;while(cnt.reduce((a,b)=>a+b)<L-nf)cnt[3]++;
-  FR.forEach(([x,y,w,h],a)=>{const X=F.x+(x-.04-w/2)*R*q,Y=F.y+(y-h/2)*R*q,w1=w*R*q,h1=h*R*q,m=R*.035;for(let j=0;j<cnt[a];j++,n++){const v=(j+.6)/cnt[a],p=[];for(let k=0;k<K;k++){const u=k/(K-1);p.push(X+m+(w1-2*m)*u,Y+m+(h1-2*m)*cl(v-SC[a](u,v)))}S.fr[n]=a;S.o[n]=v;put(S,n,p,ramp(cl(.08+a*.13+v*.42)),1,.88)}});
+ /* 3 photos: rings grow around three of the pictures, and one ribbon of lines runs behind all five and off both ends of the page */
+ {const S=mk(),R=F.r;place();S.fr=new Int8Array(L).fill(-1);let n=0;const m=sm_?11:16;
+  for(const a of [0,2,3]){const b=SPOT[a],cx=b.x+b.w/2,cy=b.y+b.h/2;for(let j=1;j<=m;j++){const d=(sm_?7:11)+j*R*.017*(1+j*.045),p=[],arc=(x,y,q)=>{for(let z=0;z<=6;z++){const t=q+z/6*Math.PI/2;p.push(x+Math.cos(t)*d,y+Math.sin(t)*d)}};
+    p.push(cx,b.y-d);arc(b.x+b.w,b.y,-Math.PI/2);arc(b.x+b.w,b.y+b.h,0);arc(b.x,b.y+b.h,Math.PI/2);arc(b.x,b.y,Math.PI);p.push(cx,b.y-d);
+    const o=resample(p,K);for(let k=0;k<K;k++){const dx=o[2*k]-cx,dy=o[2*k+1]-cy,t=Math.atan2(dy,dx),l=Math.hypot(dx,dy)||1,e=j*R*.0062*(Math.sin(t*3+a*2)+.6*Math.sin(t*5-a+j*.12));o[2*k]+=dx/l*e;o[2*k+1]+=dy/l*e}
+    S.fr[n]=a;put(S,n++,o,ramp(cl(.05+a*.12+j/m*.72)),1.05,.92-.6*j/m)}}
+  const c=a=>[SPOT[a].x+SPOT[a].w/2,SPOT[a].y+SPOT[a].h/2],A=c(3),Z=c(1),way=[[A[0]-R*.55,H+R*.75],[A[0]-R*.12,H+R*.12],A,[SPOT[0].x-R*(sm_?.12:.42),SPOT[0].y+SPOT[0].h*.36],c(0),c(4),c(2),Z,[Z[0]+R*.42,Z[1]-SPOT[1].h*.62],[Z[0]+R*.2,-R*.5],[Z[0]-R*.3,-R*1.2]],sg=way.length-3,nr=L-n;
+  const at=t=>{const i=Math.min(sg-1,t|0),u=t-i,[a,b,c,d]=way.slice(i,i+4),h=q=>.5*(2*b[q]+(c[q]-a[q])*u+(2*a[q]-5*b[q]+4*c[q]-d[q])*u*u+(3*b[q]-a[q]-3*c[q]+d[q])*u*u*u);return [h(0),h(1)]};
+  for(let i=0;n<L;i++,n++){const o=i/(nr-1)-.5,p=[];for(let k=0;k<K;k++){const t=k/(K-1)*sg,[x,y]=at(t),[x1,y1]=at(Math.min(sg,t+.02)),[x2,y2]=at(Math.max(0,t-.02)),l=Math.hypot(x1-x2,y1-y2)||1,end=Math.max(0,1-t,t-sg+1),wd=R*(.1+.34*Math.pow(Math.sin(Math.PI*t),2)+.5*end*end)*Math.cos(t*1.9+.5+o*.9);p.push(x-(y1-y2)/l*o*wd,y+(x1-x2)/l*o*wd)}S.o[n]=o;put(S,n,p,ramp(cl(o+.5)),1.05,.8)}
   S.bg=[240,232,226];S.glow=[LP,LB];S.at=F;S.pics=1;ST.push(S)}
  /* 4 circle of fifths */
  {const S=mk(),R=F.r*.8;nodes=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'].map((n,i)=>{const a=i/12*TAU-Math.PI/2;return {n,a,x:F.x+Math.cos(a)*R,y:F.y+Math.sin(a)*R,s:(i*7)%12}});S.key=new Int8Array(L).fill(-1);const E=[];for(let i=0;i<12;i++){for(const [a,b,m] of [[0,1,1],[1,4,1],[0,4,1],[0,1,0],[1,-3,0],[0,-3,0],[0,2,0],[0,6,0],[0,5,0]])E.push([i,i+a,i+b,m])}
@@ -288,9 +294,7 @@ const build=()=>{const F=fig();ST=[];seed=7;
   S.row=new Float32Array(K*2);S.bg=[232,232,236];S.glow=[LB,LP];S.at=F;S.surf=1;ST.push(S)}
  /* 9 lines classic: swell seen straight on, through a round window */
  {const S=mk(),R=F.r*.98;for(let i=0;i<L;i++){const z=lp(-.99,.99,i/(L-1)),w=Math.sqrt(1-z*z)*R,p=[];for(let k=0;k<K;k++)p.push(F.x+lp(-w,w,k/(K-1)),F.y+z*R);S.o[i]=z;put(S,i,p,ramp(.5+z*.5),1,.8)}S.bg=[236,230,226];S.glow=[LP,LB];S.at=F;S.old=1;ST.push(S)}
- /* 10 photos: the lines spread out and keep quiet */
- {const S=mk();for(let i=0;i<L;i++){const t=i/(L-1),p=[];for(let k=0;k<K;k++)p.push(-W*.05+W*1.1*k/(K-1),lp(-H*.05,H*1.05,t));S.o[i]=t;put(S,i,p,ramp(t),.8,i%3?0:.3)}S.bg=[241,235,227];S.glow=[LB,LP];S.at={x:W*.5,y:H*.5,r:Math.min(W,H)*.6};S.wide=1;ST.push(S)}
- CELL=ST[5];const at={top:0,about:1,life:6,projects:8,photo:2,keylab:4,photos:3,outbreak:5,other:9,gallery:10,contact:7};ST=secs.map(q=>ST[at[q.id]])
+ CELL=ST[5];const at={top:0,about:1,life:6,projects:8,photo:2,keylab:4,photos:3,outbreak:5,other:9,contact:7};ST=secs.map(q=>ST[at[q.id]])
 };
 
 /* ---------- the name: it lifts off the page, bends onto one of the lines above it, and flattens until it is that line ---------- */
@@ -335,10 +339,10 @@ const mod=(S,i,k,x,y,T,o)=>{ /* what each arrangement does while it sits there *
  else if(S.surf){if(!k)surfRow(S,i,T);x=S.row[2*k];y=S.row[2*k+1]}
  else if(S.sea){const u=S.o[i],a=(4+u*26)*(.7+wind/22);y+=Math.sin(x*.0062/(.5+u)+T*(.5+wind*.02)+u*7)*a+Math.sin(x*.0137/(.5+u)-T*.7+u*13)*a*.35}
  else if(S.old){const R=S.at.r*.98,u=(x-S.at.x)/R,z=S.o[i],rim=sm(cl((1-u*u-z*z)*2.2));y-=rim*R*.085*(.55+.45*Math.sin(u*2.3-T*.28+z*2.4))*(Math.sin(u*9.5-T*1.15+z*5)+.35*Math.sin(u*17-T*1.7-z*8))}
- else if(S.wide)y+=Math.sin(x*.0045+T*.4+S.o[i]*5)*13+Math.sin(x*.0105-T*.3+S.o[i]*11)*5
+
  else if(S.cell){const c=cells[i],v=inf[i],j=1+v*.13+v*.05*Math.sin(T*7+k*.9+i);x=c.x+(x-c.x)*j;y=c.y+(y-c.y)*j}
  else if(S.rings&&S.yr[i]>3000&&grow<2026){const a=Math.atan2(y-S.at.y,x-S.at.x),q=ringR(grow,a)/ringR(2026,a);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
- else if(S.pics){const a=S.fr[i];x+=Math.cos(T*.31+a*2.1)*S.at.r*.012;y+=Math.sin(T*.42+a*1.7)*S.at.r*.02+(i>5?Math.sin(k*.16-T*1.1+S.o[i]*9+a)*S.at.r*.0045:0)}
+ else if(S.pics){const a=S.fr[i];if(a>=0){sway(a,T);x+=SX;y+=SY}else{const q=k*.13-T*.55+S.o[i]*4;x+=Math.cos(q*.8)*S.at.r*.008;y+=Math.sin(q)*S.at.r*.014}}
  else{const near=S.name?Math.min(1,S.o[i]/9):S.map?(S.o[i]?.34*Math.min(1,S.o[i]/3):0):S.rings?.3:0;let dx=0,dy=0;if(near){swell(x,y,T,near);dx=SX;dy=SY}if(S.map&&S.o[i]){const q=Math.min(1,S.o[i]/6)*(sm_?.4:.6),ox=x,oy=y;if(M[0]>.01){const an=M[0]*q*.16*Math.sin(T*.5+S.o[i]*.16),dx=x-S.at.x,dy=y-S.at.y;x+=-dy*an;y+=dx*an*.4}if(M[1]>.01){x=lp(x,Math.round(ox/GR)*GR,M[1]*Math.min(1,S.o[i]));y=lp(y,Math.round(oy/GR)*GR,M[1]*Math.min(1,S.o[i]))}if(M[4]>.01)y+=M[4]*q*(Math.sin(ox*.03+T*1.9)*17+Math.sin(ox*.012-T*1.1)*9);if(M[3]>.01){const e=Math.exp(-(T%.62)*5);y+=M[3]*q*(oy>S.at.y?1:-1)*e*(10+18*Math.abs(Math.sin(ox*.03+S.o[i])))}}x+=dx;y+=dy}
  o[0]=x;o[1]=y};
 const ENDS=[2018,2024,2026],STARTS=[2001,2019,2025],TAGS=['york','lewiston','portland'];let grow=2018,chap=0,inLife=true;const chs=[...$('ch').children],lifeS=$('life');
@@ -350,7 +354,7 @@ const frame=now=>{const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y===und
  const bg=S.bg.map((v,i)=>Math.round(lp(v,N.bg[i],e0)));g.fillStyle=`rgb(${bg})`;g.fillRect(0,0,W,H);const hb=`rgb(${bg})`;if(hb!==frame.b){document.documentElement.style.setProperty('--bg',hb);frame.b=hb}
  for(let q=0;q<2;q++){const c=S.glow[q].map((v,i)=>Math.round(lp(v,N.glow[q][i],e0))),x=lp(S.at.x,N.at.x,e0)+(q?-1:1)*S.at.r*(.45+.1*Math.sin(T*.3+q)),y=lp(S.at.y,N.at.y,e0)+(q?1:-1)*S.at.r*.4,r=lp(S.at.r,N.at.r,e0)*1.15,G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,`rgba(${c},.6)`);G.addColorStop(.5,`rgba(${c},.26)`);G.addColorStop(1,`rgba(${c},0)`);g.fillStyle=G;g.fillRect(0,0,W,H)}
  /* while a drawing rests, scrolling still brings it slowly closer */
- const hold=i=>{const a=i?tops[i]-H*.2:0,b=i<tops.length-1?tops[i+1]-H*1.02:a;return b>a?cl((sy-a)/(b-a)):0},near=(q,i)=>q.sea||q.wide||calm?1:q.name?1:.95+.1*hold(i),zm=lp(near(S,i0),near(N,i0+1),e0),zx=lp(S.at.x,N.at.x,e0),zy=lp(S.at.y,N.at.y,e0);g.save();g.translate(zx,zy);g.scale(zm,zm);g.translate(-zx,-zy);
+ const hold=i=>{const a=i?tops[i]-H*.2:0,b=i<tops.length-1?tops[i+1]-H*1.02:a;return b>a?cl((sy-a)/(b-a)):0},near=(q,i)=>q.sea||q.pics||calm?1:q.name?1:.95+.1*hold(i),zm=lp(near(S,i0),near(N,i0+1),e0),zx=lp(S.at.x,N.at.x,e0),zy=lp(S.at.y,N.at.y,e0);g.save();g.translate(zx,zy);g.scale(zm,zm);g.translate(-zx,-zy);
  if(S.cell||N.cell)for(let i=0;i<L;i++){const cy=(T%11)/11*1.7;inf[i]=calm?(cells[i].t<.4?1:0):sm(cl((cy-cells[i].t)/.12))*(1-sm(cl((cy-1.5)/.2)))}
  const beatKey=lit&&now-litAt<4200?lit-1:((T/1.4)|0)*7%12;
  GR=sm_?10:16;for(let q=0;q<5;q++)M[q]+=((mode===q?1:0)-M[q])*(calm?1:.06);while(rip.length&&now-rip[0][2]>1500)rip.shift();
@@ -363,7 +367,7 @@ const frame=now=>{const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y===und
   const kk=S.fifth&&!mo?S.key[i]:-1;if(kk>=0&&kk===beatKey){w=2.6;a=1}
   if(S.rings&&inLife&&!mo&&S.yr[i]<3000&&S.yr[i]>STARTS[chap]-1&&S.yr[i]<=ENDS[chap]){w*=chap?2.3:1.5;if(chap)c1=c1.map((v,q)=>lp(v,PK[q],.85))}
   if(S.rings&&!inLife&&S.year[i]===active&&!mo){w=3.4;a=1;c1=PK}
-  if(a<.02&&!(zo&&NAME))continue;const sf=S.surf?1-cl(e*4):N.surf&&mo?cl(e*4-3):0,D=sf>0?new Path2D():g;g.beginPath();let ux=0,uy=0;const hard=(S.pics&&i<6&&e<.4)||(N.pics&&i<6&&e>.6)||(S.beat&&e<.6)||(N.beat&&e>.4)||(S.map&&i===0)||(S.map&&M[1]>.3)||(N.map&&i===0&&e>.75),o=i*K*2,sw=mo&&!zo?Math.sin(Math.PI*e)*Math.min(60,W*.05):0;
+  if(a<.02&&!(zo&&NAME))continue;const sf=S.surf?1-cl(e*4):N.surf&&mo?cl(e*4-3):0,D=sf>0?new Path2D():g;g.beginPath();let ux=0,uy=0;const hard=(S.beat&&e<.6)||(N.beat&&e>.4)||(S.map&&i===0)||(S.map&&M[1]>.3)||(N.map&&i===0&&e>.75),o=i*K*2,sw=mo&&!zo?Math.sin(Math.PI*e)*Math.min(60,W*.05):0;
   for(let k=0;k<K;k++){mod(S,i,k,S.p[o+2*k],S.p[o+2*k+1],T,A);let x=A[0],y=A[1];if(e>0){mod(N,i,k,N.p[o+2*k],N.p[o+2*k+1],T,B);x=lp(x,B[0],e);y=lp(y,B[1],e);if(sw){const n=k*.11+i*.21;x+=Math.sin(n+T*.6)*sw;y+=Math.cos(n*1.3)*sw}}
    for(const q of rip){const rx=x-q[0],ry=y-q[1],d=Math.hypot(rx,ry)||1,ag=(now-q[2])/1500,w=(d-ag*W*.75)/70;if(w>-3&&w<3){const am=Math.exp(-w*w)*30*(1-ag);x+=rx/d*am;y+=ry/d*am}}
    const dx=x-mx,dy=y-my,d2=dx*dx+dy*dy;if(d2<19600){const d=Math.sqrt(d2)||1,q=1-d/140;x+=dx/d*q*q*34;y+=dy/d*q*q*34}
@@ -374,6 +378,7 @@ const frame=now=>{const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y===und
  g.globalAlpha=1;
  const here=(k)=>S[k]?1-cl(f*3):N[k]?cl(f*3-2):0;let h;
  if((h=here('map'))>0){const [x,y]=mpin;for(let q=0;q<3;q++){const r=((T*.45+q/3)%1);g.globalAlpha=h*(1-r)*.9;g.strokeStyle=`rgb(${PK})`;g.lineWidth=2;g.beginPath();g.arc(x,y,6+r*34,0,TAU);g.stroke()}g.globalAlpha=h;g.fillStyle=`rgb(${PK})`;g.beginPath();g.arc(x,y,6,0,TAU);g.fill();g.strokeStyle=`rgb(${BR})`;g.lineWidth=1.2;const lx=x+(sm_?48:80),ly=y+(sm_?8:26);g.beginPath();g.moveTo(x+6,y+2);g.lineTo(lx-6,ly-5);g.stroke();label('portland',lx,ly,h,sm_?16:21)}
+ h=here('pics');if(sm_&&N.pics&&!S.pics)h=cl((h-.6)/.4);five.style.visibility=h>0?'visible':'hidden';if(h>0)[...five.children].forEach((b,i)=>{const o=sm(cl(h*1.7-i*.15));sway(i,T);b.style.opacity=o;b.style.transform=`translate3d(${SX.toFixed(2)}px,${(SY+(1-o)*18).toFixed(2)}px,0)`});
  if((h=here('fifth'))>0){g.textAlign='center';for(const n of nodes){const on=nodes[beatKey]===n,r=S.at?fig().r:0;g.globalAlpha=h;g.fillStyle=on?`rgb(${PK})`:`rgb(${bg})`;g.strokeStyle=`rgb(${BR})`;g.lineWidth=1.4;g.beginPath();g.arc(n.x,n.y,on?9:5,0,TAU);g.fill();g.stroke();label(n.n,n.x+Math.cos(n.a)*r*.2,n.y+Math.sin(n.a)*r*.2+6,h,sm_?15:19)}g.textAlign='left'}
  if((h=here('cell'))>0){for(let i=0;i<L;i++){const c=cells[i],v=inf[i],r=CELL.g;g.globalAlpha=h*.9;g.fillStyle=`rgb(${BL.map((q,j)=>lp(q,PK[j],v)|0)})`;g.beginPath();g.arc(c.x+Math.cos(c.q)*r*.1,c.y+Math.sin(c.q)*r*.1,r*(.09+.05*v),0,TAU);g.fill();if(v>.5)for(let q=0;q<4;q++){const a=c.q+q*1.7+T*.9,s=r*.27;g.beginPath();g.arc(c.x+Math.cos(a)*s,c.y+Math.sin(a)*s,r*.04,0,TAU);g.fill()}}g.globalAlpha=1}
  if((h=here('rings'))>0){const F=fig(),a=-.62,yv=inLife?Math.min(grow,ENDS[chap]):active,r=ringR(yv,a),x=F.x+Math.cos(a)*r,y=F.y+Math.sin(a)*r,R=F.r*(sm_?1.1:1.1),ex=F.x+Math.cos(a)*R,ey=F.y+Math.sin(a)*R;g.globalAlpha=h;g.strokeStyle=`rgb(${PK})`;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();g.fillStyle=`rgb(${PK})`;g.beginPath();g.arc(x,y,5,0,TAU);g.fill();if(inLife){g.strokeStyle=`rgb(${BR})`;g.globalAlpha=h*.55;g.lineWidth=1;g.beginPath();g.moveTo(F.x,F.y);g.lineTo(x,y);g.stroke();g.globalAlpha=h;g.fillStyle=`rgb(${BR})`;for(let q=0;q<chap;q++){const rr=ringR(ENDS[q],a);g.beginPath();g.arc(F.x+Math.cos(a)*rr,F.y+Math.sin(a)*rr,3,0,TAU);g.fill()}}g.textAlign='right';label(TAGS[chap],Math.min(W-(sm_?12:52),ex+(sm_?20:46)),ey-9,h,sm_?17:24);g.textAlign='left'}
@@ -421,17 +426,7 @@ addEventListener('pointerdown',e=>{if(calm||e.target.closest('a,button'))return;
 $('ways').innerHTML=`<li><a href="mailto:${ME.email}">${ME.email}</a></li>`+['LinkedIn','Instagram','Spotify','YouTube','Substack'].filter(k=>ME[k]).map(k=>`<li><a href="${ME[k]}">${k.toLowerCase()}</a></li>`).join('');
 
 /* ---------- photos: whatever is in the photos folder, scattered down the page. Add ?demo to the address to see it with stand-ins ---------- */
-let pics=[],spots=[];const wall=$('wall'),show=$('show');
-const scatter=()=>{if(!pics.length)return;const w=document.documentElement.clientWidth,h=innerHeight,m=w<=760,pad=m?14:w*.03,right=m?14:64,gap=m?34:Math.max(70,h*.1);let z=11;const rn=()=>(z=(z*16807)%2147483647)/2147483647;for(let i=0;i<5;i++)rn();spots=[];let tall=0;
- pics.forEach((p,i)=>{const ar=p.w/p.h,in_=w-pad-right,sizes=m?[1,.74,.9,.66]:[.56,.34,.44,.3,.5],pw=Math.min(in_*Math.min(1,sizes[i%sizes.length]*(m?1:lp(.9,1.12,rn()))*(ar<.9&&!m?.72:1)),h*(m?.8:.88)*ar),ph=pw/ar;let best;
-  for(let q=0;q<9;q++){const x=pad+rn()*(in_-pw),y=spots.reduce((y,s)=>s.x<x+pw+gap*.6&&s.x+s.w+gap*.6>x?Math.max(y,s.y+s.h+gap):y,0)+rn()*h*.07;if(!best||y<best.y)best={x,y}}
-  spots.push({x:best.x,y:best.y,w:pw,h:ph,v:(rn()-.5)*(m?.05:.1)});tall=Math.max(tall,best.y+ph)});
- wall.style.height=tall+'px';[...wall.children].forEach((b,i)=>{const s=spots[i];b.style.cssText=`left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px`});float()};
-/* each photo floats: a slow wander of its own that never stops, plus a glide that follows the scroll. It holds still under the mouse so it is easy to click */
-const float=n=>{if(!pics.length||calm||show.open)return;const T=(n||performance.now())/1000,t=wall.getBoundingClientRect().top,m=sm_?8:20,far=sm_?10:25;[...wall.children].forEach((b,i)=>{const s=spots[i];if(!s)return;const c=t+s.y+s.h/2-H/2;if(Math.abs(c)>H*1.7)return;
- const f=i*2.399,held=b.matches(':hover,:focus-visible');s.k=(s.k??1)+((held?0:1)-(s.k??1))*.05;s.t=(s.t??f)+Math.min(.05,T-(s.l??T))*s.k*1.6;s.l=T;const u=s.t,to=Math.max(-1,Math.min(1,c*s.v/34))*far;s.g=s.g===undefined?to:s.g+(to-s.g)*.07;
- b.style.transform=`translate3d(${(m*(.7*Math.sin(u*.43+f)+.3*Math.sin(u*.71+f*2))).toFixed(2)}px,${(s.g+m*(.7*Math.cos(u*.37+f*1.6)+.3*Math.sin(u*.83+f))).toFixed(2)}px,0) rotate(${(.55*Math.sin(u*.29+f*1.3)).toFixed(3)}deg)`})};
-const drift=n=>{requestAnimationFrame(drift);if(!document.hidden)float(n)};
+const show=$('show');
 let cur=0,run=false,timer;const go=(i,first)=>{cur=(i+pics.length)%pics.length;const [a,b]=show.querySelectorAll('img'),on=a.classList.contains('on')?a:b,off=on===a?b:a,to=pics[cur];off.src=to.src;off.alt=`Photo ${cur+1} of ${pics.length}`;const n=cur;(off.decode?off.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(n!==cur)return;off.classList.add('on');on.classList.remove('on')});clearTimeout(timer);if(run)timer=setTimeout(()=>go(cur+1),5200);new Image().src=pics[(cur+1)%pics.length].src};
 const setRun=v=>{run=v&&pics.length>1;show.classList.toggle('run',run&&!calm);$('hold').textContent=run?'Pause':'Play';clearTimeout(timer);if(run)timer=setTimeout(()=>go(cur+1),5200)};
 const openShow=(i,r)=>{show.showModal();setRun(r);go(i)};
@@ -439,12 +434,12 @@ $('play').onclick=()=>openShow(0,true);$('hold').onclick=()=>setRun(!run);$('shu
 show.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(cur+ +b.dataset.go));show.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1)});
 /* the home page shows five, different on every visit, taken from as many albums as it can. Everything lives at /photos/ */
 const SHOWN=5,mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const five=list=>{const by=mix([...new Set(list.map(p=>p.album||''))]).map(n=>mix(list.filter(p=>(p.album||'')===n))),out=[];for(let i=0;out.length<Math.min(SHOWN,list.length);i++){const p=by[i%by.length].pop();if(p)out.push(p)}return mix(out)};
-const hang=list=>{if(!list.length)return;pics=five(list);$('gallery').hidden=$('play').hidden=$('albums').hidden=false;$('soon').hidden=true;
+const draw5=list=>{const by=mix([...new Set(list.map(p=>p.album||''))]).map(n=>mix(list.filter(p=>(p.album||'')===n))),out=[];for(let i=0;out.length<Math.min(SHOWN,list.length);i++){const p=by[i%by.length].pop();if(p)out.push(p)}return mix(out)};
+const hang=list=>{if(!list.length)return;pics=draw5(list);$('play').hidden=$('albums').hidden=false;$('soon').hidden=true;
  $('albums').innerHTML=[...new Set(list.map(p=>p.album).filter(Boolean))].map(n=>`<a href="/photos/#${encodeURIComponent(n)}">${n}</a>`).concat('<a href="/photos/">all</a>').join(', ');
- wall.innerHTML=pics.map((p,i)=>`<button aria-label="Open photo ${i+1} of ${pics.length}"><img src="${p.src}" width="${p.w}" height="${p.h}" loading="lazy" alt="${p.album||'Photo'}"></button>`).join('');
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});[...wall.children].forEach((b,i)=>{b.onclick=()=>openShow(i,false);io.observe(b)});
- secs=[...document.querySelectorAll('[data-s]:not([hidden])')];dots();scatter();W=0;layout();mark();if(!calm)requestAnimationFrame(drift);let ow=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ow){ow=innerWidth;scatter()}});if(location.hash==='#photos')$('photos').scrollIntoView()};
+ five.innerHTML=pics.map((p,i)=>`<button aria-label="Open photo ${i+1} of ${pics.length}"><img data-src="${p.src}" alt="${p.album||'Photo'}"></button>`).join('');[...five.children].forEach((b,i)=>b.onclick=()=>openShow(i,false));W=0;layout();
+ /* the pictures load once someone is a couple of sections away */
+ const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();five.querySelectorAll('img').forEach(q=>q.src=q.dataset.src)}},{rootMargin:'260% 0px'});io.observe($('photos'))};
 const standIns=()=>[[3,2],[4,5],[16,9],[1,1],[2,3],[3,2],[4,3],[4,5],[21,9],[3,4]].map(([a,b],i)=>{const w=a*400,h=b*400,c=k=>`rgb(${ramp(((i*.37+k)%1)).map(Math.round)})`;return {w,h,album:i<6?'One':'Two',src:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><linearGradient id="g" x2=".6" y2="1"><stop stop-color="${c(.1)}"/><stop offset="1" stop-color="${c(.5)}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`)}});
 if(new URLSearchParams(location.search).has('demo'))setTimeout(()=>hang(standIns()));else fetch('/photos/list.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(hang).catch(()=>{});
 
