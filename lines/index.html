@@ -116,7 +116,7 @@ main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
   <div class="tune"><span id="tq"></span><button class="t" data-k=".9">it was smaller</button><button class="t" data-k="1">spot on</button><button class="t" data-k="1.1">it was bigger</button><button class="t" id="treset" hidden>reset</button></div>
 </section>
 <section id="all">
-  <div class="bar"><h2 id="allh">every spot, same moment</h2><div><div class="key" id="key"></div></div></div>
+  <div class="bar" id="hold"><h2 id="allh">every spot, same moment</h2><div><div class="key" id="key"></div></div></div>
   <div class="bar soft"><p>Drag the week up top or any strip here and every wave moves with it. Tap a name to open the spot.</p><span><button class="t" id="sort"></button>&emsp;<button class="t" id="choose" aria-expanded="false">choose spots</button></span></div>
   <div class="pick" id="pick" hidden></div>
   <div id="rows"></div>
@@ -129,12 +129,14 @@ main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
 #how{max-width:1240px}.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 34px;margin-top:22px}.how p{margin-top:8px;color:var(--soft);font-size:16px}
 footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:15px}footer p{max-width:70em;margin-top:8px}
 @media(max-width:860px){#buoy{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
-#slidew{height:76px!important}#foot{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}#mode .sf{font-size:clamp(21px,1.75vw,25px)!important}#ctl .q{font-size:16px}#spots .q{font-size:15.5px;min-height:40px}@media(max-width:800px){#slidew{height:72px!important}#spots .q{font-size:15.5px;min-height:42px}}@media(min-width:801px){#tide{top:47%}}</style>
+#slidew{height:76px!important}#foot{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}#mode .sf{font-size:clamp(21px,1.75vw,25px)!important}#ctl .q{font-size:16px}#spots .q{font-size:15.5px;min-height:40px}@media(max-width:800px){#slidew{height:72px!important}#spots .q{font-size:15.5px;min-height:42px}}@media(min-width:801px){#tide{top:47%}}
+/* the title and the colour key stay put while the spots scroll under them */
+#hold{position:sticky;top:0;z-index:6;margin:0 calc(-1*var(--pad)) 8px;padding:12px var(--pad) 10px;background:color-mix(in srgb,var(--bg) 93%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);align-items:center}#hold h2{font-size:clamp(26px,2.6vw,38px);line-height:1.1}@media(max-width:800px){#hold{gap:4px;padding:10px var(--pad) 8px}#hold h2{font-size:25px}#hold .key{font-size:13.5px;gap:0 11px;flex-wrap:nowrap}#hold .key b{display:none}#hold .key span{white-space:nowrap}#hold .key span::before{width:11px;height:7px;margin-right:4px}#hold .key .hk::before{height:3px}}</style>
 <section id="buoy"><div><h2>is the forecast right?</h2><p id="bt"></p><p class="soft" id="bn"></p></div><canvas id="bc" role="img" aria-label="Measured wave height at buoy 44007 against the forecast"></canvas></section>
-<form id="tell"><h3>are you at the ocean?</h3><p>Say what you see. It helps make the forecast better.</p>
-<div class="tl"><select id="ts" aria-label="Which beach"></select><span id="tw" role="group" aria-label="Compared to the forecast it is"><button type="button" class="q" aria-pressed="false">worse</button><button type="button" class="q" aria-pressed="false">accurate</button><button type="button" class="q" aria-pressed="false">better</button></span></div>
-<textarea id="tt" rows="2" aria-label="Your notes" placeholder="what does it really look like?"></textarea>
-<div class="tl"><button class="t">enhance modeling</button><span id="td" class="soft" hidden>Your email should be open and filled in. Just hit send.</span></div></form>
+<form id="tell"><h3>are you at the ocean?</h3><p>Say what you see. It will make this better.</p>
+<div class="tl"><select id="ts" aria-label="Which beach"></select></div>
+<input id="tx" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px"><textarea id="tt" rows="2" maxlength="1000" aria-label="Your notes" placeholder="what does it really look like?"></textarea>
+<div class="tl"><button class="t">enhance model</button><span id="td" class="soft" role="status"></span></div></form>
 <section id="how"><h2>how a number gets made</h2><div class="how">
   <div><h3>the open ocean</h3><p>NOAA’s wave model says how tall, how long and from where each swell is, offshore, every three hours. Wind waves count too.</p></div>
   <div><h3>the buoy check</h3><p>If the Portland buoy reads bigger or smaller than the model right now, the next day is nudged toward the buoy, fading out over 24 hours.</p></div>
@@ -143,5 +145,5 @@ footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:
 </div></section>
 </main>
 <footer><p id="fresh"></p><p>Waves: NOAA GFS-Wave, served by <a href="https://open-meteo.com/">Open-Meteo</a>. Wind and warnings: <a href="https://www.weather.gov/gyx/">National Weather Service, Gray</a>. Tide: <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8418150">NOAA, Portland</a>, a few minutes off at the other beaches. Buoys: <a href="https://www.ndbc.noaa.gov/station_page.php?station=44007">NOAA NDBC</a>.</p><p>Made by <a href="../">Wil Masterson</a>.</p><p>A model, not a lifeguard. Look at the water before you paddle out.</p></footer>
-<script type="module" src="app.js?v=26"></script>
+<script type="module" src="app.js?v=29"></script>
 </body></html>

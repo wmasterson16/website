@@ -17,7 +17,7 @@ export function surf(s,parts,tune=1){
   sw.sort((a,b)=>b.ft-a.ft);
   return {ft:Math.sqrt(e),T:e?te/e:0,sw};
 }
-export function rate(s,h,w,tide){
+export function rate(s,h,w,tide,shift=0){
   const [a,b,c,d]=s.size,f=h.ft;
   const size=f<b*1.3?sm(a*.55,b*1.3,f):f<=c?1:1-.42*sm(c,d*1.5,f);
   const off=Math.cos(ang(w.d,s.facing+180)*Math.PI/180),v=.7*w.s+.3*Math.max(w.g||0,w.s);
@@ -25,7 +25,7 @@ export function rate(s,h,w,tide){
   const wind=off>0?side+(good-side)*sm(0,.65,off):side+(bad-side)*sm(0,.7,-off);
   const period=lin([3,5,7,9,11,13],[.15,.35,.58,.8,.95,1],h.T);
   const td=tide<s.tide[0]?s.tide[0]-tide:tide>s.tide[1]?tide-s.tide[1]:0,tq=1-.45*cl(td/.35);
-  const score=100*size*wind*(.35+.65*period)*tq;
+  const score=cl(100*size*wind*(.35+.65*period)*tq+(f<.8?0:shift),0,100);
   const word=f<.8?'flat':score<25?'poor':score<50?'fair':score<78?'good':'great';
   return {score:f<.8?score*.3:score,word,heavy:f>d,size,wind,period,tide:tq,off};
 }
