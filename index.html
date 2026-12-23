@@ -29,13 +29,13 @@ p{margin:0}a{color:inherit}
 <canvas id="c" aria-hidden="true"></canvas>
 
 <style>
-.top{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px clamp(18px,3vw,44px)}
-.top::before{content:"";position:absolute;z-index:-1;inset:0 0 -30px;background:linear-gradient(var(--bg) 50%,transparent);pointer-events:none}
+.top{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px clamp(18px,3vw,44px);pointer-events:none}
+.top>*{pointer-events:auto}
 .top a{text-decoration:none}
 .now{display:flex;align-items:center;gap:13px;min-height:44px;font-size:17px;line-height:1}
 .now svg{flex:none;width:46px;height:30px;overflow:visible}
-#clock{font-variant-numeric:tabular-nums}
-.top nav{display:flex;gap:clamp(14px,2vw,30px)}
+.top nav::before{content:"";position:absolute;z-index:-1;inset:-14px -34px;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);background:color-mix(in srgb,var(--bg) 45%,transparent);mask:radial-gradient(closest-side,#000 45%,transparent);-webkit-mask:radial-gradient(closest-side,#000 45%,transparent);pointer-events:none}
+.top nav{position:relative;display:flex;gap:clamp(14px,2vw,30px)}
 .top nav a{font-size:17px;min-height:44px;display:inline-flex;align-items:center}
 .top nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 #dots{position:fixed;z-index:5;right:14px;top:50%;translate:0 -50%;display:grid}
@@ -44,21 +44,21 @@ p{margin:0}a{color:inherit}
 #dots a:hover::before,#dots a.on::before{width:28px;opacity:1}
 #dots span{position:absolute;right:40px;white-space:nowrap;font-size:16px;background:var(--bg);padding:1px 9px;border-radius:9px;opacity:0;pointer-events:none;transition:.2s}
 #dots a:hover span,#dots a:focus-visible span{opacity:1}
-#hero{height:118svh}
-#hero h1{font-size:clamp(50px,8.6vw,168px);line-height:.95}
-@media(max-width:760px){#hero h1{font-size:16.2vw}}
-#hero>div{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:0 clamp(18px,3vw,44px)}
+.hero{height:118svh}
+.hero h1{font-size:clamp(50px,8.6vw,168px);line-height:.95}
+@media(max-width:760px){.hero h1{font-size:16.2vw}}
+.hero>div{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:0 clamp(18px,3vw,44px)}
 .words button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent);transition:color .4s,text-decoration-color .4s}
 .words button:hover,.words button[aria-pressed=true]{color:var(--pink);text-decoration-color:currentColor}
-@media(max-width:760px){.top{padding-top:8px}.now{gap:9px;font-size:16px}.now svg{width:38px;height:25px}.wide,#dots{display:none}.top nav{gap:13px;font-size:16px}}
+@media(max-width:760px){.top{padding-top:8px}.now{gap:9px;font-size:16px}.now svg{width:38px;height:25px}#dots{display:none}.top nav{gap:13px;font-size:16px}}
 </style>
 <header class="top">
-  <a class="now" href="#about"><svg viewBox="0 0 46 30" fill="none" stroke="#3b2219" stroke-linecap="round" aria-hidden="true"><path d="M5 22a18 18 0 0 1 36 0" stroke-opacity=".3"/><path id="gone" stroke-width="1.3"/><path d="M0 22h46" stroke-opacity=".55"/><circle id="sun" r="3.6"/></svg><span><span id="clock"></span>&ensp;portland<span class="wide">, maine</span></span></a>
-  <nav aria-label="Main"><a href="#about">about</a><a href="#projects">projects</a><a href="#contact">contact</a></nav>
+  <a class="now" href="#top" aria-label="Back to the top"><svg viewBox="0 0 46 30" fill="none" stroke="#3b2219" stroke-linecap="round" aria-hidden="true"><path d="M5 22a18 18 0 0 1 36 0" stroke-opacity=".3"/><path id="gone" stroke-width="1.3"/><path d="M0 22h46" stroke-opacity=".55"/><circle id="sun" r="3.6"/></svg></a>
+  <nav aria-label="Main"><a href="#about">about</a><a href="#projects">projects</a><a href="#photos" id="navp" hidden>photos</a><a href="#contact">contact</a></nav>
 </header>
 <nav id="dots" aria-label="Sections"></nav>
 <main>
-<section id="hero" data-s="top"><div><h1>wil masterson</h1></div></section>
+<section id="top" class="hero" data-s="top"><div><h1>wil masterson</h1></div></section>
 
 <style>
 .s{min-height:130svh;padding-inline:clamp(18px,3vw,44px)}
@@ -77,8 +77,8 @@ p{margin:0}a{color:inherit}
 }
 </style>
 <section class="s" id="about" data-s="about"><div>
-  <h2>hi, i’m wil.</h2>
-  <p class="big words" id="words">I’m a marketing analyst in Portland, Maine, drawn to the places where <button data-m="0" aria-pressed="false">people</button>, <button data-m="1" aria-pressed="false">data</button>, <button data-m="2" aria-pressed="false">design</button>, <button data-m="3" aria-pressed="false">music</button> and the <button data-m="4" aria-pressed="false">ocean</button> overlap.</p>
+  <h2>i’m wil.</h2>
+  <p class="big words" id="words">Marketing analyst in Portland, Maine. Constantly inspired by <button data-m="0" aria-pressed="false">people</button>, <button data-m="1" aria-pressed="false">data</button>, <button data-m="2" aria-pressed="false">design</button>, <button data-m="3" aria-pressed="false">music</button> and the <button data-m="4" aria-pressed="false">ocean</button>.</p>
 </div></section>
 
 <style>
@@ -89,40 +89,67 @@ p{margin:0}a{color:inherit}
 </style>
 <section class="s" id="life" data-s="my story"><div>
   <h2 class="vh">My story</h2>
-  <p id="ch"><span>I grew up in York, just down the coast, playing lacrosse and teaching surfing.</span> <span>I’ve always been fascinated by why people do things,</span> <span>so I studied psychology and analytics.</span> <span>Now I do this for a living and build stuff in my free time.</span></p>
-  <a class="go" href="#resume" data-resume>See my full resume</a>
+  <p id="ch"><span>Grew up on the Maine coast, surfing and playing lacrosse.</span> <span>Studied psychology to figure people out.</span> <span>Lived in Sydney for a bit.</span> <span>Studied analytics to check my work. The knack for design came free.</span></p>
+  <a class="go" href="#resume" data-resume>Resume</a>
 </div></section>
 
 <section class="s" id="projects" data-s="lines"><div>
   <h2>lines</h2>
-  <p class="big">I got tired of paying to check the surf, so I built my own report. It turns NOAA data into waves you can watch, for nine beaches in southern Maine.</p>
+  <p class="big">Thought Surfline was boring. Made my own.</p>
   <a class="go" href="/lines/">Open lines</a>
 </div></section>
 
 <section class="s" id="photo" data-s="photo visualizer"><div>
   <h2>photo visualizer</h2>
-  <p class="big">My music needed something to look at. This finds the shapes hiding in a photo and moves them to the beat.</p>
+  <p class="big">My music needed something to look at.</p>
   <a class="go" href="/photo-visualizer/">Open photo visualizer</a>
 </div></section>
 
 <section class="s" id="keylab" data-s="key lab"><div>
   <h2>key lab</h2>
-  <p class="big">Better beats start with a better ear, so I built something to train mine. Tap a note on the circle to hear its chord.</p>
+  <p class="big">I’m training my ear. Tap a note.</p>
   <a class="go" href="/key-lab/">Open key lab</a>
 </div></section>
 
 <section class="s" id="family" data-s="family tree"><div>
   <h2>family tree</h2>
-  <p class="big">Then I pointed the same curiosity at my own family: almost 400 people, 14 generations, back to around 1580.</p>
+  <p class="big">Found out my 11th great-grandfather was from Armento, Italy. Born around 1580.</p>
   <a class="go" href="/family-tree/">Open family tree</a>
-  <p class="meta">Family has the password. A public demo is on the way.</p>
+  <p class="meta">Family only.</p>
 </div></section>
 
 <section class="s" id="outbreak" data-s="outbreak"><div>
   <h2>outbreak</h2>
-  <p class="big">And sometimes I just want to see how a thing works. Here, an invented virus enters one cell, and you watch what follows in 3D.</p>
+  <p class="big">Wanted to watch a virus work. It’s fake. Relax.</p>
   <a class="go" href="/outbreak/">Open outbreak</a>
 </div></section>
+
+<section class="s" id="other" data-s="other projects"><div>
+  <h2>other projects</h2>
+  <p class="big">lines classic. The first one. Still works.</p>
+  <a class="go" href="/lines-classic/">Open lines classic</a>
+</div></section>
+
+<style>
+#photos{padding:16svh 0 34svh}
+#photos header{display:flex;align-items:baseline;gap:clamp(24px,3vw,48px);padding:0 clamp(18px,3vw,44px) 9svh}
+#photos header .go,#show .go{font-family:inherit;color:inherit;background:none;border-width:0 0 1.5px;cursor:pointer}
+#wall{position:relative}
+#wall button{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;will-change:transform}
+#wall img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;scale:.95;transition:opacity 1s,scale 1.4s cubic-bezier(.2,.7,.2,1)}
+#wall .in img{opacity:1;scale:1}
+#show{border:0;margin:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);overflow:hidden}
+#show::backdrop{background:var(--bg)}
+#show img{position:absolute;inset:4svh 3vw 78px;width:94vw;height:calc(96svh - 78px);object-fit:contain;opacity:0;transition:opacity 1.3s}
+#show img.on{opacity:1}
+#show.run img.on{animation:near 7s linear both}@keyframes near{from{scale:1}to{scale:1.035}}
+#show div{position:absolute;inset:auto 0 0;display:flex;justify-content:center;gap:34px;padding:0 18px 20px}
+#show .go{font-size:18px;align-self:auto}
+</style>
+<section id="photos" data-s="photos" hidden>
+  <header><h2>photos</h2><button class="go" id="play">Play</button></header>
+  <div id="wall"></div>
+</section>
 
 <style>
 #contact{min-height:100svh;padding:19svh clamp(18px,3vw,44px) 0}
@@ -134,7 +161,7 @@ p{margin:0}a{color:inherit}
 </style>
 <section id="contact" data-s="contact">
   <h2>say hi.</h2>
-  <p class="lead">If any of this overlaps with what you’re working on, I’d love to hear about it.</p>
+  <p class="lead">The rest is better in person.</p>
   <ul class="ways" id="ways"></ul>
 </section>
 </main>
@@ -152,6 +179,8 @@ p{margin:0}a{color:inherit}
 #back{font:inherit;color:inherit;background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 @media print{body>*:not(dialog){display:none!important}#resume{position:static;height:auto;overflow:visible}#back{display:none}#resume>div{padding:0}#resume article{break-inside:avoid}}
 </style>
+<dialog id="show" aria-label="Photos"><img alt=""><img alt=""><div><button class="go" data-go="-1">Back</button><button class="go" id="hold">Pause</button><button class="go" data-go="1">Next</button><button class="go" id="shut">Close</button></div></dialog>
+
 <dialog id="resume" aria-labelledby="rt"><div>
   <button id="back">Back to the site</button>
   <h2 id="rt">wil masterson</h2>
@@ -174,7 +203,7 @@ p{margin:0}a{color:inherit}
 <script>
 {
 /* ---------- EDIT ME: links. Rows left as '' stay hidden until you fill them in. ---------- */
-const ME={email:'hello@wilmasterson.com',LinkedIn:'https://www.linkedin.com/in/wilmasterson',Instagram:'https://www.instagram.com/hesoesoteric',YouTube:'',Substack:''};
+const ME={email:'hello@wilmasterson.com',LinkedIn:'https://www.linkedin.com/in/wilmasterson',Instagram:'https://www.instagram.com/wilmasterson',YouTube:'',Substack:''};
 const ME_MAP=[-120.1,219.1,-128.9,212.1,-128.9,206.2,-127.4,202.6,-137.8,191.6,-140,187,-138,178.3,-139,177.5,-137.5,169.9,-139,167.9,-140.3,141.1,-140.3,133.4,-143.1,59.4,-146.9,-5.6,-141.6,-6.9,-141.6,-9.7,-135.2,-6.2,-135.5,-2.9,-133.7,0.8,-130.9,2.1,-127.7,-5.2,-127.2,-12.6,-128.7,-15,-125.6,-18.1,-123.6,-17.9,-120.6,-14.1,-115.3,-13.3,-115,-16.7,-121.1,-23.8,-121.3,-26.5,-115.8,-35.7,-112.2,-38.1,-109.4,-41.8,-107.4,-41.7,-103.6,-45.2,-97.6,-48.5,-99.8,-54.6,-94.5,-60.2,-88.7,-64.1,-87.4,-68.9,-89.2,-71.3,-92.8,-71.3,-92.8,-77,-90.2,-80.2,-92.2,-81.4,-88.5,-85.8,-87.2,-89.8,-91,-93.6,-86.9,-103.4,-84.9,-105,-85.2,-108.2,-80.9,-110.9,-77.3,-116,-74.5,-116.7,-70.2,-144.5,-15.9,-221,-12.6,-220.7,-5.8,-217.4,-3,-217.8,-3.7,-212.8,-3.5,-200.7,-2.5,-199.1,6.9,-192.9,13.2,-196.6,19.8,-199.1,26.9,-199.3,29.7,-203.8,37.2,-204.7,43.6,-203.7,43.6,-209,47.6,-211,53.9,-210.5,59.8,-207.4,60.8,-204.6,69.1,-198.8,78.2,-187.5,78.2,-186.2,85.3,-181.8,85.3,-135,86.1,-75.4,85.8,-69.3,88.1,-66.8,84.3,-63.4,87.8,-57.4,84,-54.5,84.3,-42.8,90.1,-41.2,90.9,-43,93.4,-38.1,98.2,-35.7,105.8,-33.7,109.3,-35.3,111.3,-30,111.6,-25.2,108.3,-25.9,105.5,-24,107.3,-18.1,111.3,-12.7,109.1,-6.4,106.5,-2.9,112.4,7,112.4,9,116.9,12.5,120.2,10,120.5,6.1,125,8.7,129.8,8.9,133.1,13.7,134.6,18.1,132.6,19.3,135.1,22.1,138.2,30.5,141.9,33.8,142.2,43.9,139.2,48.2,136.6,48,135.6,50.8,127.5,60.5,121.5,62.6,122.5,64.5,118.7,65.2,120.2,61.6,119.2,54.3,112.4,56.9,115.4,61.8,112.4,65.5,109.6,64.4,106.3,69.4,103,67.9,100.5,68.9,101,71.9,105,75.3,99.5,80.2,96.2,76.3,94.7,71.4,91.4,72.2,90.6,75.5,88.6,75.3,86.8,70.2,85,75.5,82.8,76.7,80.7,83.1,79,81.4,77.5,85.6,76.4,82,71.4,86.3,70.1,84,67.1,91.9,63,88.6,63,85.5,60.5,87.3,57.7,86.5,58.2,92.2,54.2,98.3,57,101.1,48.1,102.5,42.3,99.7,38.3,90.5,39.8,88.1,45.3,85.7,43.1,81.9,39.8,84.9,40.3,81.1,37.7,81.3,38,87.2,36.7,87.2,36.7,81.7,30.7,86.5,31.9,89.5,30.4,93.2,34,99,33.2,102.8,27.4,109.4,29.7,110.4,26.6,113,29.4,117.9,28.1,123.8,24.1,124.6,23.3,117.3,24.8,117,24.1,112.3,19.8,108.4,18.8,102.9,22.6,98.5,17.8,95.1,19.3,92.9,16.8,92,12.2,93.8,12.5,84.1,15.2,80.3,15.5,76,13.7,74.8,12,78.8,8.4,82.2,5.6,79.4,3.9,82.1,0.1,82.5,3.6,89.4,2.8,93.5,-0.2,95.5,-2.7,101.6,-3.7,107.8,-7,114.5,-2.2,117.1,-5.5,119.5,-3,124.4,-5.5,127.7,-12.3,127.3,-15.6,133.5,-19.4,133.6,-19.9,138.6,-22.7,139.3,-22.7,134.9,-20.9,131.7,-23.2,130.4,-24,133,-27,134.1,-25.7,128.5,-30.3,129.3,-30,133.8,-34.1,136.9,-35.3,141.2,-38.4,136.8,-38.9,140.9,-42.7,143.6,-45.7,141.4,-46.5,147.1,-49.8,142.7,-53,150.6,-58.9,152.9,-60.1,154.5,-61.4,147.4,-65.4,147,-69.2,150.6,-70.5,153.9,-75.6,153.6,-77.3,157.8,-82.4,157.5,-84.9,161.7,-85.7,166,-84.4,168.5,-86.4,171.2,-89.7,168.7,-95.3,171.4,-97.6,175.3,-96,181.1,-98.1,184.8,-100.6,186.1,-99.8,188.9,-103.4,191,-106.9,190.6,-109.4,192.8,-112.2,201.2,-111,202.8,-114.5,209.7,-114.3,211.6,-117.8,217.9,-120.1,219.1];
 
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
@@ -226,16 +255,21 @@ const build=()=>{const F=fig();ST=[];seed=7;
  /* 2 photo visualizer: a beat */
  {const S=mk(),env=Array.from({length:40},()=>.12+Math.pow(rnd(),2.6));S.ex=new Float32Array(L*K);for(let i=0;i<L;i++){const p=[],hot=i%30===7,off=rnd()*TAU/K,base=F.r*(.3+.05*rnd());for(let k=0;k<K;k++){const th=k/(K-1)*TAU-Math.PI/2,q=(k%(K-1))/(K-1)*40,e=lp(env[q|0],env[(q|0)+1&&((q|0)+1)%40],q%1),sp=hot?e*(.45+.25*Math.sin(k*1.9)):Math.pow(rnd(),7)*e*1.5,s=k===K-1?0:sp,r=base+F.r*.92*s;S.ex[i*K+k]=s;p.push(F.x+Math.cos(th+off)*r,F.y+Math.sin(th+off)*r)}p[2*K-2]=p[0];p[2*K-1]=p[1];put(S,i,p,hot?PK:i%3?CN:i%2?PW:BR,hot?2.4:.7,hot?1:i%3?.3:.6)}
   S.bg=[243,228,225];S.glow=[LP,PK];S.at=F;S.beat=1;ST.push(S)}
- /* 3 family tree: every line runs from the stem out to one leaf tip */
- {const S=mk(),R=F.r*1.12,hw=u=>.64*Math.pow(Math.sin(Math.PI*Math.pow(cl(u),.8)),.85),rot=.2,c=Math.cos(rot),s=Math.sin(rot);leafTips=[];const mid=u=>[.05*Math.sin(u*3),1-u*2],nt=Math.ceil((L-3)/24);
-  for(let i=0;i<L;i++){const side=i%2?1:-1,j=(i>>1)%12,t=(i/24|0),p=[0,1.28,0,1.12],rim=i>=L-2,rib=i===L-3;
-   if(rim)for(let q=0;q<=40;q++){const u=q/40;p.push(mid(u)[0]+side*hw(u),1-u*2)}
-   else if(rib)for(let q=0;q<=20;q++)p.push(...mid(q/20));
-   else{const u0=.07+j*.071,v=lp(1,.3,nt>1?t/(nt-1):0),[mx,my]=mid(u0),u1=cl(u0+.17,0,.985),ex=mid(u1)[0]+side*hw(u1)*.985,ey=1-u1*2,cx=lp(mx,ex,.55),cy=lp(my,ey,.3),Q=z=>[lp(lp(mx,cx,z),lp(cx,ex,z),z),lp(lp(my,cy,z),lp(cy,ey,z),z)];
-    for(let q=0;q<=12;q++)p.push(...mid(u0*q/12));for(let q=1;q<=10;q++)p.push(...Q(v*q/10));
-    if(v<1){const b=Q(v),up=(t+j)%2?1:-1,len=(.35+.65*Math.sin(Math.PI*v))*Math.min(1,Math.abs(ex-mx)/.45);for(let q=1;q<=8;q++){const z=q/8;p.push(b[0]+side*len*(up>0?.05*z+.03*z*z:.1*z),b[1]-len*(up>0?.115*z:.015*z-.055*z*z))}}}
-   const o=[];for(let q=0;q<p.length;q+=2)o.push(F.x+(p[q]*c-p[q+1]*s)*R,F.y-R*.06+(p[q]*s+p[q+1]*c)*R*.92);leafTips.push([o[o.length-2],o[o.length-1],rim||rib?0:t?1:-1]);
-   put(S,i,resample(o,K),rim||rib?BR:ramp(.1+j/13),rim?1.3:rib?1.8:t?.9:1.5,rim?.8:.92)}
+ /* 3 family tree: a stem of parallel strands, one per line. The bundle splits in two again and again until each strand is alone at its tip */
+ {const S=mk(),R=F.r*(sm_?.7:.81),gap=R*(sm_?.0058:.0036),paths=Array.from({length:L},()=>[]);leafTips=[];
+  const grow=(lo,hi,x,y,a,len,lv)=>{const n=hi-lo,c=(lo+hi-1)/2,nx=Math.cos(a),ny=Math.sin(a),ex=x+Math.sin(a)*len,ey=y-Math.cos(a)*len,sp=gap*(1+lv*.32);
+   for(let i=lo;i<hi;i++){const o=(i-c)*sp;for(const t of lv?[.42,.72,1]:[0,.25,.5,.75,1])paths[i].push(lp(x,ex,t)+nx*o,lp(y,ey,t)+ny*o)}
+   if(n<2){leafTips[lo]=[0,0,lv%2?1:-1];return}
+   const m=lo+Math.max(1,Math.min(n-1,Math.round(n*(.5+(lv%2?.09:-.09)*(lv?1:0))))),turn=[.62,.5,.46,.42,.4,.4,.4,.4][lv]||.4,l2=len*[.62,.8,.78,.76,.74,.72,.7][Math.min(6,lv)];
+   grow(lo,m,ex,ey,a-turn*(1-(m-lo)/n*.25),l2*(.94+.12*rnd()),lv+1);grow(m,hi,ex,ey,a+turn*(1-(hi-m)/n*.25),l2*(.94+.12*rnd()),lv+1)};
+  grow(0,L,F.x,F.y+R*1.14,0,R*.78,0);
+  for(let i=0;i<L;i++){const p=paths[i],q=(i-(L-1)/2)/(L/2),x0=p[0],y0=p[1],k=[];
+   /* the foot flares into the ground */
+   for(let t=0;t<6;t++){const u=1-t/6;k.push(x0+q*R*.5*u*u*u,y0+R*.1*u+Math.abs(q)*R*.015*u)}
+   const v=k.concat(p),m=v.length/2,o=[v[0],v[1]];
+   for(let z=1;z<m-1;z++){const ax=v[2*z],ay=v[2*z+1],bx=(ax+v[2*z+2])/2,by=(ay+v[2*z+3])/2,sx=o[o.length-2],sy=o[o.length-1];for(let t=1;t<=5;t++){const u=t/5,w=1-u;o.push(w*w*sx+2*w*u*ax+u*u*bx,w*w*sy+2*w*u*ay+u*u*by)}}
+   o.push(v[2*m-2],v[2*m-1]);leafTips[i][0]=v[2*m-2];leafTips[i][1]=v[2*m-1];
+   put(S,i,resample(o,K),ramp(.04+.92*Math.abs(q)),1.05,.9)}
   S.bg=[240,232,220];S.glow=[LB,LP];S.at=F;S.leaf=1;ST.push(S)}
  /* 4 circle of fifths */
  {const S=mk(),R=F.r*.8;nodes=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'].map((n,i)=>{const a=i/12*TAU-Math.PI/2;return {n,a,x:F.x+Math.cos(a)*R,y:F.y+Math.sin(a)*R,s:(i*7)%12}});S.key=new Int8Array(L).fill(-1);const E=[];for(let i=0;i<12;i++){for(const [a,b,m] of [[0,1,1],[1,4,1],[0,4,1],[0,1,0],[1,-3,0],[0,-3,0],[0,2,0],[0,6,0],[0,5,0]])E.push([i,i+a,i+b,m])}
@@ -254,12 +288,16 @@ const build=()=>{const F=fig();ST=[];seed=7;
  /* 8 lines: a round patch of ocean seen from above, with swell crossing it on the diagonal. surfRow() moves it */
  {const S=mk(),R=F.r*(sm_?1.02:1.12),cy=F.y+F.r*.1;S.R=R;for(let i=0;i<L;i++){const z=lp(-.985,.985,i/(L-1)),w=Math.sqrt(1-z*z)*R*(1+.1*z),y=cy+z*R*.56,p=[];for(let k=0;k<K;k++)p.push(F.x+lp(-w,w,k/(K-1)),y);S.o[i]=z;put(S,i,p,ramp(.5-z*.5),.8+.35*z,.72+.2*z)}
   S.row=new Float32Array(K*2);S.bg=[232,232,236];S.glow=[LB,LP];S.at=F;S.surf=1;ST.push(S)}
- LEAF=ST[3];CELL=ST[5];ST=[0,1,6,8,2,4,3,5,7].map(i=>ST[i])
+ /* 9 lines classic: swell seen straight on, through a round window */
+ {const S=mk(),R=F.r*.98;for(let i=0;i<L;i++){const z=lp(-.99,.99,i/(L-1)),w=Math.sqrt(1-z*z)*R,p=[];for(let k=0;k<K;k++)p.push(F.x+lp(-w,w,k/(K-1)),F.y+z*R);S.o[i]=z;put(S,i,p,ramp(.5+z*.5),1,.8)}S.bg=[236,230,226];S.glow=[LP,LB];S.at=F;S.old=1;ST.push(S)}
+ /* 10 photos: the lines spread out and keep quiet */
+ {const S=mk();for(let i=0;i<L;i++){const t=i/(L-1),p=[];for(let k=0;k<K;k++)p.push(-W*.05+W*1.1*k/(K-1),lp(-H*.05,H*1.05,t));S.o[i]=t;put(S,i,p,ramp(t),.8,i%3?0:.3)}S.bg=[241,235,227];S.glow=[LB,LP];S.at={x:W*.5,y:H*.5,r:Math.min(W,H)*.6};S.wide=1;ST.push(S)}
+ LEAF=ST[3];CELL=ST[5];const at={top:0,about:1,life:6,projects:8,photo:2,keylab:4,family:3,outbreak:5,other:9,photos:10,contact:7};ST=secs.map(q=>ST[at[q.id]])
 };
 
 /* ---------- drawing ---------- */
 const cv=$('c'),g=cv.getContext('2d');let tops=[],wind=8,mx=-999,my=-999,t0=performance.now(),active=2025,lit=0,litAt=0,dirty=true;
-const secs=[...document.querySelectorAll('[data-s]')],ents=[...document.querySelectorAll('[data-y]')];
+let secs=[...document.querySelectorAll('[data-s]:not([hidden])')];const ents=[...document.querySelectorAll('[data-y]')];
 const stick=()=>{for(const d of document.querySelectorAll('.s>div'))d.style.top=Math.min(0,innerHeight-d.offsetHeight)+'px'};
 const layout=()=>{stick();const w=document.documentElement.clientWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<(sm_?130:1)){tops=secs.map(s=>s.offsetTop);return}W=w;H=h;sm_=W<=760;L=sm_?84:120;K=sm_?90:112;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);build();tops=secs.map(s=>s.offsetTop);dirty=true};
 const label=(s,x,y,al,sz=14,c=BR)=>{g.globalAlpha=al;g.fillStyle=`rgb(${c})`;g.font=`500 ${sz}px Jost,sans-serif`;g.fillText(s,x,y);g.globalAlpha=1};
@@ -279,6 +317,8 @@ const mod=(S,i,k,x,y,T,o)=>{ /* what each arrangement does while it sits there *
  if(S.beat){const b=T/.682,ph=b%1,pl=.5+.62*Math.exp(-ph*4.2)*(((b|0)%4)?.75:1.1),e=S.ex[i*K+k],q=(.42+.95*e*pl*1.1)/(.42+.95*e);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
  else if(S.surf){if(!k)surfRow(S,i,T);x=S.row[2*k];y=S.row[2*k+1]}
  else if(S.sea){const u=S.o[i],a=(4+u*26)*(.7+wind/22);y+=Math.sin(x*.0062/(.5+u)+T*(.5+wind*.02)+u*7)*a+Math.sin(x*.0137/(.5+u)-T*.7+u*13)*a*.35}
+ else if(S.old){const R=S.at.r*.98,u=(x-S.at.x)/R,z=S.o[i],rim=sm(cl((1-u*u-z*z)*2.2));y-=rim*R*.085*(.55+.45*Math.sin(u*2.3-T*.28+z*2.4))*(Math.sin(u*9.5-T*1.15+z*5)+.35*Math.sin(u*17-T*1.7-z*8))}
+ else if(S.wide)y+=Math.sin(x*.0045+T*.4+S.o[i]*5)*13+Math.sin(x*.0105-T*.3+S.o[i]*11)*5
  else if(S.cell){const c=cells[i],v=inf[i],j=1+v*.13+v*.05*Math.sin(T*7+k*.9+i);x=c.x+(x-c.x)*j;y=c.y+(y-c.y)*j}
  else if(S.rings&&S.yr[i]>3000&&grow<2026){const a=Math.atan2(y-S.at.y,x-S.at.x),q=ringR(grow,a)/ringR(2026,a);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
  else if(S.leaf){const h=(S.at.y+S.at.r*1.2-y)/(S.at.r*2.4);x+=Math.sin(T*.8+h*2)*h*(2+wind*.45)}
@@ -293,9 +333,9 @@ const frame=now=>{const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y===und
  const bg=S.bg.map((v,i)=>Math.round(lp(v,N.bg[i],e0)));g.fillStyle=`rgb(${bg})`;g.fillRect(0,0,W,H);const hb=`rgb(${bg})`;if(hb!==frame.b){document.documentElement.style.setProperty('--bg',hb);frame.b=hb}
  for(let q=0;q<2;q++){const c=S.glow[q].map((v,i)=>Math.round(lp(v,N.glow[q][i],e0))),x=lp(S.at.x,N.at.x,e0)+(q?-1:1)*S.at.r*(.45+.1*Math.sin(T*.3+q)),y=lp(S.at.y,N.at.y,e0)+(q?1:-1)*S.at.r*.4,r=lp(S.at.r,N.at.r,e0)*1.15,G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,`rgba(${c},.6)`);G.addColorStop(.5,`rgba(${c},.26)`);G.addColorStop(1,`rgba(${c},0)`);g.fillStyle=G;g.fillRect(0,0,W,H)}
  /* while a drawing rests, scrolling still brings it slowly closer */
- const hold=i=>{const a=i?tops[i]-H*.2:0,b=i<tops.length-1?tops[i+1]-H*1.02:a;return b>a?cl((sy-a)/(b-a)):0},near=(q,i)=>q.sea||calm?1:q.name?1:.95+.1*hold(i),zm=lp(near(S,i0),near(N,i0+1),e0),zx=lp(S.at.x,N.at.x,e0),zy=lp(S.at.y,N.at.y,e0);g.save();g.translate(zx,zy);g.scale(zm,zm);g.translate(-zx,-zy);
+ const hold=i=>{const a=i?tops[i]-H*.2:0,b=i<tops.length-1?tops[i+1]-H*1.02:a;return b>a?cl((sy-a)/(b-a)):0},near=(q,i)=>q.sea||q.wide||calm?1:q.name?1:.95+.1*hold(i),zm=lp(near(S,i0),near(N,i0+1),e0),zx=lp(S.at.x,N.at.x,e0),zy=lp(S.at.y,N.at.y,e0);g.save();g.translate(zx,zy);g.scale(zm,zm);g.translate(-zx,-zy);
  if(S.cell||N.cell)for(let i=0;i<L;i++){const cy=(T%11)/11*1.7;inf[i]=calm?(cells[i].t<.4?1:0):sm(cl((cy-cells[i].t)/.12))*(1-sm(cl((cy-1.5)/.2)))}
- const beatKey=lit&&now-litAt<1500?lit-1:((T/1.4)|0)*7%12;
+ const beatKey=lit&&now-litAt<4200?lit-1:((T/1.4)|0)*7%12;
  GR=sm_?10:16;for(let q=0;q<5;q++)M[q]+=((mode===q?1:0)-M[q])*(calm?1:.06);while(rip.length&&now-rip[0][2]>1500)rip.shift();
  g.lineJoin='round';g.lineCap='round';
  for(let i=0;i<L;i++){const e=mo?zo?e0:sm(cl(f*1.55-(i/L)*.55)):0;let a=Math.min(1,lp(S.a[i]*(S.rings?ringA(S,i):1),N.a[i]*(N.rings?ringA(N,i):1),e)),w=lp(S.w[i],N.w[i],e),c1=S.c[i],c2=N.c[i];
@@ -330,14 +370,21 @@ addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!calm){mx=e.clien
 document.addEventListener('pointerleave',()=>{mx=my=-999});
 
 /* ---------- tap the circle of fifths ---------- */
-let ac;$('keylab').addEventListener('click',e=>{if(e.target.closest('a'))return;const i=nodes.map((n,i)=>[Math.hypot(n.x-e.clientX,n.y-e.clientY),i]).sort((a,b)=>a[0]-b[0])[0];if(i[0]>fig().r*.32)return;lit=i[1]+1;litAt=performance.now();dirty=true;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime+.02,r=nodes[i[1]].s;[r-12,r,r+4,r+7,r+12].forEach((s,j)=>{const o=ac.createOscillator(),v=ac.createGain(),q=ac.createBiquadFilter();q.frequency.value=1500;o.type='triangle';o.frequency.value=261.63*Math.pow(2,s/12);v.gain.setValueAtTime(0,t+j*.035);v.gain.linearRampToValueAtTime(.12,t+j*.035+.02);v.gain.exponentialRampToValueAtTime(.001,t+1.7);o.connect(q).connect(v).connect(ac.destination);o.start(t);o.stop(t+1.8)})}catch{}});
+let ac,bus,held;
+/* a big soft room: noise that fades over five seconds, darker as it goes */
+const room=a=>{const n=a.sampleRate*5|0,b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<n;i++){const u=i/n;l+=(Math.random()*2-1-l)*lp(.55,.06,u);d[i]=l*Math.pow(1-u,2.6)*Math.min(1,i/900)}}return b};
+const wire=a=>{const i=a.createGain(),wet=a.createGain(),dry=a.createGain(),cv=a.createConvolver(),dl=a.createDelay(1),fb=a.createGain(),lim=a.createDynamicsCompressor();cv.buffer=room(a);dry.gain.value=.5;wet.gain.value=.85;dl.delayTime.value=.42;fb.gain.value=.42;lim.threshold.value=-14;lim.ratio.value=6;i.connect(dry).connect(lim);i.connect(cv).connect(wet).connect(lim);const e=a.createGain();e.connect(dl).connect(fb).connect(dl);dl.connect(cv);e.connect(cv);const m=a.createGain();m.gain.value=2.2;lim.connect(m).connect(a.destination);return {i,e}};
+/* one chord: a wide major ninth. Three slightly out-of-tune saws per note swell open through a filter, then a few bells land on top */
+const pad=(a,b,t,r)=>{const out=a.createGain(),lpf=a.createBiquadFilter();out.gain.value=1;lpf.type='lowpass';lpf.Q.value=1.2;lpf.frequency.setValueAtTime(260,t);lpf.frequency.exponentialRampToValueAtTime(2300,t+1.3);lpf.frequency.exponentialRampToValueAtTime(420,t+5);lpf.connect(out).connect(b.i);if(r>6)r-=12;const hz=s=>261.63*Math.pow(2,(r+s)/12);
+ [-24,-12,-5,4,11,14].forEach((s,j)=>{const v=a.createGain(),p=t+j*.05,top=[.075,.06,.05,.045,.03,.03][j];v.gain.setValueAtTime(0,p);v.gain.linearRampToValueAtTime(top,p+.38);v.gain.setValueAtTime(top,p+1.7);v.gain.exponentialRampToValueAtTime(.0004,p+5);v.connect(lpf);(j?[-9,0,8]:[0]).forEach((d,q)=>{const o=a.createOscillator(),pn=a.createStereoPanner();o.type=j?'sawtooth':'triangle';o.frequency.value=hz(s);o.detune.setValueAtTime(d,p);o.detune.linearRampToValueAtTime(-d*.7,p+5);pn.pan.value=j?(q-1)*.75:0;o.connect(pn).connect(v);o.start(p);o.stop(p+5.1)})});
+ [16,23,26,31].forEach((s,j)=>{const o=a.createOscillator(),v=a.createGain(),pn=a.createStereoPanner(),p=t+.12+j*.16;o.frequency.value=hz(s);pn.pan.value=j%2?.6:-.6;v.gain.setValueAtTime(0,p);v.gain.linearRampToValueAtTime(.026,p+.012);v.gain.exponentialRampToValueAtTime(.0002,p+1.5);o.connect(v).connect(pn).connect(b.e);o.start(p);o.stop(p+1.6)});return out};
+$('keylab').addEventListener('click',e=>{if(e.target.closest('a'))return;const i=nodes.map((n,i)=>[Math.hypot(n.x-e.clientX,n.y-e.clientY),i]).sort((a,b)=>a[0]-b[0])[0];if(i[0]>fig().r*.32)return;lit=i[1]+1;litAt=performance.now();dirty=true;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();bus=wire(ac)}ac.resume();const t=ac.currentTime+.02;if(held)held.gain.setTargetAtTime(0,t,.22);held=pad(ac,bus,t,nodes[i[1]].s)}catch{}});
 
 /* ---------- Portland, right now ---------- */
 const tf=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'});
 const tick=()=>{const n=new Date(),q=Object.fromEntries(tf.formatToParts(n).map(x=>[x.type,x.value])),h=+q.hour+q.minute/60,rad=Math.PI/180,day=(n-new Date(n.getFullYear(),0,0))/864e5,dec=-23.44*Math.cos(TAU*(day+10)/365)*rad,half=Math.acos(-Math.tan(43.66*rad)*Math.tan(dec))/rad/15,noon=11.7+(q.timeZoneName==='EDT'?1:0),up=noon-half,dn=noon+half,isDay=h>=up&&h<=dn;
  /* by day the sun rides the arc from sunrise to sunset; by night it waits, hollow, under the horizon */
- const u=isDay?(h-up)/(dn-up):((h-dn+24)%24)/(24-dn+up),a=Math.PI*(1+u),x=isDay?23+18*Math.cos(a):41-36*u,y=isDay?22+18*Math.sin(a):22+7*Math.sin(Math.PI*u),c=$('sun');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('fill',isDay?'#dc7d93':'none');c.setAttribute('stroke',isDay?'none':'#3b2219');$('gone').setAttribute('d',isDay?`M5 22A18 18 0 0 1 ${x} ${y}`:'M0 22');
- $('clock').textContent=`${+q.hour%12||12}:${q.minute} ${+q.hour<12?'am':'pm'}`};
+ const u=isDay?(h-up)/(dn-up):((h-dn+24)%24)/(24-dn+up),a=Math.PI*(1+u),x=isDay?23+18*Math.cos(a):41-36*u,y=isDay?22+18*Math.sin(a):22+7*Math.sin(Math.PI*u),c=$('sun');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('fill',isDay?'#dc7d93':'none');c.setAttribute('stroke',isDay?'none':'#3b2219');$('gone').setAttribute('d',isDay?`M5 22A18 18 0 0 1 ${x} ${y}`:'M0 22');};
 tick();const clock=setInterval(tick,5000);
 
 /* ---------- the words, and what each one does to the lines ---------- */
@@ -349,12 +396,32 @@ const rd=$('resume'),openR=()=>{if(!rd.open){rd.showModal();rd.scrollTop=0}};
 document.querySelectorAll('[data-resume]').forEach(a=>a.onclick=e=>{e.preventDefault();openR()});$('back').onclick=()=>rd.close();
 if(location.hash==='#resume')openR();addEventListener('hashchange',()=>location.hash==='#resume'?openR():rd.close());
 rd.addEventListener('close',()=>{if(location.hash==='#resume')try{history.replaceState(null,'','#life')}catch{}});
-$('dots').innerHTML=secs.map(q=>`<a href="#${q.id}" aria-label="${q.dataset.s}"><span>${q.dataset.s}</span></a>`).join('');
+const dots=()=>$('dots').innerHTML=secs.map(q=>`<a href="#${q.id}" aria-label="${q.dataset.s}"><span>${q.dataset.s}</span></a>`).join('');dots();
 const mark=()=>{let j=0;secs.forEach((q,i)=>{if(q.getBoundingClientRect().top<H*.5)j=i});[...$('dots').children].forEach((a,i)=>a.classList.toggle('on',i===j))};addEventListener('scroll',mark,{passive:true});mark();
 addEventListener('pointerdown',e=>{if(calm||e.target.closest('a,button'))return;rip.push([e.clientX,e.clientY,performance.now()]);if(rip.length>4)rip.shift()});
 
 $('ways').innerHTML=`<li><a href="mailto:${ME.email}">${ME.email}</a></li><li><button id="copy">Copy</button></li>`+['LinkedIn','Instagram','YouTube','Substack'].filter(k=>ME[k]).map(k=>`<li><a href="${ME[k]}">${k}</a></li>`).join('');
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(ME.email);$('copy').textContent='Copied'}catch{$('copy').textContent='Select the address to copy'}setTimeout(()=>$('copy').textContent='Copy',2000)};
+
+/* ---------- photos: whatever is in the photos folder, scattered down the page. Add ?demo to the address to see it with stand-ins ---------- */
+let pics=[],spots=[];const wall=$('wall'),show=$('show');
+const scatter=()=>{if(!pics.length)return;const w=document.documentElement.clientWidth,h=innerHeight,m=w<=760,pad=m?14:w*.03,right=m?14:64,gap=m?34:Math.max(70,h*.1);let z=11;const rn=()=>(z=(z*16807)%2147483647)/2147483647;for(let i=0;i<5;i++)rn();spots=[];let tall=0;
+ pics.forEach((p,i)=>{const ar=p.w/p.h,in_=w-pad-right,sizes=m?[1,.74,.9,.66]:[.56,.34,.44,.3,.5],pw=Math.min(in_*Math.min(1,sizes[i%sizes.length]*(m?1:lp(.9,1.12,rn()))*(ar<.9&&!m?.72:1)),h*(m?.8:.88)*ar),ph=pw/ar;let best;
+  for(let q=0;q<9;q++){const x=pad+rn()*(in_-pw),y=spots.reduce((y,s)=>s.x<x+pw+gap*.6&&s.x+s.w+gap*.6>x?Math.max(y,s.y+s.h+gap):y,0)+rn()*h*.07;if(!best||y<best.y)best={x,y}}
+  spots.push({x:best.x,y:best.y,w:pw,h:ph,v:(rn()-.5)*(m?.05:.1)});tall=Math.max(tall,best.y+ph)});
+ wall.style.height=tall+'px';[...wall.children].forEach((b,i)=>{const s=spots[i];b.style.cssText=`left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px`});float()};
+/* each photo drifts at its own speed as you scroll */
+const float=()=>{if(!pics.length)return;const t=wall.getBoundingClientRect().top;[...wall.children].forEach((b,i)=>{const s=spots[i],c=t+s.y+s.h/2-H/2;if(Math.abs(c)<H*1.6&&!calm)b.style.transform=`translateY(${Math.max(-34,Math.min(34,c*s.v))}px)`})};
+let cur=0,run=false,timer;const go=(i,first)=>{cur=(i+pics.length)%pics.length;const [a,b]=show.querySelectorAll('img'),on=a.classList.contains('on')?a:b,off=on===a?b:a,to=pics[cur];off.src=to.src;off.alt=`Photo ${cur+1} of ${pics.length}`;const n=cur;(off.decode?off.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(n!==cur)return;off.classList.add('on');on.classList.remove('on')});clearTimeout(timer);if(run)timer=setTimeout(()=>go(cur+1),5200);new Image().src=pics[(cur+1)%pics.length].src};
+const setRun=v=>{run=v&&pics.length>1;show.classList.toggle('run',run&&!calm);$('hold').textContent=run?'Pause':'Play';clearTimeout(timer);if(run)timer=setTimeout(()=>go(cur+1),5200)};
+const openShow=(i,r)=>{show.showModal();setRun(r);go(i)};
+$('play').onclick=()=>openShow(0,true);$('hold').onclick=()=>setRun(!run);$('shut').onclick=()=>show.close();show.addEventListener('close',()=>{setRun(false);show.querySelectorAll('img').forEach(q=>q.classList.remove('on'))});
+show.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(cur+ +b.dataset.go));show.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1)});
+const hang=list=>{if(!list.length)return;pics=list;wall.innerHTML=list.map((p,i)=>`<button aria-label="Open photo ${i+1} of ${list.length}"><img src="${p.src}" width="${p.w}" height="${p.h}" loading="lazy" alt=""></button>`).join('');$('photos').hidden=$('navp').hidden=false;[...wall.children].forEach((b,i)=>b.onclick=()=>openShow(i,false));
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});[...wall.children].forEach(b=>io.observe(b));
+ secs=[...document.querySelectorAll('[data-s]:not([hidden])')];dots();scatter();W=0;layout();mark();addEventListener('scroll',float,{passive:true});let ow=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ow){ow=innerWidth;scatter()}});if(location.hash==='#photos')$('photos').scrollIntoView()};
+const standIns=()=>[[3,2],[4,5],[16,9],[1,1],[2,3],[3,2],[4,3],[4,5],[21,9],[3,4]].map(([a,b],i)=>{const w=a*400,h=b*400,c=k=>`rgb(${ramp(((i*.37+k)%1)).map(Math.round)})`;return {w,h,src:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><linearGradient id="g" x2=".6" y2="1"><stop stop-color="${c(.1)}"/><stop offset="1" stop-color="${c(.5)}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`)}});
+if(new URLSearchParams(location.search).has('demo'))setTimeout(()=>hang(standIns()));else fetch('/photos/list.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(hang).catch(()=>{});
 
 layout();pick();const ro=new ResizeObserver(layout);ro.observe(document.body);addEventListener('resize',layout);
 requestAnimationFrame(loop);

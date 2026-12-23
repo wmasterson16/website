@@ -2,3 +2,7 @@
 `index.html` is the portfolio. Each project is a folder: `lines`, `photo-visualizer`, `key-lab`, `family-tree`, `outbreak`. `surf` and `luh-viz` only forward to the new names.
 Edit a file here and the site updates itself in about a minute. The surf report refreshes every hour.
 If the surf report stops updating (GitHub pauses scheduled jobs after 60 quiet days), open Actions, pick "refresh and publish" and enable it again.
+
+## Photos
+Drop JPG, PNG or WebP files into the `photos` folder (open it, Add file, Upload files, Commit). They show up on the home page in about two minutes, shrunk for the web and with location data removed. They appear in file name order, so start a name with `01`, `02` and so on to choose the order. Delete a file to take it down. The originals stay visible in this public repo, location included, so turn location off before you upload.
+To see the layout with stand-in photos, open wilmasterson.com/?demo
