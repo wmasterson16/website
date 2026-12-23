@@ -2,7 +2,7 @@ import {SPOTS,FEED} from './spots.js?v=14';
 import * as M from './surf.js?v=14';
 import {Sea,rgb,mix,css,paper} from './sea.js?v=14';
 import {pull} from './feed.js?v=11';
-import {stage,skyAt,shapeOf} from './stage.js?v=15';
+import {stage,skyAt,shapeOf} from './stage.js?v=16';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';

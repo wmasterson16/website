@@ -27,7 +27,7 @@ export function stage(A){
   function paint(){const s=A.spot(),{a,c}=target();O.set(c);heaven();S={a,c,s,sw:a.h.sw.filter((p,i)=>p.h>.15&&p.k>.15&&(!i||p.p>=4&&p.ft>a.h.ft*.16)).slice(0,3)};const sh=Ocean.shape(c),mine=!!A.mine(),miss=mine&&a.h.sw[0]&&a.h.sw[0].k<.3;
     $('nm').textContent=s.name;$('ds').innerHTML=`${a.h.ft<.5?'flat':`${M.range(a.h.ft)} ft, ${M.body(a.h.ft)}`}${extra(sh,c)}${miss?', swell misses it':''}<br>${A.wind(a.off,a.w.s)}, ${tideName(c.tide)}`;
     if(!mine){$('when').textContent=`${A.wd(a.at)} ${A.h1(a.at)}`;$('slide').value=A.t();$('slide').setAttribute('aria-valuetext',$('when').textContent)}else $('when').textContent='your conditions';
-    $('try').hidden=!mine;$('slidew').hidden=mine;$('ctl').style.visibility=$('play2').style.visibility=mine?'hidden':'';$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='try')===mine));
+    $('try').hidden=!mine;$('slidew').hidden=mine;$('ctl').style.visibility=mine?'hidden':'';$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='try')===mine));
     for(const b of $('spots').children){const z=A.spots().find(x=>'s-'+x.id===b.id),on=z===s;on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');b.querySelector('svg,i')?.remove();b.insertAdjacentHTML('beforeend',on?mini(M.stoke(s,a)):`<i style="--c:${M.COLOR[A.hour(z).word]}"></i>`)}
     if(!mine)strip();if(still){O.cur=null;O.set(c);O.step(2);draw()}}
   function build(){$('spots').innerHTML=A.spots().map(s=>`<button class="q" id="s-${s.id}" title="${s.name}">${s.short||s.name}</button>`).join('');$('slide').max=A.N()-1}
