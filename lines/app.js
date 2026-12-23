@@ -2,7 +2,7 @@ import {SPOTS,FEED} from './spots.js?v=14';
 import * as M from './surf.js?v=14';
 import {Sea,rgb,mix,css,paper} from './sea.js?v=14';
 import {pull} from './feed.js?v=11';
-import {stage,skyAt,shapeOf} from './stage.js?v=14';
+import {stage,skyAt,shapeOf} from './stage.js?v=15';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
@@ -55,7 +55,7 @@ function under(){for(const r of rows)r.el.hidden=r.s===open;heading()}
 const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.target._sea)x.target._sea.seen=x.isIntersecting}),{rootMargin:'60px'});
 function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return null;cv.width=r.width*d;cv.height=r.height*d;const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height}}
 function drag(cv,padL){let on=false;const go=e=>{const r=cv.getBoundingClientRect();setT(Math.round((e.clientX-r.left-padL)/(r.width-padL)*(N-1)))};cv.style.touchAction='pan-y';cv.addEventListener('pointerdown',e=>{on=true;try{cv.setPointerCapture(e.pointerId)}catch{}go(e)});cv.addEventListener('pointermove',e=>on&&go(e));for(const x of['pointerup','pointercancel'])cv.addEventListener(x,()=>on=false)}
-const nights=s=>{const o=[];for(let d=-1;d<9;d++){const a=M.sun(s.lat,s.lon,T0+d*86400),b=M.sun(s.lat,s.lon,T0+(d+1)*86400);o.push([a[1],b[0]])}return o};
+const nights=s=>{const o=[];for(let d=-1;d<9;d++){const a=M.sun(s.lat,s.lon,T0+d*86400),b=M.sun(s.lat,s.lon,T0+(d+1)*86400);o.push(M.INK.dark?a:[a[1],b[0]])}return o};
 const midnights=()=>{const o=[];for(let i=0;i<N;i++)if(+hN(T0+i*3600)%24===0)o.push(i);return o};
 function strip(r){const c=fit(r.strip);if(!c)return;const{g,W,H}=c,a=F_[r.s.id],b=H-20,x=i=>i/(N-1)*W,S=(b-2)/10;
   g.fillStyle=M.INK.ink+'0d';for(const [u,d] of nights(r.s)){const A=cl(x((u-T0)/3600),0,W),B=cl(x((d-T0)/3600),0,W);g.fillRect(A,0,B-A,b)}
