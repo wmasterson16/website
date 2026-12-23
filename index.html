@@ -68,6 +68,8 @@ p{margin:0}a{color:inherit}
 .s .big{font-size:clamp(22px,2vw,30px);line-height:1.32}
 .meta{color:var(--soft);font-size:16px}
 .go{align-self:flex-start;font-size:21px;padding:8px 0 3px;text-decoration:none;border-bottom:1.5px solid var(--ink);transition:color .25s,border-color .25s}
+.two{display:flex;gap:30px}
+.more a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;transition:color .25s}.more a:hover{color:var(--pink)}
 .go:hover{color:var(--pink);border-color:var(--pink)}
 @media(max-width:760px){
  .s{min-height:128svh}
@@ -78,8 +80,8 @@ p{margin:0}a{color:inherit}
 }
 </style>
 <section class="s" id="about" data-s="about"><div>
-  <h2>i’m wil.</h2>
-  <p class="big words" id="words">Marketing analyst in Portland, Maine. Constantly inspired by <button data-m="0" aria-pressed="false">people</button>, <button data-m="1" aria-pressed="false">data</button>, <button data-m="2" aria-pressed="false">design</button>, <button data-m="3" aria-pressed="false">music</button> and the <button data-m="4" aria-pressed="false">ocean</button>.</p>
+  <h2>hi, i’m wil.</h2>
+  <p class="big words" id="words">I’m always inspired by something. Usually it’s <button data-m="0" aria-pressed="false">people</button>, <button data-m="3" aria-pressed="false">music</button>, <button data-m="2" aria-pressed="false">design</button>, <button data-m="1" aria-pressed="false">data</button> or the <button data-m="4" aria-pressed="false">ocean</button>, and most of all the places where they meet.</p>
 </div></section>
 
 <style>
@@ -90,14 +92,14 @@ p{margin:0}a{color:inherit}
 </style>
 <section class="s" id="life" data-s="my story"><div>
   <h2 class="vh">My story</h2>
-  <p id="ch"><span>Grew up on the Maine coast, surfing and playing lacrosse.</span> <span>Studied psychology to figure people out.</span> <span>Lived in Sydney for a bit.</span> <span>Studied analytics to check my work. The knack for design came free.</span></p>
+  <p id="ch"><span>I grew up on the coast of Maine, surfing and playing lacrosse.</span> <span>I’ve always wanted to know why people do what they do, so I studied psychology.</span> <span>I lived in Sydney for a while,</span> <span>then got my master’s in analytics. Now I’m in Portland, working with data and building things in my free time.</span></p>
   <a class="go" href="#resume" data-resume>Resume</a>
 </div></section>
 
 <section class="s" id="projects" data-s="lines"><div>
   <h2>lines</h2>
-  <p class="big">Thought Surfline was boring. Made my own.</p>
-  <a class="go" href="/lines/">Open lines</a>
+  <p class="big">I thought Surfline was boring, so I made my own.</p>
+  <p class="two"><a class="go" href="/lines/">Open lines v2</a><a class="go" href="/lines-classic/">v1</a></p>
 </div></section>
 
 <section class="s" id="photo" data-s="photo visualizer"><div>
@@ -114,21 +116,20 @@ p{margin:0}a{color:inherit}
 
 <section class="s" id="family" data-s="family tree"><div>
   <h2>family tree</h2>
-  <p class="big">Found out my 11th great-grandfather was from Armento, Italy. Born around 1580.</p>
+  <p class="big">I found out my 11th great-grandfather was from Armento, Italy, born 1580.</p>
   <a class="go" href="/family-tree/">Open family tree</a>
   <p class="meta">Family only.</p>
 </div></section>
 
 <section class="s" id="outbreak" data-s="outbreak"><div>
   <h2>outbreak</h2>
-  <p class="big">Wanted to watch a virus work. It’s fake. Relax.</p>
+  <p class="big">Wanted to see how a virus worked.</p>
   <a class="go" href="/outbreak/">Open outbreak</a>
 </div></section>
 
 <section class="s" id="other" data-s="other projects"><div>
   <h2>other projects</h2>
-  <p class="big">lines classic. The first one. Still works.</p>
-  <a class="go" href="/lines-classic/">Open lines classic</a>
+  <p class="big more"><!-- add the next one before </p> like this: , <a href="/folder/">name</a> --><a href="/lines-classic/">lines classic</a></p>
 </div></section>
 
 <style>
@@ -153,17 +154,15 @@ p{margin:0}a{color:inherit}
 </section>
 
 <style>
-#contact{min-height:100svh;padding:19svh clamp(18px,3vw,44px) 0}
-#contact h2{font-size:clamp(64px,10vw,150px)}
-.lead{font-size:clamp(21px,2vw,30px);line-height:1.32;max-width:25em;margin-top:18px}
-.ways{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 34px;margin-top:22px;padding:0;list-style:none}
-.ways a,.ways button{font:400 clamp(20px,2vw,28px)/1.2 Jost,sans-serif;color:var(--ink);background:none;border:0;border-radius:0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:8px;padding:9px 0;cursor:pointer;transition:color .25s}
-.ways a:hover,.ways button:hover{color:var(--pink)}
+#contact{height:100svh;display:flex;align-items:flex-end;padding:0 clamp(64px,5vw,90px) 38svh clamp(18px,3vw,44px)}
+#ways{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 40px;margin:0;padding:0;list-style:none}
+#ways a{display:inline-block;padding:8px 0;font:300 clamp(25px,2.5vw,40px)/1.2 Newsreader,Georgia,serif;letter-spacing:-.025em;text-decoration:none;transition:color .3s}
+#ways a:hover{color:var(--pink)}
+@media(max-width:760px){#contact{padding:0 18px 39svh}#ways{flex-direction:column;gap:4px}#ways a{font-size:29px}}
 </style>
 <section id="contact" data-s="contact">
-  <h2>say hi.</h2>
-  <p class="lead">The rest is better in person.</p>
-  <ul class="ways" id="ways"></ul>
+  <h2 class="vh">Contact</h2>
+  <ul id="ways"></ul>
 </section>
 </main>
 
@@ -204,7 +203,7 @@ p{margin:0}a{color:inherit}
 <script>
 {
 /* ---------- EDIT ME: links. Rows left as '' stay hidden until you fill them in. ---------- */
-const ME={email:'hello@wilmasterson.com',LinkedIn:'https://www.linkedin.com/in/wilmasterson',Instagram:'https://www.instagram.com/wilmasterson',YouTube:'',Substack:''};
+const ME={email:'hello@wilmasterson.com',LinkedIn:'https://www.linkedin.com/in/wilmasterson',Instagram:'https://www.instagram.com/wilmasterson',Spotify:'https://open.spotify.com/user/wmasterson16',YouTube:'',Substack:''};
 const ME_MAP=[-120.1,219.1,-128.9,212.1,-128.9,206.2,-127.4,202.6,-137.8,191.6,-140,187,-138,178.3,-139,177.5,-137.5,169.9,-139,167.9,-140.3,141.1,-140.3,133.4,-143.1,59.4,-146.9,-5.6,-141.6,-6.9,-141.6,-9.7,-135.2,-6.2,-135.5,-2.9,-133.7,0.8,-130.9,2.1,-127.7,-5.2,-127.2,-12.6,-128.7,-15,-125.6,-18.1,-123.6,-17.9,-120.6,-14.1,-115.3,-13.3,-115,-16.7,-121.1,-23.8,-121.3,-26.5,-115.8,-35.7,-112.2,-38.1,-109.4,-41.8,-107.4,-41.7,-103.6,-45.2,-97.6,-48.5,-99.8,-54.6,-94.5,-60.2,-88.7,-64.1,-87.4,-68.9,-89.2,-71.3,-92.8,-71.3,-92.8,-77,-90.2,-80.2,-92.2,-81.4,-88.5,-85.8,-87.2,-89.8,-91,-93.6,-86.9,-103.4,-84.9,-105,-85.2,-108.2,-80.9,-110.9,-77.3,-116,-74.5,-116.7,-70.2,-144.5,-15.9,-221,-12.6,-220.7,-5.8,-217.4,-3,-217.8,-3.7,-212.8,-3.5,-200.7,-2.5,-199.1,6.9,-192.9,13.2,-196.6,19.8,-199.1,26.9,-199.3,29.7,-203.8,37.2,-204.7,43.6,-203.7,43.6,-209,47.6,-211,53.9,-210.5,59.8,-207.4,60.8,-204.6,69.1,-198.8,78.2,-187.5,78.2,-186.2,85.3,-181.8,85.3,-135,86.1,-75.4,85.8,-69.3,88.1,-66.8,84.3,-63.4,87.8,-57.4,84,-54.5,84.3,-42.8,90.1,-41.2,90.9,-43,93.4,-38.1,98.2,-35.7,105.8,-33.7,109.3,-35.3,111.3,-30,111.6,-25.2,108.3,-25.9,105.5,-24,107.3,-18.1,111.3,-12.7,109.1,-6.4,106.5,-2.9,112.4,7,112.4,9,116.9,12.5,120.2,10,120.5,6.1,125,8.7,129.8,8.9,133.1,13.7,134.6,18.1,132.6,19.3,135.1,22.1,138.2,30.5,141.9,33.8,142.2,43.9,139.2,48.2,136.6,48,135.6,50.8,127.5,60.5,121.5,62.6,122.5,64.5,118.7,65.2,120.2,61.6,119.2,54.3,112.4,56.9,115.4,61.8,112.4,65.5,109.6,64.4,106.3,69.4,103,67.9,100.5,68.9,101,71.9,105,75.3,99.5,80.2,96.2,76.3,94.7,71.4,91.4,72.2,90.6,75.5,88.6,75.3,86.8,70.2,85,75.5,82.8,76.7,80.7,83.1,79,81.4,77.5,85.6,76.4,82,71.4,86.3,70.1,84,67.1,91.9,63,88.6,63,85.5,60.5,87.3,57.7,86.5,58.2,92.2,54.2,98.3,57,101.1,48.1,102.5,42.3,99.7,38.3,90.5,39.8,88.1,45.3,85.7,43.1,81.9,39.8,84.9,40.3,81.1,37.7,81.3,38,87.2,36.7,87.2,36.7,81.7,30.7,86.5,31.9,89.5,30.4,93.2,34,99,33.2,102.8,27.4,109.4,29.7,110.4,26.6,113,29.4,117.9,28.1,123.8,24.1,124.6,23.3,117.3,24.8,117,24.1,112.3,19.8,108.4,18.8,102.9,22.6,98.5,17.8,95.1,19.3,92.9,16.8,92,12.2,93.8,12.5,84.1,15.2,80.3,15.5,76,13.7,74.8,12,78.8,8.4,82.2,5.6,79.4,3.9,82.1,0.1,82.5,3.6,89.4,2.8,93.5,-0.2,95.5,-2.7,101.6,-3.7,107.8,-7,114.5,-2.2,117.1,-5.5,119.5,-3,124.4,-5.5,127.7,-12.3,127.3,-15.6,133.5,-19.4,133.6,-19.9,138.6,-22.7,139.3,-22.7,134.9,-20.9,131.7,-23.2,130.4,-24,133,-27,134.1,-25.7,128.5,-30.3,129.3,-30,133.8,-34.1,136.9,-35.3,141.2,-38.4,136.8,-38.9,140.9,-42.7,143.6,-45.7,141.4,-46.5,147.1,-49.8,142.7,-53,150.6,-58.9,152.9,-60.1,154.5,-61.4,147.4,-65.4,147,-69.2,150.6,-70.5,153.9,-75.6,153.6,-77.3,157.8,-82.4,157.5,-84.9,161.7,-85.7,166,-84.4,168.5,-86.4,171.2,-89.7,168.7,-95.3,171.4,-97.6,175.3,-96,181.1,-98.1,184.8,-100.6,186.1,-99.8,188.9,-103.4,191,-106.9,190.6,-109.4,192.8,-112.2,201.2,-111,202.8,-114.5,209.7,-114.3,211.6,-117.8,217.9,-120.1,219.1];
 
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
@@ -234,7 +233,7 @@ const mk=()=>({p:new Float32Array(L*K*2),c:Array(L).fill(TN),w:new Float32Array(
 const put=(S,i,pts,c,w,a)=>{S.p.set(pts,i*K*2);S.c[i]=c;S.w[i]=w;S.a[i]=a};
 const fill=(S,n)=>{for(let i=n;i<L;i++){S.p.copyWithin(i*K*2,(i%n)*K*2,(i%n+1)*K*2);S.c[i]=S.c[i%n];S.w[i]=.5;S.a[i]=0}};
 const fig=()=>sm_?{x:W*.5,y:H*.325,r:Math.min(W*.44,H*.22)}:{x:W*.71,y:H*.52,r:Math.min(W*.24,H*.4)};
-let LEAF,CELL,ST=[],mpin=[0,0],leafTips=[],cells=[],nodes=[],ringR=()=>0;
+let KIN,CELL,ST=[],mpin=[0,0],cells=[],nodes=[],ringR=()=>0;
 const build=()=>{const F=fig();ST=[];seed=7;
  /* 0 title: filled in after Maine, from Maine's own lines */
  ST.push(mk());
@@ -256,22 +255,13 @@ const build=()=>{const F=fig();ST=[];seed=7;
  /* 2 photo visualizer: a beat */
  {const S=mk(),env=Array.from({length:40},()=>.12+Math.pow(rnd(),2.6));S.ex=new Float32Array(L*K);for(let i=0;i<L;i++){const p=[],hot=i%30===7,off=rnd()*TAU/K,base=F.r*(.3+.05*rnd());for(let k=0;k<K;k++){const th=k/(K-1)*TAU-Math.PI/2,q=(k%(K-1))/(K-1)*40,e=lp(env[q|0],env[(q|0)+1&&((q|0)+1)%40],q%1),sp=hot?e*(.45+.25*Math.sin(k*1.9)):Math.pow(rnd(),7)*e*1.5,s=k===K-1?0:sp,r=base+F.r*.92*s;S.ex[i*K+k]=s;p.push(F.x+Math.cos(th+off)*r,F.y+Math.sin(th+off)*r)}p[2*K-2]=p[0];p[2*K-1]=p[1];put(S,i,p,hot?PK:i%3?CN:i%2?PW:BR,hot?2.4:.7,hot?1:i%3?.3:.6)}
   S.bg=[243,228,225];S.glow=[LP,PK];S.at=F;S.beat=1;ST.push(S)}
- /* 3 family tree: a stem of parallel strands, one per line. The bundle splits in two again and again until each strand is alone at its tip */
- {const S=mk(),R=F.r*(sm_?.7:.81),gap=R*(sm_?.0058:.0036),paths=Array.from({length:L},()=>[]);leafTips=[];
-  const grow=(lo,hi,x,y,a,len,lv)=>{const n=hi-lo,c=(lo+hi-1)/2,nx=Math.cos(a),ny=Math.sin(a),ex=x+Math.sin(a)*len,ey=y-Math.cos(a)*len,sp=gap*(1+lv*.32);
-   for(let i=lo;i<hi;i++){const o=(i-c)*sp;for(const t of lv?[.42,.72,1]:[0,.25,.5,.75,1])paths[i].push(lp(x,ex,t)+nx*o,lp(y,ey,t)+ny*o)}
-   if(n<2){leafTips[lo]=[0,0,lv%2?1:-1];return}
-   const m=lo+Math.max(1,Math.min(n-1,Math.round(n*(.5+(lv%2?.09:-.09)*(lv?1:0))))),turn=[.62,.5,.46,.42,.4,.4,.4,.4][lv]||.4,l2=len*[.62,.8,.78,.76,.74,.72,.7][Math.min(6,lv)];
-   grow(lo,m,ex,ey,a-turn*(1-(m-lo)/n*.25),l2*(.94+.12*rnd()),lv+1);grow(m,hi,ex,ey,a+turn*(1-(hi-m)/n*.25),l2*(.94+.12*rnd()),lv+1)};
-  grow(0,L,F.x,F.y+R*1.14,0,R*.78,0);
-  for(let i=0;i<L;i++){const p=paths[i],q=(i-(L-1)/2)/(L/2),x0=p[0],y0=p[1],k=[];
-   /* the foot flares into the ground */
-   for(let t=0;t<6;t++){const u=1-t/6;k.push(x0+q*R*.5*u*u*u,y0+R*.1*u+Math.abs(q)*R*.015*u)}
-   const v=k.concat(p),m=v.length/2,o=[v[0],v[1]];
-   for(let z=1;z<m-1;z++){const ax=v[2*z],ay=v[2*z+1],bx=(ax+v[2*z+2])/2,by=(ay+v[2*z+3])/2,sx=o[o.length-2],sy=o[o.length-1];for(let t=1;t<=5;t++){const u=t/5,w=1-u;o.push(w*w*sx+2*w*u*ax+u*u*bx,w*w*sy+2*w*u*ay+u*u*by)}}
-   o.push(v[2*m-2],v[2*m-1]);leafTips[i][0]=v[2*m-2];leafTips[i][1]=v[2*m-1];
-   put(S,i,resample(o,K),ramp(.04+.92*Math.abs(q)),1.05,.9)}
-  S.bg=[240,232,220];S.glow=[LB,LP];S.at=F;S.leaf=1;ST.push(S)}
+ /* 3 family: every line is one line of descent. They start apart at the rim, join two by two each generation, and all end in the middle */
+ {const S=mk(),R=F.r*(sm_?.98:1.06),G=7,gap=sm_?.8:1.05,lv=Array.from({length:L},()=>[]);
+  const cut=(lo,hi,d)=>{for(let i=lo;i<hi;i++)lv[i][d]=[(lo+hi-1)/2,hi-lo];if(d===G)return;const n=hi-lo,m=n<2?hi:lo+Math.max(1,Math.min(n-1,Math.round(n*(.5+(rnd()-.5)*(d?.3:.1)))));cut(lo,m,d+1);if(m<hi)cut(m,hi,d+1)};cut(0,L,0);
+  const rad=d=>R*(.045+.955*Math.pow(d/G,.82));S.tips=[];
+  for(let i=0;i<L;i++){const end=G-[0,0,.45,0,1.1,0,.7,1.7][rnd()*8|0]-rnd()*.35,p=[],n=90;for(let q=0;q<=n;q++){const d=end*q/n,a=Math.min(G-1,d|0),t=sm(cl((d-a)*1.25)),r=rad(d),u=lp(a?lv[i][a][0]:i,lv[i][a+1][0],t),off=(i-u)*gap*(1+d*.1),th=u/L*TAU-Math.PI/2+off/Math.max(r,R*.1)+1.15*Math.pow(r/R,1.25);p.push(F.x+Math.cos(th)*r,F.y+Math.sin(th)*r)}
+   const c=1-Math.abs(2*i/(L-1)-1);S.tips.push(i%3);put(S,i,resample(p,K),ramp(.03+.94*c),1.1,.85)}
+  S.bg=[240,232,220];S.glow=[LB,LP];S.at=F;S.kin=1;ST.push(S)}
  /* 4 circle of fifths */
  {const S=mk(),R=F.r*.8;nodes=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'].map((n,i)=>{const a=i/12*TAU-Math.PI/2;return {n,a,x:F.x+Math.cos(a)*R,y:F.y+Math.sin(a)*R,s:(i*7)%12}});S.key=new Int8Array(L).fill(-1);const E=[];for(let i=0;i<12;i++){for(const [a,b,m] of [[0,1,1],[1,4,1],[0,4,1],[0,1,0],[1,-3,0],[0,-3,0],[0,2,0],[0,6,0],[0,5,0]])E.push([i,i+a,i+b,m])}
   let n=0;for(const [r,a,b,m] of E){if(n>=L-6)break;const j=(k,q)=>k/12*TAU-Math.PI/2+q,q=((n*5)%13-6)*.016,A=j(a,q),B=j(b,-q),p=[];for(let k=0;k<K;k++){const t=k/(K-1),u=1-t,c=.16;p.push(F.x+R*(u*u*Math.cos(A)+2*u*t*c*(Math.cos(A)+Math.cos(B))/2+t*t*Math.cos(B)),F.y+R*(u*u*Math.sin(A)+2*u*t*c*(Math.sin(A)+Math.sin(B))/2+t*t*Math.sin(B)))}put(S,n,p,ramp(.08+(r<6?r:12-r)/7),1,m?.85:.42);S.key[n]=m?r:-1;n++}
@@ -293,14 +283,33 @@ const build=()=>{const F=fig();ST=[];seed=7;
  {const S=mk(),R=F.r*.98;for(let i=0;i<L;i++){const z=lp(-.99,.99,i/(L-1)),w=Math.sqrt(1-z*z)*R,p=[];for(let k=0;k<K;k++)p.push(F.x+lp(-w,w,k/(K-1)),F.y+z*R);S.o[i]=z;put(S,i,p,ramp(.5+z*.5),1,.8)}S.bg=[236,230,226];S.glow=[LP,LB];S.at=F;S.old=1;ST.push(S)}
  /* 10 photos: the lines spread out and keep quiet */
  {const S=mk();for(let i=0;i<L;i++){const t=i/(L-1),p=[];for(let k=0;k<K;k++)p.push(-W*.05+W*1.1*k/(K-1),lp(-H*.05,H*1.05,t));S.o[i]=t;put(S,i,p,ramp(t),.8,i%3?0:.3)}S.bg=[241,235,227];S.glow=[LB,LP];S.at={x:W*.5,y:H*.5,r:Math.min(W,H)*.6};S.wide=1;ST.push(S)}
- LEAF=ST[3];CELL=ST[5];const at={top:0,about:1,life:6,projects:8,photo:2,keylab:4,family:3,outbreak:5,other:9,photos:10,contact:7};ST=secs.map(q=>ST[at[q.id]])
+ KIN=ST[3];CELL=ST[5];const at={top:0,about:1,life:6,projects:8,photo:2,keylab:4,family:3,outbreak:5,other:9,photos:10,contact:7};ST=secs.map(q=>ST[at[q.id]])
 };
+
+/* ---------- the name: it lifts off the page, bends onto one of the lines above it, and flattens until it is that line ---------- */
+let NAME=null,Q=null;const h1=document.querySelector('.hero h1');
+const nameUp=()=>{NAME=null;if(calm)return;const tn=h1.firstChild,box=h1.parentNode.getBoundingClientRect(),cs=getComputedStyle(h1),rg=document.createRange(),ctx=document.createElement('canvas').getContext('2d'),font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,fs=parseFloat(cs.fontSize),s=sm_?.4:.5,ps=[];ctx.font=font;const m=ctx.measureText('x');let x0=1e9,x1=0,y=0;
+ for(let i=0;i<tn.length;i++){rg.setStart(tn,i);rg.setEnd(tn,i+1);const b=rg.getBoundingClientRect(),c=tn.data[i];if(c===' ')continue;const x=b.left-box.left;y=b.top-box.top+(b.height-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent;x0=Math.min(x0,x);x1=Math.max(x1,x+b.width);
+  const X=x-fs*.12,Y=y-fs*.95,w=Math.ceil((b.width+fs*.24)/s),h=Math.ceil(fs*1.35/s),k=document.createElement('canvas');k.width=w;k.height=h;const z=k.getContext('2d',{willReadFrequently:true});z.scale(1/s,1/s);z.font=font;z.fillText(c,x-X,y-Y);const a=z.getImageData(0,0,w,h).data,d=new Float32Array(w*h);for(let q=0;q<w*h;q++)d[q]=-a[4*q+3];
+  for(const p of contour({d,w,h,s,X,Y},-127))ps.push(resample(p,Math.max(24,Math.min(150,p.length/(sm_?5:7)|0))))}
+ /* find the stretch of line, about as long as the name, that sits best above it */
+ const T=ST[0].p,wd=x1-x0,up=H*(sm_?.2:.25);let best=1e12,pick;for(let i=0;i<L;i++)if(ST[0].a[i]>.3)for(const dir of [1,-1])for(let k=0;k<K;k+=2){let q=k,len=0;while(len<wd*1.04){const n=q+dir;if(n<0||n>=K)break;len+=Math.hypot(T[2*(i*K+n)]-T[2*(i*K+q)],T[2*(i*K+n)+1]-T[2*(i*K+q)+1]);q=n}if(len<wd*1.04)continue;const o=2*(i*K+k),e=2*(i*K+q),mm=2*(i*K+((k+q)>>1)),c=(T[o]-x0-wd*.04)**2+(T[o+1]-y+up)**2+(T[e]-x1-wd*.04)**2+(T[e+1]-y+up)**2+(T[mm+1]-y+up)**2;if(c<best){best=c;pick=[i,k,q]}}
+ if(pick)NAME={ps,x0,wd,y,i:pick[0],a:pick[1],b:pick[2]}};
+const drawName=(f,zx,zy,zm)=>{if(!NAME)return;const on=f>.0015,{ps,x0,wd,y,i,a,b}=NAME;h1.style.opacity=on?0:1;if(!on||f>.8)return;
+ /* where that line is right now, measured along its length */
+ const n=Math.abs(b-a),dir=Math.sign(b-a),px=[],py=[],d=[0];for(let q=0;q<=n;q++){const o=2*(i*K+a+dir*q);px.push(zx+(Q[o]-zx)*zm);py.push(zy+(Q[o+1]-zy)*zm);if(q)d.push(d[q-1]+Math.hypot(px[q]-px[q-1],py[q]-py[q-1]))}
+ const M_=48,lx=[],ly=[];for(let q=0,j=1;q<=M_;q++){const t=d[n]*q/M_;while(j<n&&d[j]<t)j++;const z=(t-d[j-1])/((d[j]-d[j-1])||1);lx.push(lp(px[j-1],px[j],z));ly.push(lp(py[j-1],py[j],z))}
+ /* the spine: a straight baseline at first, the line itself at the end, with the left side leaving first */
+ const sx=[],sy=[],hh=[];for(let q=0;q<=M_;q++){const t=q/M_,e=cl(f*2.05-t*.42),u=sm(e);sx.push(lp(x0+wd*t,lx[q],u));sy.push(lp(y,ly[q],u)-Math.sin(Math.PI*u)*H*.02);hh.push(1-sm(cl((e-.42)/.58)))}
+ const P=new Path2D(),at=(v,z)=>{const q=Math.min(M_-1,Math.max(0,z|0));return lp(v[q],v[q+1],z-q)};
+ for(const p of ps){for(let q=0;q<p.length;q+=2){const z=(p[q]-x0)/wd*M_,X=at(sx,z),Y=at(sy,z),dx=at(sx,z+.8)-at(sx,z-.8),dy=at(sy,z+.8)-at(sy,z-.8),l=Math.hypot(dx,dy)||1,h=(y-p[q+1])*at(hh,z);q?P.lineTo(X+dy/l*h,Y-dx/l*h):P.moveTo(X+dy/l*h,Y-dx/l*h)}P.closePath()}
+ const u=cl((f-.3)/.36),c=ST[0].c[i];g.globalAlpha=1-cl((f-.68)/.1);g.fillStyle=g.strokeStyle=`rgb(${BR.map((v,q)=>lp(v,c[q],u)|0)})`;g.fill(P,'evenodd');if(f>.3){g.globalAlpha*=u;g.lineWidth=.9;g.lineJoin='round';g.stroke(P)}g.globalAlpha=1};
 
 /* ---------- drawing ---------- */
 const cv=$('c'),g=cv.getContext('2d');let tops=[],wind=8,mx=-999,my=-999,t0=performance.now(),active=2025,lit=0,litAt=0,dirty=true;
 let secs=[...document.querySelectorAll('[data-s]:not([hidden])')];const ents=[...document.querySelectorAll('[data-y]')];
 const stick=()=>{for(const d of document.querySelectorAll('.s>div'))d.style.top=Math.min(0,innerHeight-d.offsetHeight)+'px'};
-const layout=()=>{stick();const w=document.documentElement.clientWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<(sm_?130:1)){tops=secs.map(s=>s.offsetTop);return}W=w;H=h;sm_=W<=760;L=sm_?84:120;K=sm_?90:112;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);build();tops=secs.map(s=>s.offsetTop);dirty=true};
+const layout=()=>{stick();const w=document.documentElement.clientWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<(sm_?130:1)){tops=secs.map(s=>s.offsetTop);return}W=w;H=h;sm_=W<=760;L=sm_?84:120;K=sm_?90:112;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);build();Q=new Float32Array(L*K*2);nameUp();tops=secs.map(s=>s.offsetTop);dirty=true};
 const label=(s,x,y,al,sz=14,c=BR)=>{g.globalAlpha=al;g.fillStyle=`rgb(${c})`;g.font=`500 ${sz}px Jost,sans-serif`;g.fillText(s,x,y);g.globalAlpha=1};
 /* Ocean swell. Deep-water waves: speed depends on length (w = sqrt(g*k)), and each point travels in a small circle.
    The first two trains are close in length, so they drift in and out of step and arrive in sets. [length px, height px, heading] */
@@ -315,14 +324,14 @@ const surfRow=(S,i,T)=>{const z=S.o[i],w=Math.sqrt(1-z*z),R=S.R,o=i*K*2;
    lean=-Math.sin(ph)*c*lp(.02,.075,shoal)*rim*R;
   S.row[2*k]=S.p[o+2*k]-lean*.8;S.row[2*k+1]=S.p[o+2*k+1]-h-chop}};
 const mod=(S,i,k,x,y,T,o)=>{ /* what each arrangement does while it sits there */
- if(S.beat){const b=T/.682,ph=b%1,pl=.5+.62*Math.exp(-ph*4.2)*(((b|0)%4)?.75:1.1),e=S.ex[i*K+k],q=(.42+.95*e*pl*1.1)/(.42+.95*e);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
+ if(S.beat){const pl=.7+.2*Math.sin(T*(.45+(i*7%11)*.06)+k*.55+i)+.17*Math.sin(T*1.13+k*1.7-i*.6)+.12*Math.sin(T*2.3-k*.31+i*2.1),e=S.ex[i*K+k],q=(.42+.95*e*pl*1.1)/(.42+.95*e);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
  else if(S.surf){if(!k)surfRow(S,i,T);x=S.row[2*k];y=S.row[2*k+1]}
  else if(S.sea){const u=S.o[i],a=(4+u*26)*(.7+wind/22);y+=Math.sin(x*.0062/(.5+u)+T*(.5+wind*.02)+u*7)*a+Math.sin(x*.0137/(.5+u)-T*.7+u*13)*a*.35}
  else if(S.old){const R=S.at.r*.98,u=(x-S.at.x)/R,z=S.o[i],rim=sm(cl((1-u*u-z*z)*2.2));y-=rim*R*.085*(.55+.45*Math.sin(u*2.3-T*.28+z*2.4))*(Math.sin(u*9.5-T*1.15+z*5)+.35*Math.sin(u*17-T*1.7-z*8))}
  else if(S.wide)y+=Math.sin(x*.0045+T*.4+S.o[i]*5)*13+Math.sin(x*.0105-T*.3+S.o[i]*11)*5
  else if(S.cell){const c=cells[i],v=inf[i],j=1+v*.13+v*.05*Math.sin(T*7+k*.9+i);x=c.x+(x-c.x)*j;y=c.y+(y-c.y)*j}
  else if(S.rings&&S.yr[i]>3000&&grow<2026){const a=Math.atan2(y-S.at.y,x-S.at.x),q=ringR(grow,a)/ringR(2026,a);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
- else if(S.leaf){const h=(S.at.y+S.at.r*1.2-y)/(S.at.r*2.4);x+=Math.sin(T*.8+h*2)*h*(2+wind*.45)}
+ else if(S.kin){const dx=x-S.at.x,dy=y-S.at.y,q=Math.hypot(dx,dy)/S.at.r,a=T*.03+.07*Math.sin(T*.45-q*3.2),c=Math.cos(a),s=Math.sin(a);x=S.at.x+dx*c-dy*s;y=S.at.y+dx*s+dy*c}
  else{const near=S.name?Math.min(1,S.o[i]/9):S.map?(S.o[i]?.34*Math.min(1,S.o[i]/3):0):S.rings?.3:0;let dx=0,dy=0;if(near){swell(x,y,T,near);dx=SX;dy=SY}if(S.map&&S.o[i]){const q=Math.min(1,S.o[i]/6)*(sm_?.4:.6),ox=x,oy=y;if(M[0]>.01){const an=M[0]*q*.16*Math.sin(T*.5+S.o[i]*.16),dx=x-S.at.x,dy=y-S.at.y;x+=-dy*an;y+=dx*an*.4}if(M[1]>.01){x=lp(x,Math.round(ox/GR)*GR,M[1]*Math.min(1,S.o[i]));y=lp(y,Math.round(oy/GR)*GR,M[1]*Math.min(1,S.o[i]))}if(M[4]>.01)y+=M[4]*q*(Math.sin(ox*.03+T*1.9)*17+Math.sin(ox*.012-T*1.1)*9);if(M[3]>.01){const e=Math.exp(-(T%.62)*5);y+=M[3]*q*(oy>S.at.y?1:-1)*e*(10+18*Math.abs(Math.sin(ox*.03+S.o[i])))}}x+=dx;y+=dy}
  o[0]=x;o[1]=y};
 const ENDS=[2018,2022,2024,2026],STARTS=[2001,2019,2023,2025],TAGS=['york','lewiston','sydney','portland'];let grow=2018,chap=0,inLife=true;const chs=[...$('ch').children],lifeS=$('life');
@@ -347,23 +356,29 @@ const frame=now=>{const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y===und
   const kk=S.fifth&&!mo?S.key[i]:-1;if(kk>=0&&kk===beatKey){w=2.6;a=1}
   if(S.rings&&inLife&&!mo&&S.yr[i]<3000&&S.yr[i]>STARTS[chap]-1&&S.yr[i]<=ENDS[chap]){w*=chap?2.3:1.5;if(chap)c1=c1.map((v,q)=>lp(v,PK[q],.85))}
   if(S.rings&&!inLife&&S.year[i]===active&&!mo){w=3.4;a=1;c1=PK}
-  if(a<.02)continue;const sf=S.surf?1-cl(e*4):N.surf&&mo?cl(e*4-3):0,D=sf>0?new Path2D():g;g.beginPath();let ux=0,uy=0;const hard=(S.beat&&e<.6)||(N.beat&&e>.4)||(S.map&&i===0)||(S.map&&M[1]>.3)||(N.map&&i===0&&e>.75),o=i*K*2,sw=mo&&!zo?Math.sin(Math.PI*e)*Math.min(60,W*.05):0;
+  if(a<.02&&!(zo&&NAME))continue;const sf=S.surf?1-cl(e*4):N.surf&&mo?cl(e*4-3):0,D=sf>0?new Path2D():g;g.beginPath();let ux=0,uy=0;const hard=(S.beat&&e<.6)||(N.beat&&e>.4)||(S.map&&i===0)||(S.map&&M[1]>.3)||(N.map&&i===0&&e>.75),o=i*K*2,sw=mo&&!zo?Math.sin(Math.PI*e)*Math.min(60,W*.05):0;
   for(let k=0;k<K;k++){mod(S,i,k,S.p[o+2*k],S.p[o+2*k+1],T,A);let x=A[0],y=A[1];if(e>0){mod(N,i,k,N.p[o+2*k],N.p[o+2*k+1],T,B);x=lp(x,B[0],e);y=lp(y,B[1],e);if(sw){const n=k*.11+i*.21;x+=Math.sin(n+T*.6)*sw;y+=Math.cos(n*1.3)*sw}}
    for(const q of rip){const rx=x-q[0],ry=y-q[1],d=Math.hypot(rx,ry)||1,ag=(now-q[2])/1500,w=(d-ag*W*.75)/70;if(w>-3&&w<3){const am=Math.exp(-w*w)*30*(1-ag);x+=rx/d*am;y+=ry/d*am}}
    const dx=x-mx,dy=y-my,d2=dx*dx+dy*dy;if(d2<19600){const d=Math.sqrt(d2)||1,q=1-d/140;x+=dx/d*q*q*34;y+=dy/d*q*q*34}
+   if(zo){Q[o+2*k]=x;Q[o+2*k+1]=y}
    if(!k)D.moveTo(x,y);else if(hard)D.lineTo(x,y);else if(k===K-1){D.quadraticCurveTo(ux,uy,x,y)}else if(k>1)D.quadraticCurveTo(ux,uy,(ux+x)/2,(uy+y)/2);ux=x;uy=y}
   if(sf>0){const q=new Path2D(D),R=S.surf?S:N,yb=R.p[o+1];q.lineTo(ux,yb);q.lineTo(R.p[o],yb);q.closePath();g.globalAlpha=sf*.97;g.fillStyle=`rgb(${bg.map((v,q)=>lp(v,(S.surf?c1:c2)[q],.06)|0)})`;g.fill(q)}
-  g.globalAlpha=a;g.lineWidth=w;g.strokeStyle=`rgb(${c1.map((v,q)=>lp(v,c2[q],e)|0)})`;sf>0?g.stroke(D):g.stroke()}
+  if(a<.02)continue;g.globalAlpha=a;g.lineWidth=w;g.strokeStyle=`rgb(${c1.map((v,q)=>lp(v,c2[q],e)|0)})`;sf>0?g.stroke(D):g.stroke()}
  g.globalAlpha=1;
  const here=(k)=>S[k]?1-cl(f*3):N[k]?cl(f*3-2):0;let h;
  if((h=here('map'))>0){const [x,y]=mpin;for(let q=0;q<3;q++){const r=((T*.45+q/3)%1);g.globalAlpha=h*(1-r)*.9;g.strokeStyle=`rgb(${PK})`;g.lineWidth=2;g.beginPath();g.arc(x,y,6+r*34,0,TAU);g.stroke()}g.globalAlpha=h;g.fillStyle=`rgb(${PK})`;g.beginPath();g.arc(x,y,6,0,TAU);g.fill();g.strokeStyle=`rgb(${BR})`;g.lineWidth=1.2;const lx=x+(sm_?48:80),ly=y+(sm_?8:26);g.beginPath();g.moveTo(x+6,y+2);g.lineTo(lx-6,ly-5);g.stroke();label('portland',lx,ly,h,sm_?16:21)}
- if((h=here('leaf'))>0){leafTips.forEach(([x,y,s],i)=>{if(!s)return;A[0]=0;mod(LEAF,i,0,x,y,T,A);g.globalAlpha=h;g.fillStyle=s>0?`rgb(${BR})`:`rgb(${bg})`;g.beginPath();g.arc(A[0],A[1],s>0?1.7:3,0,TAU);g.fill();if(s<0){g.lineWidth=1.5;g.strokeStyle=`rgb(${BR})`;g.stroke()}});g.globalAlpha=1}
+ if((h=here('kin'))>0){const at=(i,k)=>{mod(KIN,i,k,KIN.p[2*(i*K+k)],KIN.p[2*(i*K+k)+1],T,A);return A};
+  for(let i=0;i<L;i++){at(i,K-1);const o=KIN.tips[i];g.globalAlpha=h;g.fillStyle=o?`rgb(${BR})`:`rgb(${bg})`;g.beginPath();g.arc(A[0],A[1],o?1.5:2.7,0,TAU);g.fill();if(!o){g.lineWidth=1.2;g.strokeStyle=`rgb(${BR})`;g.stroke()}}
+  /* now and then one line lights up, from its oldest name inward */
+  g.strokeStyle=g.fillStyle=`rgb(${PK})`;for(let q=0;q<3;q++){const z=T/4.6+q/3,i=((z|0)*37+q*53)%L,u=z%1,head=(1-sm(u))*(K-1);g.globalAlpha=h*Math.min(1,u*8,(1-u)*8);g.lineWidth=2.2;g.beginPath();for(let k=0;k<=26;k++){const kk=Math.min(K-1,Math.round(head)+k);at(i,kk);k?g.lineTo(A[0],A[1]):g.moveTo(A[0],A[1])}g.stroke();at(i,Math.round(head));g.beginPath();g.arc(A[0],A[1],3.6,0,TAU);g.fill()}
+  g.globalAlpha=h;g.beginPath();g.arc(KIN.at.x,KIN.at.y,sm_?4:5.5,0,TAU);g.fill();g.globalAlpha=1}
  if((h=here('fifth'))>0){g.textAlign='center';for(const n of nodes){const on=nodes[beatKey]===n,r=S.at?fig().r:0;g.globalAlpha=h;g.fillStyle=on?`rgb(${PK})`:`rgb(${bg})`;g.strokeStyle=`rgb(${BR})`;g.lineWidth=1.4;g.beginPath();g.arc(n.x,n.y,on?9:5,0,TAU);g.fill();g.stroke();label(n.n,n.x+Math.cos(n.a)*r*.2,n.y+Math.sin(n.a)*r*.2+6,h,sm_?15:19)}g.textAlign='left'}
  if((h=here('cell'))>0){for(let i=0;i<L;i++){const c=cells[i],v=inf[i],r=CELL.g;g.globalAlpha=h*.9;g.fillStyle=`rgb(${BL.map((q,j)=>lp(q,PK[j],v)|0)})`;g.beginPath();g.arc(c.x+Math.cos(c.q)*r*.1,c.y+Math.sin(c.q)*r*.1,r*(.09+.05*v),0,TAU);g.fill();if(v>.5)for(let q=0;q<4;q++){const a=c.q+q*1.7+T*.9,s=r*.27;g.beginPath();g.arc(c.x+Math.cos(a)*s,c.y+Math.sin(a)*s,r*.04,0,TAU);g.fill()}}g.globalAlpha=1}
  if((h=here('rings'))>0){const F=fig(),a=-.62,yv=inLife?Math.min(grow,ENDS[chap]):active,r=ringR(yv,a),x=F.x+Math.cos(a)*r,y=F.y+Math.sin(a)*r,R=F.r*(sm_?1.1:1.1),ex=F.x+Math.cos(a)*R,ey=F.y+Math.sin(a)*R;g.globalAlpha=h;g.strokeStyle=`rgb(${PK})`;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();g.fillStyle=`rgb(${PK})`;g.beginPath();g.arc(x,y,5,0,TAU);g.fill();if(inLife){g.strokeStyle=`rgb(${BR})`;g.globalAlpha=h*.55;g.lineWidth=1;g.beginPath();g.moveTo(F.x,F.y);g.lineTo(x,y);g.stroke();g.globalAlpha=h;g.fillStyle=`rgb(${BR})`;for(let q=0;q<chap;q++){const rr=ringR(ENDS[q],a);g.beginPath();g.arc(F.x+Math.cos(a)*rr,F.y+Math.sin(a)*rr,3,0,TAU);g.fill()}}g.textAlign='right';label(TAGS[chap],Math.min(W-(sm_?12:52),ex+(sm_?20:46)),ey-9,h,sm_?17:24);g.textAlign='left'}
  g.restore();
  /* the lines go quiet behind the name */
- if(S.name&&f<1){const G=sm_?g.createLinearGradient(0,H*.3,0,H*.72):g.createLinearGradient(0,0,W*.62,0),q=.5*(1-e0),z=`rgba(${bg},`;if(sm_){G.addColorStop(0,z+'0)');G.addColorStop(.5,z+q+')');G.addColorStop(1,z+'0)')}else{G.addColorStop(0,z+q+')');G.addColorStop(.6,z+q*.8+')');G.addColorStop(1,z+'0)')}g.fillStyle=G;g.fillRect(0,0,W,H)}};
+ if(S.name&&f<1){const G=sm_?g.createLinearGradient(0,H*.3,0,H*.72):g.createLinearGradient(0,0,W*.62,0),q=.5*(1-e0),z=`rgba(${bg},`;if(sm_){G.addColorStop(0,z+'0)');G.addColorStop(.5,z+q+')');G.addColorStop(1,z+'0)')}else{G.addColorStop(0,z+q+')');G.addColorStop(.6,z+q*.8+')');G.addColorStop(1,z+'0)')}g.fillStyle=G;g.fillRect(0,0,W,H)}
+ if(zo)drawName(f,zx,zy,zm)};
 let last=-1;const loop=n=>{requestAnimationFrame(loop);if(document.hidden)return;if(calm&&!dirty&&last===scrollY)return;last=scrollY;dirty=false;frame(n)};
 const pick=()=>{let b=1e9;for(const e of ents){const r=e.getBoundingClientRect(),d=Math.abs(r.top+Math.min(r.height,200)/2-H*.42);if(d<b){b=d;active=+e.dataset.y}}dirty=true};
 addEventListener('scroll',pick,{passive:true});
@@ -401,8 +416,7 @@ const dots=()=>$('dots').innerHTML=secs.map(q=>`<a href="#${q.id}" aria-label="$
 const mark=()=>{let j=0;secs.forEach((q,i)=>{if(q.getBoundingClientRect().top<H*.5)j=i});[...$('dots').children].forEach((a,i)=>a.classList.toggle('on',i===j))};addEventListener('scroll',mark,{passive:true});mark();
 addEventListener('pointerdown',e=>{if(calm||e.target.closest('a,button'))return;rip.push([e.clientX,e.clientY,performance.now()]);if(rip.length>4)rip.shift()});
 
-$('ways').innerHTML=`<li><a href="mailto:${ME.email}">${ME.email}</a></li><li><button id="copy">Copy</button></li>`+['LinkedIn','Instagram','YouTube','Substack'].filter(k=>ME[k]).map(k=>`<li><a href="${ME[k]}">${k}</a></li>`).join('');
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(ME.email);$('copy').textContent='Copied'}catch{$('copy').textContent='Select the address to copy'}setTimeout(()=>$('copy').textContent='Copy',2000)};
+$('ways').innerHTML=`<li><a href="mailto:${ME.email}">${ME.email}</a></li>`+['LinkedIn','Instagram','Spotify','YouTube','Substack'].filter(k=>ME[k]).map(k=>`<li><a href="${ME[k]}">${k.toLowerCase()}</a></li>`).join('');
 
 /* ---------- photos: whatever is in the photos folder, scattered down the page. Add ?demo to the address to see it with stand-ins ---------- */
 let pics=[],spots=[];const wall=$('wall'),show=$('show');
@@ -424,7 +438,7 @@ const hang=list=>{if(!list.length)return;pics=list;wall.innerHTML=list.map((p,i)
 const standIns=()=>[[3,2],[4,5],[16,9],[1,1],[2,3],[3,2],[4,3],[4,5],[21,9],[3,4]].map(([a,b],i)=>{const w=a*400,h=b*400,c=k=>`rgb(${ramp(((i*.37+k)%1)).map(Math.round)})`;return {w,h,src:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><linearGradient id="g" x2=".6" y2="1"><stop stop-color="${c(.1)}"/><stop offset="1" stop-color="${c(.5)}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`)}});
 if(new URLSearchParams(location.search).has('demo'))setTimeout(()=>hang(standIns()));else fetch('/photos/list.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(hang).catch(()=>{});
 
-layout();pick();const ro=new ResizeObserver(layout);ro.observe(document.body);addEventListener('resize',layout);
+layout();pick();document.fonts?.ready.then(()=>{nameUp();dirty=true});const ro=new ResizeObserver(layout);ro.observe(document.body);addEventListener('resize',layout);
 requestAnimationFrame(loop);
 }
 </script>
