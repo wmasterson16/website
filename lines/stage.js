@@ -13,7 +13,7 @@ const mini=k=>{const d='M0 6'+Array.from({length:6},(_,i)=>{const x=i*5,h=1+i*.9
 export function stage(A){
   let O=null;try{O=new Ocean($('gl'))}catch(e){return null}
   const VIEW={barrel:{yaw:-1.16,pitch:.17},bird:{yaw:-Math.PI/2,pitch:1.5}};let flying=null,view='barrel',live=false,S={};
-  const frameCam=()=>{const a=O.W/O.H;if(!O.round)return{dist:a<1?2.2:1.85,ty:.07,sx:.2};return a<.8?{dist:3.5,ty:.05,sx:.34}:a<1.3?{dist:2.9,ty:.06,sx:.12}:{dist:Math.max(2.05,4.55/a),ty:.085}};
+  const frameCam=()=>{const a=O.W/O.H;if(!O.round)return{dist:a<1?2.2:1.85,ty:.07,sx:.2};return a<.8?{dist:3.5,ty:.05,sx:.34}:a<1.3?{dist:2.9,ty:.06,sx:.12}:{dist:Math.max(2.05,4.95/a),ty:.085-.13*clamp((820-O.H)/130)}};
   function target(){const s=A.spot(),a=A.hour(s),b=BREAKS[s.id]||BREAKS.fortunes,p=a.h.sw[0],q=a.h.sw[1],w=a.w,wind=.7*w.s+.3*Math.max(w.g||0,w.s),o=a.off;
     return{a,c:{ft:a.h.ft,T:a.h.T||8,wind,windA:M.ang(w.d,s.facing)*rad,tide:tideQ(a.td.ft),swellA:p?clamp(M.ang(p.d,s.facing),-65,65)*rad:0,ft2:q?Math.min(q.ft,a.h.ft):0,T2:q?q.p:7,A2:q?M.ang(q.d,s.facing)*rad:0,bk:b,size:s.size,pk:b.peaks,bz:[b.shore,b.shift,b.wedge],col:RAMP[kind(o,w.s)].map(hex)}}}
   function paint(){const s=A.spot(),{a,c}=target();O.set(c);S={a,c,s,sw:a.h.sw.filter((p,i)=>p.h>.15&&p.k>.15&&(!i||p.p>=4&&p.ft>a.h.ft*.16)).slice(0,3)};const sh=Ocean.shape(c),mine=!!A.mine(),miss=mine&&a.h.sw[0]&&a.h.sw[0].k<.3;
@@ -63,7 +63,7 @@ export function stage(A){
   function draw(){if(O.cur){O.draw();ring()}}
   let last=0,seen=true,dr=0,dw=0;new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(st);
   function frame(n){const dt=Math.min(.05,(n-last)/1e3||.016);last=n;if(seen&&!document.hidden){const a=O.cam,f=frameCam();if(flying){const k=1-Math.exp(-dt*5);a.yaw+=(flying.yaw-a.yaw)*k;a.pitch+=(flying.pitch-a.pitch)*k;if(Math.abs(flying.yaw-a.yaw)+Math.abs(flying.pitch-a.pitch)<.002)flying=null}
-    const up=O.round?.17*clamp((a.pitch-.4)/1):0;a.tx=Math.cos(a.yaw)*up+(f.sx||0)*clamp((1-a.pitch)/.6);a.tz=Math.sin(a.yaw)*up;a.fov+=((O.round?.52:.74)-a.fov)*.12;a.dist+=(f.dist*(1+(O.round?1.05:.3)*clamp((a.pitch-.3)/1.1))-a.dist)*.12;a.ty+=(f.ty*(1-clamp((a.pitch-.3)/.8))-a.ty)*.12;
+    const up=O.round?.17*clamp((a.pitch-.4)/1):0;a.tx=Math.cos(a.yaw)*up+(f.sx||0)*clamp((1-a.pitch)/.6);a.tz=Math.sin(a.yaw)*up;a.fov+=((O.round?.52:.74)-a.fov)*.12;a.dist+=(f.dist*(1+(O.round?1.05+.22*clamp((820-O.H)/130):.3)*clamp((a.pitch-.3)/1.1))-a.dist)*.12;a.ty+=(f.ty*(1-clamp((a.pitch-.3)/.8))-a.ty)*.12;
     if(!O.round&&st.classList.contains('idle')&&!flying){dr+=dt;const w=Math.sin(dr*.045)*.14;a.yaw+=w-dw;dw=w}O.fast=A.playing()?2.2:1;O.step(dt);draw()}if(!still)requestAnimationFrame(frame)}
   Object.assign(O.cam,VIEW.barrel,frameCam(),{tx:0,tz:0,fov:.52});new ResizeObserver(()=>{O.size();if(S.a){strip();if(still)draw()}}).observe(st);document.fonts?.load('15px Jost').then(()=>S.a&&!A.mine()&&strip());
   if(!still)requestAnimationFrame(frame);window.__O=O;return{paint,build}}
