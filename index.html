@@ -38,7 +38,7 @@ p{margin:0}a{color:inherit}
 .now{display:flex;align-items:center;gap:13px;min-height:44px;font-size:17px;line-height:1}
 .now svg{flex:none;width:46px;height:30px;overflow:visible}
 .top nav::before{content:"";position:absolute;z-index:-1;inset:-14px -34px;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);background:color-mix(in srgb,var(--bg) 45%,transparent);mask:radial-gradient(closest-side,#000 45%,transparent);-webkit-mask:radial-gradient(closest-side,#000 45%,transparent);pointer-events:none}
-.top nav{position:relative;display:flex;gap:clamp(14px,2vw,30px)}
+.atsea .top nav::before{opacity:0}.top nav::before{transition:opacity .4s}.top nav{position:relative;display:flex;gap:clamp(14px,2vw,30px)}
 .top nav a{font-size:17px;min-height:44px;display:inline-flex;align-items:center}
 .top nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .now{position:absolute;left:50%;translate:-50% 0}.top nav{margin-left:auto}
@@ -53,7 +53,7 @@ p{margin:0}a{color:inherit}
 .hero h1{font-size:clamp(50px,8.6vw,168px);line-height:.95}
 @media(max-width:760px){.hero h1{font-size:16.2vw}}
 .hero>div{position:relative;height:100svh;display:flex;align-items:center;padding:0 clamp(18px,3vw,44px)}
-#buoy{position:absolute;left:clamp(18px,3vw,44px);bottom:24px;margin:0;font-size:16px;color:var(--soft);text-shadow:0 0 5px #f3f0e8,0 0 5px #f3f0e8,0 0 9px #f3f0e8,0 0 9px #f3f0e8}
+#buoy{position:absolute;left:clamp(18px,3vw,44px);bottom:20px;display:flex;align-items:center;gap:14px;min-height:30px;font-size:14px;line-height:1;color:var(--soft);text-decoration:none;opacity:.8;transition:opacity .3s}#buoy:hover{opacity:1}#buoy span{display:flex;align-items:center;gap:5px}#buoy svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}#buoy .w{width:24px}
 .nb{white-space:nowrap}
 .words button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent);transition:color .4s,text-decoration-color .4s}
 .words button:hover,.words button[aria-pressed=true]{color:var(--blue);text-decoration-color:currentColor}
@@ -65,7 +65,7 @@ p{margin:0}a{color:inherit}
 </header>
 <nav id="dots" aria-label="Sections"></nav>
 <main>
-<section id="top" class="hero" data-s="top"><div><h1>wil masterson</h1><p id="buoy"></p></div></section>
+<section id="top" class="hero" data-s="top"><div><h1>wil masterson</h1><a id="buoy" href="/lines/"></a></div></section>
 
 <style>
 .s{min-height:130svh;padding-inline:clamp(18px,3vw,44px)}
@@ -255,35 +255,50 @@ const sway=(a,T)=>{const m=calm?0:sm_?2.5:5,f=a*2.4;SX=m*Math.sin(T*.42+f);SY=m*
 
 /* ---------- stages: each one is a different arrangement of the same lines ---------- */
 
-/* ---------- the title: a live swell chart. The name is the coast. Waves come in from the direction the Portland buoy reports,
-   one every wave period in real time, slow down where it gets shallow around the letters, bend toward them, and break.
-   The bending is worked out properly: tau is how long the swell takes to reach each spot, given the speed there ---------- */
-let PH=.4,PH2=.1;const SWELL={h:.6,p:9,d:129,h2:0,p2:0,d2:0};
+/* ---------- the title: fine lines lying on the water, moved by the real swell off Portland. Each line drifts the way the swell is going.
+   When a wave passes under them they crowd together at its crest and open up behind it, the way anything floating does.
+   A second swell crosses underneath. The name is the coast: tau is how long the swell takes to reach each spot, so the lines slow and bend around the letters ---------- */
+let PH=.4,PH2=.1,NOTE=[0,-999,1,1];const NAV=[...document.querySelectorAll('.top nav a')].slice(0,3),HV=[0,0,0];const SWELL={h:.6,p:9,d:129,h2:0,p2:0,d2:0};
 const h1=document.querySelector('.hero h1');const SEA=(()=>{const c=document.createElement('canvas'),G=c.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});if(!G)return null;
  const FS=`#version 300 es
-precision highp float;out vec4 o;uniform vec2 res,dir,dir2,org,size,fo,fs;uniform float px,m,al,lam,lam2,ph,ph2,sy,db,st,rip,two,T;uniform sampler2D sea,land;uniform vec3 deep,tide,sh1,sh2;
+precision highp float;out vec4 o;uniform vec2 res,dir,dir2,org,size,fo,fs,mouse;uniform float px,m,al,lam,lam2,ph,ph2,sy,st,rip,two,T,n,far;uniform vec4 note,nv[3];uniform vec3 hv;uniform sampler2D sea,land;uniform vec3 deep,tide,bark,wood,sage,rust;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float coast(vec2 q){vec2 a=fo+fs*.02,b=fo+fs*.98,c=clamp(q,a,b);return texture(land,(c-fo)/fs).r+length(q-c);}
-void over(inout vec4 c,vec3 k,float a){a=clamp(a,0.,1.);c=vec4(k*a+c.rgb*(1.-a),a+c.a*(1.-a));}
-void main(){vec2 s=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)*px,p=s+vec2(0.,sy);vec4 v=texture(sea,clamp((p-org)/size,.004,.996));
- float d=v.g,amp=v.b,sm_=1.-m,D=coast(s),N=mix((dot(p,dir)+v.r)/lam,D/(2.6*st),m)-ph,f=max(fwidth(N),1e-5),id=mod(floor(N+.5),70.),x=N-floor(N+.5),dp=abs(x)/f*px;
- float env=.5+.5*sin(id*.8976+hash(vec2(id,3.))*1.2),along=vn(vec2(dot(p,vec2(-dir.y,dir.x))/150.,id*7.3)),B=smoothstep(db*1.2,db*.5,d)*sm_,edge=smoothstep(1.,13.,d);
- vec4 c=vec4(0.);
- /* shallow water in two flat blues, as on a chart. The edges breathe with each wave */
- float br=4.*sin(ph*6.2832);over(c,sh1,(1.-smoothstep(db*2.1-5.,db*2.1+5.,d+br))*sm_);over(c,sh2,(1.-smoothstep(db*1.05-4.,db*1.05+4.,d+br*1.4))*sm_);
- /* the body of each wave: a soft shade that builds toward the crest */
- float body=(x<0.?exp(x*5.5):exp(-x*24.))*(.35+.65*env)*amp;over(c,tide,body*.24*sm_*(1.-B*.5)*edge);
- /* the crest */
- float w=mix(.75+1.*env,1.,m),ln=1.-smoothstep(w*.5-.35*px,w*.5+.75*px,dp),fade=max(0.,1.-D/(2.6*st)/mix(40.,rip,m));
- float a=mix((.3+.62*env)*amp*smoothstep(.16,.5,along)*edge,.74*fade,m)*(1.-smoothstep(.3,.75,m)*step(D,0.))*(1.-smoothstep(.3,.6,f/px));
- over(c,mix(mix(tide*.86,deep,.25+.75*env),mix(deep,tide,.75),m),ln*a);
- /* a second swell, if there is one, crossing underneath */
- if(two>0.){float n=(dot(p,dir2)+v.r*.35)/lam2-ph2,g=max(fwidth(n),1e-5),e=abs(n-floor(n+.5))/g*px,k=mod(floor(n+.5),70.);over(c,tide*.9,(1.-smoothstep(0.,1.1,e))*two*.75*smoothstep(.35,.7,vn(vec2(dot(p,vec2(-dir2.y,dir2.x))/90.,k*5.1)))*sm_*sm_*(1.-B)*edge);}
- /* broken water: white that is solid at the front, falls apart behind it and runs up to the letters */
- float back=-x/.62,n1=vn(p*.07+vec2(id*3.,T*.2))*.5+vn(p*.19+vec2(T*.3,id))*.32+vn(p*.47-vec2(T*.5,id))*.18,foam=(x<.02&&back<1.)?smoothstep(.0,.34,n1-back*.78-(1.-B)*.5+.12)*smoothstep(1.,.55,back):0.;
- over(c,vec3(1.,.998,.985),foam*(.55+.45*amp)*smoothstep(0.,.1,B)*edge*sm_);over(c,deep,ln*B*.75*edge*smoothstep(.1,.4,along+.15));
- o=c*al;}`;
+vec4 at(vec2 p){return texture(sea,clamp((p-org)/size,.004,.996));}
+void main(){vec2 s=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)*px,p=s+vec2(0.,sy),q=p;float calm=1.-m;
+ /* lines part around the pointer, like everywhere else on the site */
+ vec2 e=s-mouse;float ed=length(e);if(ed<170.)q-=e/max(ed,1.)*pow(1.-ed/170.,2.)*38.*calm;
+ /* about, work and contact are rocks: the swell drags as it passes, wraps in behind and sends rings back. Pointing at one stirs it up */
+ float rock=1.;for(int i=0;i<3;i++){vec4 b=nv[i];vec2 w=s-b.xy,o=abs(w)-b.zw,cq=clamp(w,-b.zw,b.zw);float D=length(max(o,0.)),r=D/62.;vec2 u=(w-cq)/sqrt(D*D+90.);float h=hv[i];
+  rock*=mix(.0,1.,smoothstep(1.,13.,D));if(D<190.){float down=dot(w,dir),sh=exp(-pow(dot(w,vec2(-dir.y,dir.x))/(b.z*.8+12.),2.))*exp(-pow((down-34.)/62.,2.));
+   q+=(dir*(20.+10.*h)*sh-u*exp(-r*r*1.5)*(13.+7.*h)+u*sin(6.2832*(D/46.-ph*(2.+2.*h)))*(1.6+5.4*h)*exp(-D/(60.+30.*h))*smoothstep(2.,30.,D))*calm;}}
+ /* the crossing swell nudges everything sideways first */
+ vec2 q0=q;if(two>0.)for(int i=0;i<3;i++){float a=6.2832*(dot(q,dir2)/lam2-ph2);q=q0-dir2*sin(a)*lam2*.062*two*(.35+.65*vn(vec2(dot(q0,vec2(-dir2.y,dir2.x))/210.,floor(dot(q0,dir2)/lam2-ph2)*3.1)));}
+ vec4 v=at(q);float dd=v.g,near=exp(-dd/150.)*calm,lee=(1.-smoothstep(.15,.85,v.b))*exp(-dd/260.)*calm;vec2 gr=vec2(at(q+vec2(7.,0.)).g-at(q-vec2(7.,0.)).g,at(q+vec2(0.,7.)).g-at(q-vec2(0.,7.)).g)/14.;
+ /* some of each wave bounces back off the letters as a ripple, and the water behind them turns over in slow eddies */
+ q-=gr*sin(6.2832*(dd/78.-ph*2.+v.r/lam))*9.*near*smoothstep(4.,30.,dd)*(1.-lee);
+ {float u=T*.16;vec2 z=q/120.-dir*u*.6;float n0=vn(z),nx=vn(z+vec2(.06,0.)),ny=vn(z+vec2(0.,.06));q+=vec2(ny-n0,n0-nx)/.06*mix(5.,40.,lee)*calm;z=q/52.-dir*u;n0=vn(z);nx=vn(z+vec2(.06,0.));ny=vn(z+vec2(0.,.06));q+=vec2(ny-n0,n0-nx)/.06*mix(.6,9.,lee)*calm;}
+ v=at(q);vec2 cr=vec2(-dir.y,dir.x);float along=dot(q,cr),f=(dot(q,dir)+v.r+26.*(vn(q/330.+7.)-.5))/lam-ph,id=mod(floor(f),70.);
+ /* how steep this wave is here: some are bigger, and each one swells and fades along its length */
+ float set=.62+.38*sin(id*.8976+1.),a=clamp(.86*mix(.42,1.,vn(vec2(along/290.+id*5.7,id*1.3)))*set*mix(.35,1.,v.b)+.06+.34*near*v.b,0.,.88)*smoothstep(-30.,120.,v.g+20.),w=f;
+ 
+ float lo=floor(f),hi=lo+1.;for(int i=0;i<4;i++){w=(lo+hi)*.5;if(w+a*sin(6.2832*w)/6.2832>f)hi=w;else lo=w;}w=(lo+hi)*.5;for(int i=0;i<4;i++){float t=6.2832*w;w=clamp(w-(w+a*sin(t)/6.2832-f)/(1.+a*cos(t)),lo,hi);}
+ float crest=.5-.5*cos(6.2832*w),bunch=crest*a/.86,N0=(w+ph)*n-ph*6.5;
+ float D=coast(s),N=mix(N0,D/(2.6*st)-ph,m),g=max(fwidth(N),1e-5);
+ /* where lines crowd, every other one fades away, so they always read as lines */
+ float lod=max(0.,log2(g/px*3.5))*calm,l0=exp2(floor(lod)),fr=smoothstep(.15,.85,fract(lod));N/=l0;g/=l0;float kk=floor(N+.5),k=kk*l0,dp=abs(N-kk)/g*px,den=g/px,odd=mod(kk,2.)>.5?1.-fr:1.;
+ /* sand by the name, driftwood in the shallows, then lighter and lighter water with real blue in the crests. A warm line now and then */
+ float t=clamp(v.g/far+.34*(vn(q/230.+T*.03)-.5),0.,1.);vec3 c=mix(bark,wood,smoothstep(.0,.2,t));c=mix(c,sage,smoothstep(.14,.36,t));c=mix(c,tide,smoothstep(.34,.8,t));
+ c=mix(c,deep,bunch*.8*smoothstep(.04,.3,t));if(mod(k,11.)==4.)c=mix(c,rust,.8*calm*(1.-smoothstep(.2,.34,den)));
+ float wd=mix(mix(.75,1.75,bunch),1.,m),ln=1.-smoothstep(wd*.5-.35*px,wd*.5+.75*px,dp),fade=max(0.,1.-D/(2.6*st)/mix(40.,rip,m));
+ /* the lines step back behind the letters so the name stays easy to read */
+ float name=smoothstep(-2.,24.,v.g+5.*(vn(q/40.)-.5))*mix(1.,rock,calm);vec2 bd=abs(p-note.xy)-note.zw;name*=mix(.16,1.,smoothstep(0.,34.,length(max(bd,0.))+min(max(bd.x,bd.y),0.)));
+ float A=mix((.4+.6*bunch)*name,.74*fade,m)*(1.-smoothstep(.3,.75,m)*step(D,0.));ln*=odd;{float de=abs(mod(N+1.,2.)-1.)/g*px;ln=max(ln,1.-smoothstep(wd*.5-.35*px,wd*.5+.75*px,de));}ln=mix(ln,wd*den,smoothstep(.28,.55,den)*m);
+ vec4 col=vec4(mix(c,mix(deep,tide,.75),m),1.)*ln*A;
+ /* and under each crest, a breath of colour */
+ float wash=bunch*bunch*.15*calm*calm*smoothstep(10.,120.,v.g);col=col+vec4(mix(tide,sage,.18),1.)*wash*(1.-col.a);
+ o=col*al;}`;
  const sh=(t,x)=>{const q=G.createShader(t);G.shaderSource(q,x);G.compileShader(q);if(!G.getShaderParameter(q,G.COMPILE_STATUS))throw G.getShaderInfoLog(q);return q},P=G.createProgram();
  try{G.attachShader(P,sh(G.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));G.attachShader(P,sh(G.FRAGMENT_SHADER,FS));G.linkProgram(P);if(!G.getProgramParameter(P,G.LINK_STATUS))throw G.getProgramInfoLog(P)}catch(e){console.warn('title sea off',e);return null}
  G.useProgram(P);const U={},u=k=>U[k]??(U[k]=G.getUniformLocation(P,k)),n3=c=>c.map(v=>v/255),tex=[G.createTexture(),G.createTexture()];let LAND=null,F_=null,q=1,slow=0,seen=0,lost=false;c.addEventListener('webglcontextlost',()=>lost=true);
@@ -291,37 +306,29 @@ void main(){vec2 s=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)*px,p=s+vec2(0.,sy);
  const blur=(d,w,h,n)=>{for(;n--;){const c=d.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;d[i]=(c[i]*4+(c[i-1]+c[i+1]+c[i-w]+c[i+w])*2+c[i-w-1]+c[i-w+1]+c[i+w-1]+c[i+w+1])/16}}return d},head=d=>{const a=(d+180)*Math.PI/180;return[Math.sin(a),-Math.cos(a)]};
  return{land(f,st){const d=new Float32Array(f.w*f.h);for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++)d[y*f.w+x]=f.d[Math.max(1,Math.min(f.h-2,y))*f.w+Math.max(1,Math.min(f.w-2,x))];load(1,f.w,f.h,G.R16F,G.RED,blur(d,f.w,f.h,3));LAND={x:f.X-f.s*.5,y:f.Y-f.s*.5,w:f.w*f.s,h:f.h*f.s,st}},get ok(){return !lost},get field(){return F_},
   /* the coast is the shape of the letters. Solve for the arrival time of the swell everywhere around it */
-  coast(){const g_=sm_?5:6,M=96,w=Math.ceil((W+2*M)/g_),h=Math.ceil((H+2*M)/g_),k=document.createElement('canvas');k.width=w;k.height=h;const z=k.getContext('2d',{willReadFrequently:true}),tn=h1.firstChild,cs=getComputedStyle(h1),rg=document.createRange(),y0=scrollY;z.scale(1/g_,1/g_);z.translate(M,M);z.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;z.lineWidth=g_;z.lineJoin='round';const mt=z.measureText('x');
+  coast(){const nb=$('buoy').getBoundingClientRect(),nr=document.createRange();nr.selectNodeContents($('buoy'));const nw=nr.getBoundingClientRect().width;NOTE=nw?[nb.left+nw/2,nb.top+scrollY+nb.height/2,nw/2,nb.height/2-4]:[0,-999,1,1];const g_=sm_?5:6,M=96,w=Math.ceil((W+2*M)/g_),h=Math.ceil((H+2*M)/g_),k=document.createElement('canvas');k.width=w;k.height=h;const z=k.getContext('2d',{willReadFrequently:true}),tn=h1.firstChild,cs=getComputedStyle(h1),rg=document.createRange(),y0=scrollY;z.scale(1/g_,1/g_);z.translate(M,M);z.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;z.lineWidth=g_;z.lineJoin='round';const mt=z.measureText('x');
    for(let i=0;i<tn.length;i++){rg.setStart(tn,i);rg.setEnd(tn,i+1);const b=rg.getBoundingClientRect(),y=b.top+y0+(b.height-mt.fontBoundingBoxAscent-mt.fontBoundingBoxDescent)/2+mt.fontBoundingBoxAscent;z.fillText(tn.data[i],b.left,y);z.strokeText(tn.data[i],b.left,y)}
    const a=z.getImageData(0,0,w,h).data,N=w*h,e=new Float64Array(N);for(let i=0;i<N;i++)e[i]=a[4*i+3]>90?0:1e9;edt(e,w,h);const d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=Math.max(0,Math.sqrt(e[i])*g_-8);blur(d,w,h,sm_?2:3);
-   const S=SWELL,lam=(36+6*S.p)*(sm_?.82:1),R=lam*1.15+46,D=head(S.d),[dx,dy]=D,cs_=i=>lp(.44,1,sm(cl(d[i]/R))),t=new Float32Array(N).fill(1e9),done=new Uint8Array(N),hp=[],hv=[];
+   const S=SWELL,lam=(36+6*S.p)*(sm_?.82:1),R=lam*2.1+70,D=head(S.d),[dx,dy]=D,cs_=i=>lp(.25,1,Math.pow(sm(cl(d[i]/R)),.8)),t=new Float32Array(N).fill(1e9),done=new Uint8Array(N),hp=[],hv=[];
    const push=(i,v)=>{let n=hp.length;hp.push(i);hv.push(v);while(n){const p=(n-1)>>1;if(hv[p]<=v)break;hp[n]=hp[p];hv[n]=hv[p];n=p}hp[n]=i;hv[n]=v},pop=()=>{const r=hp[0],i=hp.pop(),v=hv.pop(),L=hp.length;if(L){let n=0;for(;;){let c=2*n+1;if(c>=L)break;if(c+1<L&&hv[c+1]<hv[c])c++;if(hv[c]>=v)break;hp[n]=hp[c];hv[n]=hv[c];n=c}hp[n]=i;hv[n]=v}return r};
    const flat=(x,y)=>(x*g_-M)*dx+(y*g_-M)*dy,start=(x,y)=>{const i=y*w+x,v=flat(x,y);t[i]=v;push(i,v)};for(let x=0;x<w;x++){if(dy>.001)start(x,0);if(dy<-.001)start(x,h-1)}for(let y=0;y<h;y++){if(dx>.001)start(0,y);if(dx<-.001)start(w-1,y)}
    while(hp.length){const i=pop();if(done[i])continue;done[i]=1;const x=i%w,y=(i/w)|0;for(const j of [x?i-1:-1,x<w-1?i+1:-1,y?i-w:-1,y<h-1?i+w:-1]){if(j<0||done[j])continue;const X=j%w,Y=(j/w)|0,a=Math.min(X?t[j-1]:1e9,X<w-1?t[j+1]:1e9),b=Math.min(Y?t[j-w]:1e9,Y<h-1?t[j+w]:1e9),q=g_/cs_(j),v=Math.abs(a-b)<q?(a+b+Math.sqrt(2*q*q-(a-b)**2))/2:Math.min(a,b)+q;if(v<t[j]){t[j]=v;push(j,v)}}}
-   const rs=new Float32Array(N);for(let y=0;y<h;y++)for(let x=0;x<w;x++)rs[y*w+x]=t[y*w+x]-flat(x,y);blur(rs,w,h,12);
+   const rs=new Float32Array(N);for(let y=0;y<h;y++)for(let x=0;x<w;x++)rs[y*w+x]=t[y*w+x]-flat(x,y);blur(rs,w,h,8);
    /* behind the name, out of the swell's direct line, waves are smaller */
    const am=new Float32Array(N).fill(1);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,gx=(rs[i+1]-rs[i-1])/(2*g_)+dx,gy=(rs[i+w]-rs[i-w])/(2*g_)+dy,l=Math.hypot(gx,gy)||1;am[i]=lp(.03,1,sm(cl(((gx*dx+gy*dy)/l-.12)/.72)))}for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=Math.max(1,Math.min(w-2,x)),Y=Math.max(1,Math.min(h-2,y));if(X!==x||Y!==y)am[y*w+x]=am[Y*w+X]}blur(am,w,h,4);
-   const T4=new Float32Array(N*4);for(let i=0;i<N;i++){T4[4*i]=rs[i];T4[4*i+1]=d[i];T4[4*i+2]=am[i]}load(0,w,h,G.RGBA16F,G.RGBA,T4);
+   const T4=new Float32Array(N*4);for(let i=0;i<N;i++){T4[4*i]=rs[i];T4[4*i+1]=d[i];T4[4*i+2]=am[i]}load(0,w,h,G.getExtension('OES_texture_float_linear')?G.RGBA32F:G.RGBA16F,G.RGBA,T4);
    F_={w,h,g:g_,M,rs,d,am,dir:D,lam,db:Math.min(sm_?56:96,(sm_?18:24)+S.h*(sm_?17:26)),dir2:head(S.d2),lam2:(36+6*S.p2)*(sm_?.82:1)}},
   draw(T,m,al,sy){if(!LAND||!F_)return;const dp=Math.min(2,devicePixelRatio||1)*q,w=Math.round(W*dp),h=Math.round(H*dp),f=F_;if(c.width!==w||c.height!==h){c.width=w;c.height=h}G.viewport(0,0,w,h);
-   for(const [k,v] of [['px',W/w],['m',m],['al',al],['lam',f.lam],['lam2',f.lam2],['ph',PH],['ph2',PH2],['sy',sy],['db',f.db],['st',LAND.st],['rip',RIP],['two',SWELL.h2?Math.min(.42,.16+SWELL.h2*.3):0],['T',T]])G.uniform1f(u(k),v);
-   for(const [k,a,b] of [['res',w,h],['dir',...f.dir],['dir2',...f.dir2],['org',-f.M-f.g*.5,-f.M-f.g*.5],['size',f.w*f.g,f.h*f.g],['fo',LAND.x,LAND.y],['fs',LAND.w,LAND.h]])G.uniform2f(u(k),a,b);
-   G.uniform1i(u('sea'),0);G.uniform1i(u('land'),1);G.uniform3fv(u('deep'),n3(PW));G.uniform3fv(u('tide'),n3(IC));G.uniform3fv(u('sh1'),n3([226,234,233]));G.uniform3fv(u('sh2'),n3([198,218,227]));
+   for(const [k,v] of [['px',W/w],['m',m],['al',al],['lam',f.lam*(sm_?1.7:2.4)],['lam2',f.lam2*(sm_?1.5:2)],['ph',PH],['ph2',PH2],['sy',sy],['st',LAND.st],['rip',RIP],['two',SWELL.h2?Math.min(1,.45+SWELL.h2*.4):0],['T',T],['n',Math.round(f.lam*(sm_?1.7:2.4)/(sm_?10.5:13))],['far',Math.max(H*.62,W*.36)]])G.uniform1f(u(k),v);
+   for(const [k,a,b] of [['res',w,h],['dir',...f.dir],['dir2',...f.dir2],['org',-f.M-f.g*.5,-f.M-f.g*.5],['size',f.w*f.g,f.h*f.g],['fo',LAND.x,LAND.y],['fs',LAND.w,LAND.h],['mouse',mx,my]])G.uniform2f(u(k),a,b);
+   G.uniform4f(u('note'),...NOTE);{const a=[];NAV.forEach((e,i)=>{const b=e.getBoundingClientRect();a.push(b.left+b.width/2,b.top+b.height/2,b.width/2+1,7);HV[i]+=((e.matches(':hover,:focus-visible')?1:0)-HV[i])*.07});while(a.length<12)a.push(-9999,-9999,1,1);G.uniform4fv(u('nv[0]'),a);G.uniform3fv(u('hv'),HV)}G.uniform1i(u('sea'),0);G.uniform1i(u('land'),1);G.uniform3fv(u('deep'),n3(rgb('#2b7fae')));G.uniform3fv(u('tide'),n3(rgb('#6fabc9')));for(const [k,v] of [['bark',rgb('#a8764c')],['wood',rgb('#cda679')],['sage',rgb('#8fbccd')],['rust',rgb('#b9814f')]])G.uniform3fv(u(k),n3(v));
    G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT);G.drawArrays(G.TRIANGLES,0,3);g.drawImage(c,0,0,W,H);
    /* if a device can't keep up, draw a little softer */
    const now=performance.now(),dt=now-seen;seen=now;if(dt<400&&!calm){slow=slow*.95+dt*.05;if(slow>27&&q>.55){q=Math.max(.55,q*.85);slow=16}}}}})();
-/* wave heights, set down like soundings. Each one rides its own wave in: it rises as the wave stands up over the shallows, and goes when it breaks */
-const SOUND=[];const soundings=(sy,m,dt)=>{const f=SEA&&SEA.field;if(!f||m>.6)return;const at=(a,x,y)=>{const X=Math.max(0,Math.min(f.w-2,(x+f.M)/f.g)),Y=Math.max(0,Math.min(f.h-2,(y+f.M)/f.g)),i=X|0,j=Y|0,u=X-i,v=Y-j,k=j*f.w+i;return (a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+f.w]*(1-u)+a[k+f.w+1]*u)*v},[dx,dy]=f.dir,ph=(x,y)=>(x*dx+y*dy+at(f.rs,x,y))/f.lam-PH,n=sm_?6:12;
- while(SOUND.length<n){let ok=null;for(let t=0;t<30&&!ok;t++){const x=30+Math.random()*(W-60),y=(sm_?120:84)+Math.random()*(H-(sm_?200:160));if(at(f.d,x,y)>f.db*1.7&&SOUND.every(q=>Math.hypot(q.x-x,q.y-y)>(sm_?96:150)))ok={x,y,a:0,go:0,left:9+Math.random()*16,k:Math.floor(ph(x,y))+.5}}if(!ok)break;SOUND.push(ok)}
- g.textAlign='center';g.textBaseline='middle';g.font=`400 ${sm_?14:15}px Jost,sans-serif`;g.lineJoin='round';
- for(let i=SOUND.length;i--;){const q=SOUND[i];if(q.k-PH>0&&0)continue;const e=8,gx=(ph(q.x+e,q.y)-ph(q.x-e,q.y))/(2*e),gy=(ph(q.x,q.y+e)-ph(q.x,q.y-e))/(2*e),l=gx*gx+gy*gy||1;let off=q.k-ph(q.x,q.y);if(Math.abs(off)>35)q.k-=Math.sign(off)*70,off=q.k-ph(q.x,q.y);const st=Math.max(-6,Math.min(6,off/Math.sqrt(l)));q.x+=gx/Math.sqrt(l)*st;q.y+=gy/Math.sqrt(l)*st;
-  const d=at(f.d,q.x,q.y),id=((Math.round(q.k+.5)%70)+70)%70;q.left-=dt;if(q.left<0||d<f.db*.85||q.x<16||q.x>W-16||q.y<(sm_?100:64)||q.y>H-62)q.go=1;q.a+=((q.go?0:1)-q.a)*Math.min(1,dt*(q.go?2.6:1.2));if(q.go&&q.a<.03){SOUND.splice(i,1);continue}
-  const ft=SWELL.h*3.281*(.62+.5*(.5+.5*Math.sin(id*.8976)))*at(f.am,q.x,q.y)*(1+.55*sm(cl(1-(d-f.db)/(f.db*1.6)))),tx=ft.toFixed(1);g.globalAlpha=q.a*(1-cl(m/.45));g.strokeStyle='#f3efe6';g.lineWidth=5;g.globalAlpha*=.85;g.strokeText(tx,q.x,q.y-sy);g.globalAlpha=q.a*(1-cl(m/.45));g.fillStyle=`rgb(${BR})`;g.fillText(tx,q.x,q.y-sy)}
- g.globalAlpha=1;g.textAlign='left';g.textBaseline='alphabetic'};
 /* what the buoy off Portland says, plus a second swell from the NOAA model when there is one */
 const WAY=['north','northeast','east','southeast','south','southwest','west','northwest'],way=d=>WAY[Math.round(d/45)%8];
 fetch('/lines/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{const b=d.buoys&&d.buoys['44007'],S=SWELL;if(!b||b.h==null)return;S.h=b.h;S.p=Math.max(3,Math.min(18,b.p||8));S.d=b.d??150;const w=d.waves&&d.waves.south;if(w){const i=Math.round((Date.now()/1000-w.t0)/w.step),x=w.parts.map(p=>p.map(a=>a[i])).filter(p=>p[0]>.12&&p[1]&&Math.abs(p[1]-S.p)>2.5).sort((a,b)=>b[0]-a[0])[0];if(x){S.h2=x[0];S.p2=Math.max(3,Math.min(18,x[1]));S.d2=x[2]}}
- const ft=v=>(v*3.281).toFixed(1)+' ft',old=Date.now()/1000-b.t>10800;$('buoy').textContent=`${old?'Last reading':'Right now'} off Portland: ${ft(S.h)} at ${Math.round(S.p)} seconds from the ${way(S.d)}`+(S.h2&&!sm_?`, and ${ft(S.h2)} at ${Math.round(S.p2)} from the ${way(S.d2)}`:'');SOUND.length=0;if(SEA&&W)SEA.coast();dirty=true}).catch(()=>{});
+ const ft=v=>(v*3.281).toFixed(1)+' ft',old=Date.now()/1000-b.t>10800;{const A=(h,p,d)=>`<span><svg viewBox="0 0 16 16" style="rotate:${Math.round(d)}deg"><path d="M8 2v11M4 9.2 8 13.4l4-4.2"/></svg>${(h*3.281).toFixed(1)} ft ${Math.round(p)}s</span>`,q=$('buoy');q.innerHTML='<svg viewBox="0 0 30 16" class="w"><path d="M1 10c4 0 5-5 9-5s5 5 9 5 5-5 9-5"/></svg>'+A(S.h,S.p,S.d)+(S.h2?A(S.h2,S.p2,S.d2):'');q.setAttribute('aria-label',q.title=`${old?'Last reading':'Right now'} off Portland: ${ft(S.h)} at ${Math.round(S.p)} seconds from the ${way(S.d)}`+(S.h2?`, and ${ft(S.h2)} at ${Math.round(S.p2)} from the ${way(S.d2)}`:''))};if(SEA&&W)SEA.coast();dirty=true}).catch(()=>{});
 const mk=()=>({p:new Float32Array(L*K*2),c:Array(L).fill(TN),w:new Float32Array(L).fill(1),a:new Float32Array(L),o:new Float32Array(L)});
 const put=(S,i,pts,c,w,a)=>{S.p.set(pts,i*K*2);S.c[i]=c;S.w[i]=w;S.a[i]=a};
 const fill=(S,n)=>{for(let i=n;i<L;i++){S.p.copyWithin(i*K*2,(i%n)*K*2,(i%n+1)*K*2);S.c[i]=S.c[i%n];S.w[i]=.5;S.a[i]=0}};
@@ -370,7 +377,7 @@ const build=()=>{const F=fig();ST=[];seed=7;
 const cv=$('c'),g=cv.getContext('2d');let tops=[],wind=8,mx=-999,my=-999,t0=performance.now(),active=2025,lit=0,litAt=0,dirty=true;
 let secs=[...document.querySelectorAll('[data-s]:not([hidden])')];const ents=[...document.querySelectorAll('[data-y]')];
 const stick=()=>{for(const d of document.querySelectorAll('.s>div'))d.style.top=Math.min(0,innerHeight-d.offsetHeight)+'px'};
-const layout=()=>{stick();const w=document.documentElement.clientWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<(sm_?130:1)){tops=secs.map(s=>s.offsetTop);return}W=w;H=h;sm_=W<=760;L=sm_?84:120;K=sm_?90:112;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);build();SEA&&SEA.coast();SOUND.length=0;tops=secs.map(s=>s.offsetTop);dirty=true};
+const layout=()=>{stick();const w=document.documentElement.clientWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<(sm_?130:1)){tops=secs.map(s=>s.offsetTop);return}W=w;H=h;sm_=W<=760;L=sm_?84:120;K=sm_?90:112;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);build();SEA&&SEA.coast();tops=secs.map(s=>s.offsetTop);dirty=true};
 const label=(s,x,y,al,sz=14,c=BR)=>{g.globalAlpha=al;g.fillStyle=`rgb(${c})`;g.font=`500 ${sz}px Jost,sans-serif`;g.fillText(s,x,y);g.globalAlpha=1};
 /* Ocean swell. Deep-water waves: speed depends on length (w = sqrt(g*k)), and each point travels in a small circle.
    The first two trains are close in length, so they drift in and out of step and arrive in sets. [length px, height px, heading] */
@@ -410,7 +417,8 @@ const frame=now=>{const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y===und
  GR=sm_?10:16;for(let q=0;q<5;q++)M[q]+=((mode===q?1:0)-M[q])*(calm?1:.06);while(rip.length&&now-rip[0][2]>1500)rip.shift();
  g.lineJoin='round';g.lineCap='round';const m=ti?sm(cl((f0-.1)/.68)):1,dt=Math.min(.1,Math.max(0,T-(frame.T??T)));frame.T=T;let swap=ti?sm(cl((f0-(wet?.78:.3))/(wet?.08:.4))):1;NK=ti?sm(cl((f0-.86)/.14)):1;
  if(!calm){PH=(PH+dt*lp(1/SWELL.p,.22,m))%70;PH2=(PH2+dt/(SWELL.p2||9))%70}
- if(wet&&swap<1){g.restore();SEA.draw(T,m,(1-swap)*(calm?1:sm(cl(T/1.4))),sy);if(!calm||1)soundings(sy,m,dt);const v=(1-swap)*sm(cl((m-.4)/.45));if(v>0){const p=ST[1].p;g.beginPath();for(let q=0;q<K;q++)g[q?'lineTo':'moveTo'](p[2*q],p[2*q+1]);g.globalAlpha=v;g.strokeStyle=`rgb(${BR})`;g.lineWidth=2.2;g.lineJoin='round';g.stroke();g.globalAlpha=1}g.save();g.translate(zx,zy);g.scale(zm,zm);g.translate(-zx,-zy)}
+ document.documentElement.classList.toggle('atsea',!!wet&&m<.45);
+ if(wet&&swap<1){g.restore();SEA.draw(T,m,(1-swap)*(calm?1:sm(cl(T/1.4))),sy);const v=(1-swap)*sm(cl((m-.4)/.45));if(v>0){const p=ST[1].p;g.beginPath();for(let q=0;q<K;q++)g[q?'lineTo':'moveTo'](p[2*q],p[2*q+1]);g.globalAlpha=v;g.strokeStyle=`rgb(${BR})`;g.lineWidth=2.2;g.lineJoin='round';g.stroke();g.globalAlpha=1}g.save();g.translate(zx,zy);g.scale(zm,zm);g.translate(-zx,-zy)}
  for(let i=0;i<L;i++){const e=zo?1:mo?sm(cl(f*1.55-(i/L)*.55)):0;let a=Math.min(1,lp(S.a[i]*(S.rings?ringA(S,i):1),N.a[i]*(N.rings?ringA(N,i):1),e)),w=lp(S.w[i],N.w[i],e),c1=S.c[i],c2=N.c[i];
   if(zo)a*=wet?Math.max(swap,i&&!(N.rip[i]>=0)?sm(cl((m-.55)/.45)):0):swap;{const R=zo?N:S;if(R.map&&R.rip[i]>=0&&(zo||e<1))a*=lp(Math.max(0,1-(R.rip[i]+ripT(T))/RIP),1,zo?0:e)}
 
