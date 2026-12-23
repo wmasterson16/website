@@ -1,8 +1,8 @@
-import {SPOTS,FEED} from './spots.js?v=12';
-import * as M from './surf.js?v=11';
-import {Sea,rgb,mix,css,paper} from './sea.js?v=12';
+import {SPOTS,FEED} from './spots.js?v=14';
+import * as M from './surf.js?v=14';
+import {Sea,rgb,mix,css,paper} from './sea.js?v=14';
 import {pull} from './feed.js?v=11';
-import {stage,skyAt,shapeOf} from './stage.js?v=13';
+import {stage,skyAt,shapeOf} from './stage.js?v=14';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
@@ -65,6 +65,7 @@ function strip(r){const c=fit(r.strip);if(!c)return;const{g,W,H}=c,a=F_[r.s.id],
 const blow=(d,c,z=15)=>`<svg width="${z}" height="${z}" viewBox="-10 -10 20 20" style="display:inline-block;vertical-align:-2px" aria-hidden="true"><g transform="rotate(${d})" stroke="${c}" fill="${c}" stroke-width="2"><path d="M0-9V3"/><path d="M0 9L-5 0H5Z" stroke="none"/></g></svg>`;
 const state=(a,s)=>({hol:shapeOf(s,a).hol,ft:a.h.ft,T:a.h.T||8,wind:a.w.s,off:a.off,tide:a.td.ft,color:M.COLOR[a.word]});
 function paint(){
+  dress();
   heading();
   for(const r of rows){const a=H_(r.s),m=a.h.sw[0];r.sea.set(state(a,r.s));r.rt.textContent=a.word;r.rt.style.setProperty('--c',M.COLOR[a.word]);r.rt.style.setProperty('--k',ink(a.word));r.hv.hidden=!a.heavy;
     r.ft.innerHTML=a.h.ft<.5?'flat':`${M.range(a.h.ft)} <small>ft</small>`;r.dt.innerHTML=`${m?`${Math.round(m.p)}s from ${M.card(m.d)}`:'no swell'}<br>${blow(a.w.d,M.INK.soft)} ${M.card(a.w.d)} ${a.w.s}${a.w.g?'–'+a.w.g:''} mph<br>tide ${a.td.ft.toFixed(1)} ft${a.td.up==null?'':a.td.up?' rising':' falling'}`;strip(r)}
@@ -74,7 +75,7 @@ function paint(){
 const HOUR=1.1;
 const aheadOf=s=>sec=>{const a=F_[s.id],x=cl(t+(acc+sec)/HOUR,0,N-1),i=Math.floor(x),f=x-i,p=a[i],q=a[Math.min(N-1,i+1)];return{ft:p.h.ft*(1-f)+q.h.ft*f,color:M.COLOR[a[t].word]}};
 let slow;
-function setPlay(on){playing=on;acc=0;$('play').textContent=on?'pause':'play';if(on&&t>=N-1)t=nowI();
+function setPlay(on){playing=on;acc=0;for(const b of document.querySelectorAll('.pl')){b.setAttribute('aria-label',on?'Pause':'Play');b.title=on?'Pause':'Play';b.classList.toggle('on',on)}if(on&&t>=N-1)t=nowI();
   aim();clearInterval(slow);if(on&&still)slow=setInterval(tickPlay,HOUR*1e3);paint()}
 function aim(){for(const r of rows)r.sea.ahead=playing?aheadOf(r.s):null}
 function tickPlay(){if(t>=N-1)setPlay(false);else setT(t+1)}
@@ -129,9 +130,13 @@ function ready(d){D=d;const w=D.wind.north;T0=w.t0;N=Math.min(...Object.values(D
 function picks(){$('pick').innerHTML=SPOTS.map(s=>`<label><input type="checkbox" id="p-${s.id}" value="${s.id}" ${hidden.includes(s.id)?'':'checked'}>${s.name}</label>`).join('')}
 function route(){const s=SPOTS.find(x=>'#'+x.id===location.hash)||null,ch=s!==open;open=s;if(s)pickd=s;$('one').hidden=!s;under();if(playing)aim();$('buoy').hidden=!D.buoys?.['44007']?.hist?.length;rows.forEach(r=>r.sea.size());paint();if(ch)scrollTo(0,0)}
 const key=()=>{$('key').innerHTML='<b>rating</b>'+Object.entries(M.COLOR).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join('')+'<span style="--c:var(--pink)" class="hk">heavy</span>';};
-let dark=store.get('dark',false);
-function dress(){M.theme(dark);paper(M.INK.bg,M.INK.ink);document.documentElement.toggleAttribute('data-dark',dark);$('dark').setAttribute('aria-pressed',dark);key()}
-dress();$('dark').onclick=()=>{dark=!dark;store.set('dark',dark);dress();if(D){for(const r of rows)r.sea.cur=null;if(flat)flat.cur=null;paint();buoy()}};
+// light, dark, or dynamic: dark whenever it is dark out at the hour on screen
+const MODES=['light','dark','auto'];let mode=store.get('mode','auto'),dark=null;if(!MODES.includes(mode))mode='auto';
+const FACE={light:'<circle cx="13" cy="10" r="3.6"/><path d="M13 2.200V4M13 16V17.800M5.200 10H7M19 10H20.800M7.500 4.500L8.800 5.800M17.200 14.200L18.500 15.500M7.500 15.500L8.800 14.200M17.200 5.800L18.500 4.500"/>',dark:'<path d="M14.500 2.600A7.600 7.600 0 1 0 20.600 13.200 8 8 0 0 1 14.500 2.600Z"/>',auto:'<circle cx="13" cy="10" r="7"/><path d="M13 3A7 7 0 0 1 13 17Z" style="fill:var(--ink)"/>'},SAY={light:'Light',dark:'Dark',auto:'Dynamic, follows the sun'};
+function night(){if(mode!=='auto')return mode==='dark';if(!D)return document.documentElement.hasAttribute('data-dark');const s=lead(),at=t===nowI()&&!mine?Date.now()/1e3:T0+t*3600,[u,d]=M.sun(s.lat,s.lon,at);return at<u-1800||at>d+1800}
+function dress(){const n=night();if(n===dark)return;dark=n;M.theme(dark);paper(M.INK.bg,M.INK.ink);document.documentElement.toggleAttribute('data-dark',dark);key();if(D)buoy()}
+const face=()=>{$('dark').innerHTML=`<svg viewBox="0 0 26 20">${FACE[mode]}</svg>`;$('dark').title=SAY[mode];$('dark').setAttribute('aria-label',`Theme: ${SAY[mode]}`)};
+face();dress();$('dark').onclick=()=>{mode=MODES[(MODES.indexOf(mode)+1)%3];store.set('mode',mode);face();if(D)paint();else dress()};setInterval(()=>D&&mode==='auto'&&paint(),6e4);
 $('back').onclick=()=>{location.hash='top'};
 $('sort').onclick=()=>{sort=sort==='north'?'best':'north';store.set('sort',sort);build();paint()};
 $('choose').onclick=()=>{const h=$('pick').hidden=!$('pick').hidden;$('choose').setAttribute('aria-expanded',!h)};

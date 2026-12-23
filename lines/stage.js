@@ -1,6 +1,6 @@
 // The top of the page: the 3D ocean and everything you touch around it. app.js owns the forecast and the clock.
-import {Ocean,BREAKS,clamp} from './ocean.js?v=12';
-import * as M from './surf.js?v=11';
+import {Ocean,BREAKS,clamp} from './ocean.js?v=14';
+import * as M from './surf.js?v=14';
 const $=i=>document.getElementById(i),low=s=>s.toLowerCase(),rad=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // the water wears the rating: the same five colours as the week, the spot names and the list below
 const RAMP={flat:['#a99684','#bba896','#c9b9a8'],poor:['#6f4433','#93604a','#ab7a63'],fair:['#cf7f3f','#e59a5c','#eab07d'],good:['#6479c4','#7d91d6','#98a9e0'],great:['#22387f','#2c469f','#5169b8']};
@@ -9,7 +9,7 @@ const tideQ=ft=>clamp((ft+.5)/10.5),tideName=v=>v<.28?'low tide':v>.72?'high tid
 const mx=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),ez=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
 const HUE={light:{set:['#e2688f','#f3a9b4'],rise:['#ee8a3a','#f7bd84']},dark:{set:['#b03a68','#5a2348'],rise:['#c8642a','#5c301f']}};for(const m in HUE)for(const k in HUE[m])HUE[m][k]=HUE[m][k].map(hex);
 export function skyAt(at,[u,d],cloud,dark){const g=t=>Math.exp(-(((at-t)/3000)**2)),a=g(d),b=g(u),[hue,hue2]=HUE[dark?'dark':'light'][a>b?'set':'rise'];
-  return{hue,hue2,deep:dark?[.125,.155,.23]:[.957,.929,.898],glow:Math.max(a,b)*(1-.4*ez(.85,1,(cloud??35)/100))}}
+  return{hue,hue2,deep:dark?[.115,.135,.18]:[.957,.929,.898],glow:Math.max(a,b)*(1-.4*ez(.85,1,(cloud??35)/100))}}
 const extra=(s,c)=>c.ft<.8?'':s.shut>.5?', closing out':s.soft>.45?', too much tide':'';
 // the stoke meter, shrunk to an underline. Hover for the word
 const mini=k=>{const d='M0 6'+Array.from({length:6},(_,i)=>{const x=i*5,h=1+i*.95;return `C${x+2.3} 6 ${x+1.5} ${6-h} ${x+2.7} ${6-h}S${x+3} 6 ${x+5} 6`}).join(''),p=o=>`<path d="${d}" fill="none" stroke="currentColor" ${o}/>`;return `<svg viewBox="0 0 30 6" role="img" aria-label="Stoke: ${k.word}"><title>${k.word}</title><clipPath id="sk"><rect y="-2" width="${(k.n+1)*5}" height="10"/></clipPath>${p('stroke-width=".7" stroke-opacity=".25"')}${p('stroke-width="1.1" clip-path="url(#sk)"')}<rect y="-6" width="30" height="16" fill="transparent"/></svg>`};
@@ -21,13 +21,13 @@ export const shapeOf=(s,a)=>Ocean.shape(cond(s,a));
 export function stage(A){
   let O=null;try{O=new Ocean($('gl'))}catch(e){return null}
   const VIEW={barrel:{yaw:-1.16,pitch:.17},bird:{yaw:-Math.PI/2,pitch:1.5}};let flying=null,view='barrel',live=true,S={},sky=null;
-  const heaven=()=>{const D=M.INK.dark;O.bg=hex(M.INK.bg);O.dark=D;sky=A.sky(A.spot(),live&&!A.mine()&&A.t()===A.nowI());if(still||!O.sky.set||O.wasDark!==D){O.sky=structuredClone(sky);O.sky.set=1;O.wasDark=D}};
+  const heaven=()=>{const D=M.INK.dark;O.bgTo=hex(M.INK.bg);O.dkTo=D?1:0;sky=A.sky(A.spot(),live&&!A.mine()&&A.t()===A.nowI());if(still||!O.sky.set){O.sky=structuredClone(sky);O.sky.set=1;O.bg=O.bgTo;O.dk=O.dkTo}};
   const frameCam=()=>{const a=O.W/O.H;if(!O.round)return{dist:a<1?2.2:1.85,ty:.07,sx:.2};return a<.8?{dist:3.5,ty:.05,sx:.34}:a<1.3?{dist:2.9,ty:.06,sx:.12}:{dist:Math.max(2.05,4.95/a),ty:.06-.12*clamp((820-O.H)/130)}};
   const target=()=>{const s=A.spot(),a=A.hour(s);return{a,c:cond(s,a)}};
   function paint(){const s=A.spot(),{a,c}=target();O.set(c);heaven();S={a,c,s,sw:a.h.sw.filter((p,i)=>p.h>.15&&p.k>.15&&(!i||p.p>=4&&p.ft>a.h.ft*.16)).slice(0,3)};const sh=Ocean.shape(c),mine=!!A.mine(),miss=mine&&a.h.sw[0]&&a.h.sw[0].k<.3;
     $('nm').textContent=s.name;$('ds').innerHTML=`${a.h.ft<.5?'flat':`${M.range(a.h.ft)} ft, ${M.body(a.h.ft)}`}${extra(sh,c)}${miss?', swell misses it':''}<br>${A.wind(a.off,a.w.s)}, ${tideName(c.tide)}`;
-    if(!mine){$('when').textContent=`${A.wd(a.at)} ${A.h1(a.at)}`;$('slide').value=A.t();$('slide').setAttribute('aria-valuetext',$('when').textContent)}
-    $('try').hidden=!mine;$('slidew').hidden=mine;$('ctl').style.visibility=mine?'hidden':'';$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='try')===mine));
+    if(!mine){$('when').textContent=`${A.wd(a.at)} ${A.h1(a.at)}`;$('slide').value=A.t();$('slide').setAttribute('aria-valuetext',$('when').textContent)}else $('when').textContent='your conditions';
+    $('try').hidden=!mine;$('slidew').hidden=mine;$('ctl').style.visibility=$('play2').style.visibility=mine?'hidden':'';$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='try')===mine));
     for(const b of $('spots').children){const z=A.spots().find(x=>'s-'+x.id===b.id),on=z===s;on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');b.querySelector('svg,i')?.remove();b.insertAdjacentHTML('beforeend',on?mini(M.stoke(s,a)):`<i style="--c:${M.COLOR[A.hour(z).word]}"></i>`)}
     if(!mine)strip();if(still){O.cur=null;O.set(c);O.step(2);draw()}}
   function build(){$('spots').innerHTML=A.spots().map(s=>`<button class="q" id="s-${s.id}" title="${s.name}">${s.short||s.name}</button>`).join('');$('slide').max=A.N()-1}
@@ -42,7 +42,7 @@ export function stage(A){
     for(let i=-1;i<N/24+1;i++){const d=M.sun(s.lat,s.lon,T+i*86400)[1],u=M.sun(s.lat,s.lon,T+(i+1)*86400)[0];R(X(d-e),X(d+e),o,n);g.fillStyle=n;g.fillRect(X(d+e),0,X(u-e)-X(d+e),b);R(X(u-e),X(u+e),n,o)}}
   $('spots').onclick=e=>{const b=e.target.closest('button');if(b)A.pick(b.id.slice(2))};
   $('slide').oninput=e=>{live=false;A.setT(+e.target.value)};
-  $('play').onclick=()=>{live=false;A.play(!A.playing())};addEventListener('keydown',e=>{if(e.key!==' '||e.repeat||A.mine())return;const f=document.activeElement;if(f?.closest?.('textarea,select,input:not([type=range]),a[href]')||f?.matches?.('button:focus-visible')&&f!==$('play'))return;if(!A.playing()&&st.getBoundingClientRect().bottom<120)return;e.preventDefault();if(f?.tagName==='BUTTON')f.blur();live=false;A.play(!A.playing())});$('now').onclick=()=>{A.play(false);A.setT(A.nowI());live=true};$('best').onclick=()=>{live=false;A.play(false);A.setT(A.best(A.spot()))};
+  document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{live=false;A.play(!A.playing())});addEventListener('keydown',e=>{if(e.key!==' '||e.repeat||A.mine())return;const f=document.activeElement;if(f?.closest?.('textarea,select,input:not([type=range]),a[href]')||f?.matches?.('button:focus-visible')&&!f.matches('.pl'))return;if(!A.playing()&&st.getBoundingClientRect().bottom<120)return;e.preventDefault();if(f?.tagName==='BUTTON')f.blur();live=false;A.play(!A.playing())});$('now').onclick=()=>{A.play(false);A.setT(A.nowI());live=true};$('best').onclick=()=>{live=false;A.play(false);A.setT(A.best(A.spot()))};
   /* your own conditions: one swell, wind and tide, run through the same model as the forecast, everywhere on the page */
   let Y=null;const DIAL=[['h','swell',0,20,.5,v=>v+' ft'],['T','period',4,18,1,v=>v+' s'],['sd','swell from',30,215,5,M.card],['wind','wind',0,35,1,v=>v+' mph'],['wd','wind from',0,355,5,M.card],['tide','tide',0,1,.05,v=>tideName(v).replace(' tide','')]];
   $('try').innerHTML=DIAL.map(([k,n,a,b,s])=>`<div><label for="d-${k}"><span>${n}</span><output id="o-${k}"></output></label><input type="range" id="d-${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
@@ -58,10 +58,9 @@ export function stage(A){
   /* full screen: no circle, just water. The words step back when the mouse rests, and the screen stays awake */
   const st=$('stage');let rest,wl;const wake=()=>{st.classList.remove('idle');clearTimeout(rest);if(st.classList.contains('full'))rest=setTimeout(()=>st.classList.add('idle'),3200)};
   const awake=async on=>{try{if(on)wl=await navigator.wakeLock?.request('screen');else{await wl?.release();wl=null}}catch{}};
-  const wide=on=>{if(on===st.classList.contains('full'))return;st.classList.toggle('full',on);st.classList.toggle('pin',on&&!document.fullscreenElement);O.round=on?0:1;Object.assign(O.cam,frameCam());$('full').title=on?'Leave full screen':'Full screen';if(on)scrollTo(0,0);awake(on);wake()};
+  const wide=on=>{if(on===st.classList.contains('full'))return;st.classList.toggle('full',on);st.classList.toggle('pin',on&&!document.fullscreenElement);O.round=on?0:1;Object.assign(O.cam,frameCam());$('full').title=on?'Leave full screen':'Full screen';$('full').setAttribute('aria-pressed',on);if(on)scrollTo(0,0);awake(on);wake()};
   $('full').onclick=async()=>{if(st.classList.contains('full')){if(document.fullscreenElement)await document.exitFullscreen();wide(false)}else{try{await document.documentElement.requestFullscreen()}catch{}wide(true)}};
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)wide(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&st.classList.contains('pin'))wide(false)});for(const k of['pointermove','pointerdown','keydown'])st.addEventListener(k,wake);
-  const big=()=>innerHeight>=screen.height-1&&innerWidth>=screen.width-1&&screen.width>900;let was=big();addEventListener('resize',()=>{const b=big();if(b!==was){was=b;if(!document.fullscreenElement)wide(b)}});
   setInterval(()=>{if(S.a)heaven();if(live&&!A.mine()&&!A.playing()&&A.t()!==A.nowI())A.setT(A.nowI())},6e4);
   /* the rim: where the wind and each swell come from */
   const ov=$('ov'),g=ov.getContext('2d');
@@ -75,6 +74,6 @@ export function stage(A){
   let last=0,seen=true,dr=0,dw=0;new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(st);
   function frame(n){const dt=Math.min(.05,(n-last)/1e3||.016);last=n;if(seen&&!document.hidden){const a=O.cam,f=frameCam();if(flying){const k=1-Math.exp(-dt*5);a.yaw+=(flying.yaw-a.yaw)*k;a.pitch+=(flying.pitch-a.pitch)*k;if(Math.abs(flying.yaw-a.yaw)+Math.abs(flying.pitch-a.pitch)<.002)flying=null}
     const up=O.round?.17*clamp((a.pitch-.4)/1):0;a.tx=Math.cos(a.yaw)*up+(f.sx||0)*clamp((1-a.pitch)/.6);a.tz=Math.sin(a.yaw)*up;a.fov+=((O.round?.52:.74)-a.fov)*.12;a.dist+=(f.dist*(1+(O.round?1.08+.22*clamp((820-O.H)/130):.3)*clamp((a.pitch-.3)/1.1))-a.dist)*.12;a.ty+=(f.ty*(1-clamp((a.pitch-.3)/.8))-a.ty)*.12;
-    if(!O.round&&st.classList.contains('idle')&&!flying){dr+=dt;const w=Math.sin(dr*.045)*.14;a.yaw+=w-dw;dw=w}O.fast=A.playing()?2.2:1;if(sky){const q=1-Math.exp(-dt*2.5),Y=O.sky;for(const k of['hue','hue2','deep'])Y[k]=mx(Y[k],sky[k],Y.glow<.02?1:q);Y.glow+=(sky.glow-Y.glow)*q}O.step(dt);draw()}if(!still)requestAnimationFrame(frame)}
+    if(!O.round&&st.classList.contains('idle')&&!flying){dr+=dt;const w=Math.sin(dr*.045)*.14;a.yaw+=w-dw;dw=w}O.fast=A.playing()?2.2:1;if(sky){const q=1-Math.exp(-dt*2.5),Y=O.sky;O.dk+=(O.dkTo-O.dk)*q;O.bg=mx(O.bg,O.bgTo,q);for(const k of['hue','hue2','deep'])Y[k]=mx(Y[k],sky[k],Y.glow<.02?1:q);Y.glow+=(sky.glow-Y.glow)*q}O.step(dt);draw()}if(!still)requestAnimationFrame(frame)}
   Object.assign(O.cam,VIEW.barrel,frameCam(),{tx:0,tz:0,fov:.52});new ResizeObserver(()=>{O.size();if(S.a){strip();if(still)draw()}}).observe(st);document.fonts?.load('15px Jost').then(()=>S.a&&!A.mine()&&strip());
   if(!still)requestAnimationFrame(frame);window.__O=O;return{paint,build}}

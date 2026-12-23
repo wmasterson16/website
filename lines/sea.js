@@ -11,7 +11,7 @@ export const paper=(bg,ink)=>{BG=rgb(bg);INK=rgb(ink)};
 // The front of a wave, crest to trough, at five moments. x runs toward the beach, both axes in wave heights.
 // Points 0-6 are the top of the lip out to its tip, 7-10 its underside, 11-13 the face and the trough ahead.
 // Three families, the same ones the 3D ocean uses: throwing, pitching and spilling. How hollow the hour is picks between them.
-import {THROW,PITCH,SPILL} from './ocean.js?v=12';
+import {THROW,PITCH,SPILL} from './ocean.js?v=14';
 const lerpA=(a,b,t)=>t<=0?a:t>=1?b:a.map((v,i)=>v+(b[i]-v)*t);
 const poses=h=>[0,1,2,3,4].map(i=>h<.5?lerpA(SPILL[i],PITCH[i],sm(.22,.42,h)):lerpA(PITCH[i],THROW[i],sm(.5,.85,h)));
 // water depth over breaking depth, to how far through the break the wave is
