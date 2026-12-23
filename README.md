@@ -9,3 +9,7 @@ To see the layout with stand-in photos, open wilmasterson.com/?demo
 
 ## Visitor stats
 Counted by Cloudflare Web Analytics (Cloudflare dashboard, Analytics, Web analytics). `stats.mjs` adds the counter to every page each time the site publishes, new projects included. The family tree is left out.
+
+## Credits
+
+key lab piano: [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, CC BY 3.0. Shortened and compressed.
