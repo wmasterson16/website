@@ -5,6 +5,8 @@ import PostalMime from 'postal-mime';
 const NAMES={higgins:'higgins beach',scarborough:'scarborough beach',pinepoint:'pine point',oob:'old orchard',fortunes:'fortunes rocks',goochs:'gooch’s',ogunquit:'ogunquit rivermouth',shortsands:'short sands',longsands:'long sands'};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),WORDS=['flat','poor','fair','good','great'],MID={flat:4,poor:14,fair:37,good:64,great:88};
 const word=s=>s<25?'poor':s<50?'fair':s<78?'good':'great',LIM={h:[.6,1.6],s:[-20,20]};
+// the only pages allowed to send reports
+const SITES=['https://wilmasterson.com','https://www.wilmasterson.com'];
 const json=(o,status=200,extra={})=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json','x-content-type-options':'nosniff',...extra}});
 const get=async(env,k,d)=>(await env.LINES.get(k,'json'))??d,put=(env,k,v,o)=>env.LINES.put(k,JSON.stringify(v),o);
 const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -45,7 +47,7 @@ const spot=async(env,b)=>{const T=await get(env,'tuning',{v:1,beaches:{}});retur
 const mail=(env,subject,text)=>env.EMAIL.send({from:{email:env.FROM,name:'lines'},to:env.OWNER,subject:subject.replace(/[\r\n]+/g,' ').slice(0,180),text});
 
 async function report(req,env){
-  const own=new URL(req.url).origin;if(req.headers.get('origin')!==own)return json({error:'origin'},403);
+  if(!SITES.includes(req.headers.get('origin')))return json({error:'origin'},403);
   const raw=await req.text();if(raw.length>6000)return json({error:'too long'},413);let q;try{q=JSON.parse(raw)}catch{return json({error:'json'},400)}
   if(q.site)return json({ok:true}); // a hidden box only robots fill in
   const b=String(q.beach||''),note=String(q.note||'').replace(/[\u0000-\u0008\u000b-\u001f]/g,' ').trim().slice(0,1000),n=(v,a,z)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=z?v:null,ft=n(q.ft,0,60),score=n(q.score,0,100),own1=n(q.own,.4,2)??1;
@@ -94,8 +96,9 @@ async function reply(msg,env){
   return mail(env,sub,'I was not sure what you meant, so nothing changed. Reply "yes", "no" or "undo", or set your own, like "height +10%".')}
 
 export default{
-  async fetch(req,env){const u=new URL(req.url),p=u.pathname.replace(/\/$/,'');
-    try{if(p==='/lines/api/tuning'&&req.method==='GET'){const T=await get(env,'tuning',{v:1,beaches:{}});return json({v:T.v,beaches:T.beaches},200,{'cache-control':'public, max-age=60'})}
-      if(p==='/lines/api/report'&&req.method==='POST')return await report(req,env)}catch(e){console.error(e);return json({error:'server'},500)}
-    return json({error:'not found'},404)},
+  async fetch(req,env){const p=new URL(req.url).pathname.replace(/\/$/,''),o=req.headers.get('origin'),ok=SITES.includes(o)?o:SITES[0],cors=r=>{r.headers.set('access-control-allow-origin',ok);r.headers.set('vary','origin');return r};
+    if(req.method==='OPTIONS')return cors(new Response(null,{status:204,headers:{'access-control-allow-methods':'GET, POST','access-control-allow-headers':'content-type','access-control-max-age':'86400'}}));
+    try{if(p==='/tuning'&&req.method==='GET'){const T=await get(env,'tuning',{v:1,beaches:{}});return cors(json({v:T.v,beaches:T.beaches},200,{'cache-control':'public, max-age=60'}))}
+      if(p==='/report'&&req.method==='POST')return cors(await report(req,env))}catch(e){console.error(e);return cors(json({error:'server'},500))}
+    return cors(json({error:'not found'},404))},
   async email(msg,env){await reply(msg,env)}};

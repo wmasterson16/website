@@ -5,7 +5,7 @@ Cloudflare Worker behind the "enhance model" button. `index.js` is the source, `
 Build: `npm i postal-mime esbuild && npx esbuild entry.js --bundle --format=esm --minify --charset=ascii --outfile=worker.js`
 
 Settings in Cloudflare
-- Route: `wilmasterson.com/lines/api/*`
+- Custom domain: `lines-api.wilmasterson.com` (the site itself is served straight from GitHub, so a route on it would never run)
 - KV storage bound as `LINES`
 - Send email bound as `EMAIL`, limited to the owner's address
 - Workers AI bound as `AI`
