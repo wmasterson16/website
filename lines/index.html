@@ -39,7 +39,7 @@ input[type=range]{appearance:none;-webkit-appearance:none;background:none;width:
 input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--ink)}input[type=range]::-moz-range-track{height:1px;background:var(--ink)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px var(--bg)}
 input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:0;box-shadow:0 0 0 4px var(--bg)}
-#say{text-shadow:0 0 5px var(--bg),0 0 5px var(--bg),0 0 9px var(--bg)}@media(min-width:801px){#say h1{white-space:nowrap}}
+#say{text-shadow:0 0 5px var(--sky,var(--bg)),0 0 5px var(--sky,var(--bg)),0 0 9px var(--sky,var(--bg))}@media(min-width:801px){#say h1{white-space:nowrap}}
 #try{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 28px;grid-column:2;min-height:74px;align-items:center}#try label{display:flex;justify-content:space-between;gap:8px;font-size:15.5px;line-height:1.2}#try output{color:var(--soft);white-space:nowrap}
 /* full screen: no circle, just water. The words step back when the mouse rests */
 #side,#foot,#say{transition:opacity .8s}.full.idle #side,.full.idle #foot,.full.idle #ctl .q{opacity:0;pointer-events:none}.full.idle #say{opacity:.55}#ctl .q{transition:opacity .8s}.full.idle{cursor:none}#stage:not(.full) .fs{display:none}
@@ -62,7 +62,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 <span id="slidew"><canvas id="strip" aria-hidden="true"></canvas><input type="range" id="slide" min="0" aria-label="Forecast hour"></span><div id="try" hidden></div></div></div></header>
 <p id="sub"></p>
 <style>
-#warn{padding:18px var(--pad);background:#c93b68;color:#fff;font-size:18px;line-height:1.38}#warn p{max-width:58em}#warn a:hover{color:#fff}
+#warn{padding:0 var(--pad);font-size:16px;line-height:1.42;color:var(--soft)}#warn p{max-width:50em;margin-bottom:8px}#warn b{font-weight:400;color:var(--pink)}
 main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:16px}.key b{font-weight:500}.sw::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--c)}.key span::before{content:"";display:inline-block;width:20px;height:9px;margin-right:7px;background:var(--c)}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 30px;margin-bottom:14px}
@@ -103,7 +103,7 @@ main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
   <div class="tune"><span id="tq"></span><button class="t" data-k=".9">it was smaller</button><button class="t" data-k="1">spot on</button><button class="t" data-k="1.1">it was bigger</button><button class="t" id="treset" hidden>reset</button></div>
 </section>
 <section id="all">
-  <div class="bar"><h2 id="allh">every spot, same moment</h2><div><div class="key" id="key"></div><div class="key" id="key2"></div></div></div>
+  <div class="bar"><h2 id="allh">every spot, same moment</h2><div><div class="key" id="key"></div></div></div>
   <div class="bar soft"><p>Drag the week up top or any strip here and every wave moves with it. Tap a name to open the spot.</p><span><button class="t" id="sort"></button>&emsp;<button class="t" id="choose" aria-expanded="false">choose spots</button></span></div>
   <div class="pick" id="pick" hidden></div>
   <div id="rows"></div>
@@ -125,5 +125,5 @@ footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:
 </div></section>
 </main>
 <footer><p id="fresh"></p><p>Waves: NOAA GFS-Wave, served by <a href="https://open-meteo.com/">Open-Meteo</a>. Wind and warnings: <a href="https://www.weather.gov/gyx/">National Weather Service, Gray</a>. Tide: <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8418150">NOAA, Portland</a>, a few minutes off at the other beaches. Buoys: <a href="https://www.ndbc.noaa.gov/station_page.php?station=44007">NOAA NDBC</a>.</p><p>Made by <a href="../">Wil Masterson</a>.</p><p>A model, not a lifeguard. Look at the water before you paddle out, and don’t go alone in winter.</p></footer>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body></html>

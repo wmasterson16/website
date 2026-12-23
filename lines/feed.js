@@ -13,7 +13,7 @@ export function spread(field,f,t0,n){const a=Array(n).fill(null);for(const {vali
 export async function wind(){
   const o={};for(const [k,z] of Object.entries(FEED.zones)){
     const p=await J('https://api.weather.gov/points/'+z.wind),g=(await J(p.properties.forecastGridData)).properties,t0=Math.floor(Date.now()/36e5)*3600,n=168,mph=v=>Math.round(v*.621371);
-    o[k]={t0,s:spread(g.windSpeed,mph,t0,n),g:spread(g.windGust,mph,t0,n),d:spread(g.windDirection,v=>v,t0,n),f:spread(g.temperature,v=>Math.round(v*1.8+32),t0,n)};
+    o[k]={t0,s:spread(g.windSpeed,mph,t0,n),g:spread(g.windGust,mph,t0,n),d:spread(g.windDirection,v=>v,t0,n),f:spread(g.temperature,v=>Math.round(v*1.8+32),t0,n),c:spread(g.skyCover,v=>v,t0,n),r:spread(g.probabilityOfPrecipitation,v=>v,t0,n)};
   }return o;
 }
 export async function tides(){
