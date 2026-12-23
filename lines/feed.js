@@ -25,7 +25,7 @@ export async function alerts(){
   const r=await J('https://api.weather.gov/alerts/active?zone='+FEED.alerts);
   return r.features.map(({properties:p})=>({event:p.event,from:U(p.onset||p.effective),to:U(p.ends||p.expires)}));
 }
-// NDBC buoys. NDBC blocks browsers on other sites, so only the hourly job calls this one.
+// NDBC buoys. NDBC blocks browsers on other sites, so only the hourly job calls this one. The page itself uses buoysLive.
 export function parseBuoy(txt,hours=48){
   const n=s=>s==='MM'||s===undefined?null:+s,rows=txt.trim().split('\n').filter(l=>l[0]!=='#').map(l=>l.trim().split(/\s+/)).map(c=>({t:Date.UTC(c[0],c[1]-1,c[2],c[3],c[4])/1000,wd:n(c[5]),ws:n(c[6]),h:n(c[8]),p:n(c[9]),d:n(c[11]),w:n(c[14])}));
   const last=k=>rows.find(r=>r[k]!=null&&rows[0].t-r.t<6*3600)?.[k]??null,wv=rows.find(r=>r.h!=null&&r.p!=null);
@@ -35,9 +35,19 @@ export function parseBuoy(txt,hours=48){
 export async function buoys(){
   const o={};for(const id of Object.keys(FEED.buoys)){try{const r=await fetch(`https://www.ndbc.noaa.gov/data/realtime2/${id}.txt`);if(!r.ok)throw Error(r.status);o[id]=parseBuoy(await r.text())}catch(e){console.warn('buoy',id,e.message)}}return o;
 }
+// The same buoys through IOOS, NOAA's sensor network, which does let a web page read it. About an hour behind.
+const IOOS={'44007':'gov-ndbc-44007','44098':'edu_ucsd_cdip_160'};
+export async function buoysLive(){
+  const since=new Date(Date.now()-50*36e5).toISOString().slice(0,19)+'Z',o={};
+  await Promise.all(Object.entries(IOOS).map(async([id,ds])=>{try{const k=id==='44007',v=['time','sea_surface_wave_significant_height','sea_surface_wave_period_at_variance_spectral_density_maximum','sea_surface_wave_from_direction',k?'sea_surface_temperature':'sea_water_temperature'];
+    const j=await J(`https://erddap.sensors.ioos.us/erddap/tabledap/${ds}.json?${v.join()}&time%3E=${since}`),r=j.table.rows.map(x=>[U(x[0]),...x.slice(1)]).sort((a,b)=>a[0]-b[0]),w=r.filter(x=>x[1]!=null);if(!w.length)return;
+    const z=w.filter(x=>x[2]!=null).at(-1)||w.at(-1),hist=[];for(const x of w)if(!hist.length||x[0]-hist.at(-1)[0]>=3300)hist.push([x[0],x[1]]);
+    o[id]={t:z[0],h:z[1],p:z[2]==null?null:Math.round(z[2]),d:z[3],water:r.filter(x=>x[4]!=null).at(-1)?.[4]??null,ws:null,wd:null,hist}}catch(e){console.warn('buoy',id,e.message)}}));
+  if(!o['44007'])throw Error('no buoy');return o;
+}
 // Each part stands alone: if one source is down the rest still refresh.
 export async function pull(old={},withBuoys=false){
-  const jobs={waves,wind,tides,alerts,...(withBuoys?{buoys}:{})},k=Object.keys(jobs),r=await Promise.allSettled(k.map(x=>jobs[x]()));
-  const out={...old,at:{...old.at}};let ok=0;r.forEach((x,i)=>{if(x.status==='fulfilled'){out[k[i]]=x.value;out.at[k[i]]=Math.round(Date.now()/1000);ok++}else console.warn(k[i],x.reason?.message)});
+  const jobs={waves,wind,tides,alerts,buoys:withBuoys?async()=>{const o=await buoys();return o['44007']?.h!=null?o:buoysLive()}:buoysLive},k=Object.keys(jobs),r=await Promise.allSettled(k.map(x=>jobs[x]()));
+  const out={...old,at:{...old.at}};let ok=0;r.forEach((x,i)=>{if(x.status==='fulfilled'){out[k[i]]=k[i]==='buoys'?{...old.buoys,...x.value}:x.value;out.at[k[i]]=Math.round(Date.now()/1000);ok++}else console.warn(k[i],x.reason?.message)});
   return ok?out:null;
 }

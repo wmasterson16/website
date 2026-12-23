@@ -6,7 +6,8 @@ export const FAST=6;
 export const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 export const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=(c,a=1)=>`rgba(${c.map(v=>v|0)},${a})`;
 const hash=n=>{const s=Math.sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s)};
-const BG=rgb('#f4ede5'),INK=rgb('#3b2219');
+let BG=rgb('#f4ede5'),INK=rgb('#3b2219');
+export const paper=(bg,ink)=>{BG=rgb(bg);INK=rgb(ink)};
 // The front of a wave, crest to trough, at five moments. x runs toward the beach, both axes in wave heights.
 // Points 0-6 are the top of the lip out to its tip, 7-10 its underside, 11-13 the face and the trough ahead.
 const POSE=[

@@ -19,17 +19,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .soft{color:var(--soft)}.t{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;min-height:44px}.t:hover,a:hover{color:var(--pink)}
 :focus-visible{outline:2px solid #2c469f;outline-offset:3px;border-radius:3px}canvas,svg{display:block}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html[data-dark]{color-scheme:dark;--bg:#11141d;--ink:#f1e7dc;--soft:#b3a7a4;--line:#f1e7dc2b;--pink:#ff8fb0}body{transition:background-color .4s,color .4s;background:var(--bg)}
 h1,h2{font-family:Newsreader,Georgia,serif;font-weight:300;letter-spacing:-.035em}
 </style>
-</head>
+<script>try{if(localStorage.getItem('lines-dark')==='true')document.documentElement.setAttribute('data-dark','')}catch{}</script></head>
 <body>
 <style>
 #stage{position:relative;height:100svh;min-height:560px;background:var(--bg);overflow:hidden}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #say{position:absolute;left:var(--pad);top:clamp(14px,2.4vw,30px);max-width:min(25em,52%);pointer-events:none}#say h1{margin-bottom:10px}#say p{font-size:clamp(16px,1.3vw,20px);line-height:1.34}#say b{font-weight:500}
 #side{position:absolute;right:var(--pad);top:clamp(14px,2.4vw,30px);display:flex;gap:22px;align-items:baseline}
-.q{min-height:40px;opacity:.42;transition:opacity .25s}.q:hover,.q[aria-pressed=true],.q[aria-current]{opacity:1}.sf.q{font-size:clamp(25px,2vw,32px)}
-#foot{position:absolute;inset:auto 0 0;padding:0 var(--pad) calc(14px + env(safe-area-inset-bottom,0px));padding-top:34px;background:linear-gradient(#f4ede500,#f4ede5f2 34px,var(--bg) 60px)}
+.q{min-height:40px;opacity:.55;transition:opacity .25s}.q:hover,.q[aria-pressed=true],.q[aria-current]{opacity:1}.sf.q{font-size:clamp(25px,2vw,32px)}
+#foot{position:absolute;inset:auto 0 0;padding:0 var(--pad) calc(14px + env(safe-area-inset-bottom,0px));padding-top:34px;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 80%,transparent) 40px,var(--bg) 78px)}
 #spots{display:flex;gap:4px 24px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 #spots .q{flex:none;position:relative;font-size:16.5px;min-height:42px}#spots svg{position:absolute;left:0;bottom:3px;width:30px;height:6px;overflow:visible;opacity:.6}
 #row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 30px;align-items:center}#mode{display:flex;gap:20px}
@@ -43,7 +44,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 #try{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 28px;grid-column:2;min-height:74px;align-items:center}#try label{display:flex;justify-content:space-between;gap:8px;font-size:15.5px;line-height:1.2}#try output{color:var(--soft);white-space:nowrap}
 /* full screen: no circle, just water. The words step back when the mouse rests */
 #side,#foot,#say{transition:opacity .8s}.full.idle #side,.full.idle #foot,.full.idle #ctl .q{opacity:0;pointer-events:none}.full.idle #say{opacity:.55}#ctl .q{transition:opacity .8s}.full.idle{cursor:none}#stage:not(.full) .fs{display:none}
-#stage.pin{position:fixed;inset:0;z-index:9;height:auto}
+
 @media(max-width:800px){#stage{min-height:640px}#say{max-width:none;right:var(--pad)}#say p{font-size:17px}#side{top:14px;right:10px}#ds{min-width:0;grid-column:1/-1;text-align:left;font-size:16px;grid-row:1}.l2{display:inline}.l2::before{content:', '}#row{grid-template-columns:minmax(0,1fr);gap:2px}#slidew{height:66px}#mode .sf{font-size:23px}#try{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr;gap:4px 16px}#try label{flex-direction:column;gap:0;font-size:15px}}
 /* the clock keeps its width, so nothing moves when the hour does */
 #say{max-width:min(27em,58%)}#ics .q{text-align:center}#ds{text-align:left!important}
@@ -56,11 +57,12 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 </style>
 <header id="stage"><canvas id="gl" aria-label="A 3D drawing of the waves. Drag to turn it, tap the water for a ripple."></canvas><canvas id="gl2" aria-hidden="true"></canvas><canvas id="ov" aria-hidden="true"></canvas>
 <div id="say"><h1 id="nm"></h1><p id="ds" aria-live="polite"></p></div>
-<div id="side"><p id="ctl"><span id="when"></span><button class="q" id="play">play</button><button class="q" id="now">now</button><button class="q" id="best">best</button></p><div id="ics"><button class="q ic" data-v="bird" title="Bird’s eye" aria-label="Bird’s eye view"><svg viewBox="0 0 26 20"><path d="M1.5 9.5C5 5.2 9.6 5.6 13 11.4 16.4 5.6 21 5.2 24.500 9.500"/></svg></button><button class="q ic" data-v="barrel" title="Barrel" aria-label="Barrel view, beach on the left"><svg viewBox="0 0 26 20"><path d="M1.500 17.500C6 17 7.200 4 15.500 3.200 21.500 2.800 24.300 7 23.300 11.200 22 7.500 18.600 6.700 16.200 8.600 13.200 11 14.400 16.400 24.500 17.500"/></svg></button><button class="q ic" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 26 20"><path d="M4.500 7V2.500H9M17 2.500H21.500V7M21.500 13V17.500H17M9 17.500H4.500V13"/></svg></button></div></div>
+<div id="side"><p id="ctl"><span id="when"></span><button class="q" id="play">play</button><button class="q" id="now">now</button><button class="q" id="best">best</button></p><div id="ics"><button class="q ic" data-v="bird" title="Bird’s eye" aria-label="Bird’s eye view"><svg viewBox="0 0 26 20"><path d="M1.5 9.5C5 5.2 9.6 5.6 13 11.4 16.4 5.6 21 5.2 24.500 9.500"/></svg></button><button class="q ic" data-v="barrel" title="Barrel" aria-label="Barrel view, beach on the left"><svg viewBox="0 0 26 20"><path d="M1.500 17.500C6 17 7.200 4 15.500 3.200 21.500 2.800 24.300 7 23.300 11.200 22 7.500 18.600 6.700 16.200 8.600 13.200 11 14.400 16.400 24.500 17.500"/></svg></button><button class="q ic" id="dark" title="Dark" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 26 20"><path d="M14.500 2.600A7.600 7.600 0 1 0 20.600 13.200 8 8 0 0 1 14.500 2.600Z"/></svg></button><button class="q ic" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 26 20"><path d="M4.500 7V2.500H9M17 2.500H21.500V7M21.500 13V17.500H17M9 17.500H4.500V13"/></svg></button></div></div>
 <div id="foot"><div id="spots" role="group" aria-label="Spots"></div>
 <div id="row"><div id="mode"><button class="sf q" data-m="cast" aria-pressed="true">forecast</button><button class="sf q" data-m="try" aria-pressed="false">try conditions</button></div>
 <span id="slidew"><canvas id="strip" aria-hidden="true"></canvas><input type="range" id="slide" min="0" aria-label="Forecast hour"></span><div id="try" hidden></div></div></div></header>
 <p id="sub"></p>
+<style>@media(max-width:800px){#ctl{gap:11px!important}#ctl .q,#when{font-size:16px!important}#when{min-width:4.3em!important}#play{min-width:2.7em!important}#ics{gap:0!important;margin-right:-7px}#ics .ic{min-width:32px;min-height:44px}}</style>
 <style>
 #warn{padding:0 var(--pad);font-size:16px;line-height:1.42;color:var(--soft)}#warn p{max-width:50em;margin-bottom:8px}#warn b{font-weight:400;color:var(--pink)}
 main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
@@ -74,7 +76,7 @@ main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
 .hv{margin-left:8px;color:var(--pink);font-weight:500;font-size:16px}.key .hk::before{height:3px;vertical-align:middle}.row canvas.w{width:100%;height:104px}.row canvas.s{width:100%;height:78px;position:relative;z-index:2;cursor:ew-resize}
 .ft{font-size:clamp(34px,3vw,46px);line-height:1;letter-spacing:-.03em;white-space:nowrap}.ft small{font-size:.45em;letter-spacing:0}
 .dt{font-size:15px;line-height:1.35;color:var(--soft);margin-top:5px}
-.pick{display:flex;flex-wrap:wrap;gap:2px 22px;margin-bottom:12px}.pick label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.pick input{width:18px;height:18px;accent-color:#3b2219}
+.pick{display:flex;flex-wrap:wrap;gap:2px 22px;margin-bottom:12px}.pick label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.pick input{width:18px;height:18px;accent-color:var(--ink)}
 @media(max-width:1000px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 18px;padding:14px 0}.row .s{grid-column:1/-1}.row .w{grid-row:1/3;grid-column:2}.row canvas.w{height:122px}}
 </style>
 <main>
@@ -87,7 +89,7 @@ main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
 .big b{font-weight:400;display:block;font-size:clamp(28px,3vw,44px);line-height:1.05;letter-spacing:-.025em}.big p:first-child{color:var(--soft)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:30px clamp(28px,5vw,80px);margin-top:44px;align-items:start}
 #rose{width:100%;max-width:470px;margin:auto}#rose text{font:400 15px Jost,sans-serif;fill:var(--ink)}
-.why{display:grid;gap:17px;margin-top:20px}.why div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:0 16px}.why i{height:10px;align-self:center;background:linear-gradient(var(--c),var(--c)) 0/var(--w) 100% no-repeat #3b221916;transition:background-size .3s}.why span{grid-column:2;color:var(--soft);font-size:16px}
+.why{display:grid;gap:17px;margin-top:20px}.why div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:0 16px}.why i{height:10px;align-self:center;background:linear-gradient(var(--c),var(--c)) 0/var(--w) 100% no-repeat color-mix(in srgb,var(--ink) 9%,transparent);transition:background-size .3s}.why span{grid-column:2;color:var(--soft);font-size:16px}
 #week{margin-top:46px}#chart{width:100%;height:390px;cursor:ew-resize;touch-action:pan-y;margin-top:14px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:12px;border-top:1px solid var(--line)}
 .days button{display:flex;flex-direction:column;justify-content:flex-start;padding:12px 10px 14px 0;border-bottom:1px solid var(--line)}.days b{display:block;font-weight:400;font-size:25px;letter-spacing:-.02em}.days small{font-size:15px;color:var(--soft);display:block;line-height:1.3}
@@ -125,5 +127,5 @@ footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:
 </div></section>
 </main>
 <footer><p id="fresh"></p><p>Waves: NOAA GFS-Wave, served by <a href="https://open-meteo.com/">Open-Meteo</a>. Wind and warnings: <a href="https://www.weather.gov/gyx/">National Weather Service, Gray</a>. Tide: <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8418150">NOAA, Portland</a>, a few minutes off at the other beaches. Buoys: <a href="https://www.ndbc.noaa.gov/station_page.php?station=44007">NOAA NDBC</a>.</p><p>Made by <a href="../">Wil Masterson</a>.</p><p>A model, not a lifeguard. Look at the water before you paddle out, and don’t go alone in winter.</p></footer>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body></html>

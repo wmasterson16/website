@@ -1,14 +1,14 @@
-import {SPOTS,FEED} from './spots.js?v=4';
-import * as M from './surf.js?v=4';
-import {Sea,rgb,mix,css} from './sea.js?v=4';
-import {pull} from './feed.js?v=7';
-import {stage,skyAt} from './stage.js?v=8';
+import {SPOTS,FEED} from './spots.js?v=9';
+import * as M from './surf.js?v=9';
+import {Sea,rgb,mix,css,paper} from './sea.js?v=9';
+import {pull} from './feed.js?v=9';
+import {stage,skyAt} from './stage.js?v=9';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
 const F=o=>{const f=new Intl.DateTimeFormat('en-US',{timeZone:TZ,...o});return t=>f.format(t*1e3)};
 const wd=F({weekday:'short'}),wl=F({weekday:'long'}),hr=F({hour:'numeric'}),hm=F({hour:'numeric',minute:'2-digit'}),hN=F({hour:'numeric',hourCycle:'h23'}),low=s=>s.toLowerCase();
-const h1=t=>low(hr(t)).replace(' ',''),ink=w=>['good','fair','flat'].includes(w)?'#2a1710':'#fff';
+const h1=t=>low(hr(t)).replace(' ',''),ink=w=>['good','fair','flat',M.INK.dark&&'great'].includes(w)?M.INK.chip:'#fff';
 let D,T0,N,t=0,easy=null,best=null,open=null,mine=null,F_={},hidden=store.get('hidden',[]),tune=store.get('tune',{}),sort=store.get('sort','north'),playing=false,acc=0,nudge=1,obsT=0;
 const spots=()=>SPOTS.filter(s=>!hidden.includes(s.id));
 // ---------- one spot, one hour ----------
@@ -58,16 +58,16 @@ function drag(cv,padL){let on=false;const go=e=>{const r=cv.getBoundingClientRec
 const nights=s=>{const o=[];for(let d=-1;d<9;d++){const a=M.sun(s.lat,s.lon,T0+d*86400),b=M.sun(s.lat,s.lon,T0+(d+1)*86400);o.push([a[1],b[0]])}return o};
 const midnights=()=>{const o=[];for(let i=0;i<N;i++)if(+hN(T0+i*3600)%24===0)o.push(i);return o};
 function strip(r){const c=fit(r.strip);if(!c)return;const{g,W,H}=c,a=F_[r.s.id],b=H-20,x=i=>i/(N-1)*W,S=(b-2)/10;
-  g.fillStyle='#3b22190d';for(const [u,d] of nights(r.s)){const A=cl(x((u-T0)/3600),0,W),B=cl(x((d-T0)/3600),0,W);g.fillRect(A,0,B-A,b)}
-  const st=3,n=Math.floor(W/st);g.lineWidth=1.7;for(let k=0;k<=n;k++){const i=k/n*(N-1),j=Math.floor(i),f=i-j,p=a[j],q=a[Math.min(N-1,j+1)],h=p.h.ft*(1-f)+q.h.ft*f;g.strokeStyle=M.COLOR[p.word];g.beginPath();g.moveTo(k*st+.8,b);g.lineTo(k*st+.8,b-Math.max(1.5,Math.min(10,h)*S));g.stroke();if(p.heavy){g.fillStyle='#b8305a';g.fillRect(k*st,0,2,2.5)}}
-  g.fillStyle='#75564a';g.font='14px Jost,sans-serif';g.textAlign='center';const m=midnights(),e=[0,...m,N-1];for(let k=0;k<e.length-1;k++){const w=x(e[k+1])-x(e[k]);if(w<34)continue;let hi=0;for(let i=e[k];i<e[k+1];i++)hi=Math.max(hi,a[i].h.ft);g.fillText(M.range(hi),(x(e[k])+x(e[k+1]))/2,H-4)}
-  g.strokeStyle='#3b2219';g.lineWidth=1.5;g.beginPath();g.moveTo(cl(x(t),1,W-1),0);g.lineTo(cl(x(t),1,W-1),b);g.stroke()}
+  g.fillStyle=M.INK.ink+'0d';for(const [u,d] of nights(r.s)){const A=cl(x((u-T0)/3600),0,W),B=cl(x((d-T0)/3600),0,W);g.fillRect(A,0,B-A,b)}
+  const st=3,n=Math.floor(W/st);g.lineWidth=1.7;for(let k=0;k<=n;k++){const i=k/n*(N-1),j=Math.floor(i),f=i-j,p=a[j],q=a[Math.min(N-1,j+1)],h=p.h.ft*(1-f)+q.h.ft*f;g.strokeStyle=M.COLOR[p.word];g.beginPath();g.moveTo(k*st+.8,b);g.lineTo(k*st+.8,b-Math.max(1.5,Math.min(10,h)*S));g.stroke();if(p.heavy){g.fillStyle=M.INK.pink;g.fillRect(k*st,0,2,2.5)}}
+  g.fillStyle=M.INK.soft;g.font='14px Jost,sans-serif';g.textAlign='center';const m=midnights(),e=[0,...m,N-1];for(let k=0;k<e.length-1;k++){const w=x(e[k+1])-x(e[k]);if(w<34)continue;let hi=0;for(let i=e[k];i<e[k+1];i++)hi=Math.max(hi,a[i].h.ft);g.fillText(M.range(hi),(x(e[k])+x(e[k+1]))/2,H-4)}
+  g.strokeStyle=M.INK.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(cl(x(t),1,W-1),0);g.lineTo(cl(x(t),1,W-1),b);g.stroke()}
 const blow=(d,c,z=15)=>`<svg width="${z}" height="${z}" viewBox="-10 -10 20 20" style="display:inline-block;vertical-align:-2px" aria-hidden="true"><g transform="rotate(${d})" stroke="${c}" fill="${c}" stroke-width="2"><path d="M0-9V3"/><path d="M0 9L-5 0H5Z" stroke="none"/></g></svg>`;
 const state=a=>({ft:a.h.ft,T:a.h.T||8,wind:a.w.s,off:a.off,tide:a.td.ft,color:M.COLOR[a.word]});
 function paint(){
   heading();
   for(const r of rows){const a=H_(r.s),m=a.h.sw[0];r.sea.set(state(a));r.rt.textContent=a.word;r.rt.style.setProperty('--c',M.COLOR[a.word]);r.rt.style.setProperty('--k',ink(a.word));r.hv.hidden=!a.heavy;
-    r.ft.innerHTML=a.h.ft<.5?'flat':`${M.range(a.h.ft)} <small>ft</small>`;r.dt.innerHTML=`${m?`${Math.round(m.p)}s from ${M.card(m.d)}`:'no swell'}<br>${blow(a.w.d,'#75564a')} ${M.card(a.w.d)} ${a.w.s}${a.w.g?'–'+a.w.g:''} mph<br>tide ${a.td.ft.toFixed(1)} ft${a.td.up==null?'':a.td.up?' rising':' falling'}`;strip(r)}
+    r.ft.innerHTML=a.h.ft<.5?'flat':`${M.range(a.h.ft)} <small>ft</small>`;r.dt.innerHTML=`${m?`${Math.round(m.p)}s from ${M.card(m.d)}`:'no swell'}<br>${blow(a.w.d,M.INK.soft)} ${M.card(a.w.d)} ${a.w.s}${a.w.g?'–'+a.w.g:''} mph<br>tide ${a.td.ft.toFixed(1)} ft${a.td.up==null?'':a.td.up?' rising':' falling'}`;strip(r)}
   if(top)top.paint();else if(flat){flat.set(state(H_(lead())));$('nm').textContent=lead().name;$('ds').textContent=`${M.range(H_(lead()).h.ft)} ft`}
   if(open)spot();if(still)frame(0)}
 // ---------- timelapse: one hour of forecast every HOUR seconds ----------
@@ -91,34 +91,34 @@ function spot(){const s=open,a=H_(s),C=M.COLOR[a.word],b=D.buoys?.['44007'],wf=b
   chart(s);days(s);
   const k=tune[s.id]||1;$('tq').textContent=`Surfed it? Tell the model how it did${k===1?'':` (now running ${Math.round(k*100)}% here)`}:`;$('treset').hidden=k===1}
 function rose(s,a){const cx=220,cy=200,R=140,P=(d,r)=>[cx+Math.sin(d*Math.PI/180)*r,cy-Math.cos(d*Math.PI/180)*r].map(v=>v.toFixed(1)),arc=(a0,a1,r)=>`M${cx} ${cy}L${P(a0,r)}A${r} ${r} 0 ${(a1-a0+360)%360>180?1:0} 1 ${P(a1,r)}Z`,f=s.facing,C=M.COLOR[a.word];let o='';
-  o+=`<path d="${arc(s.open[0],s.open[1],R)}" fill="#7d91d6" opacity=".2"/>`;for(let r=28;r<=R;r+=16){const [x1,y1]=P(f-90,r),[x2,y2]=P(f+90,r);o+=`<path d="M${x1} ${y1}A${r} ${r} 0 0 0 ${x2} ${y2}" fill="none" stroke="#93604a" stroke-opacity="${.16+.3*r/R}"/>`}
-  o+=`<path d="M${P(f-90,R+8)}L${P(f+90,R+8)}" stroke="#3b2219" stroke-width="2"/>`;
+  o+=`<path d="${arc(s.open[0],s.open[1],R)}" fill="${M.INK.water}" opacity=".2"/>`;for(let r=28;r<=R;r+=16){const [x1,y1]=P(f-90,r),[x2,y2]=P(f+90,r);o+=`<path d="M${x1} ${y1}A${r} ${r} 0 0 0 ${x2} ${y2}" fill="none" stroke="${M.INK.land}" stroke-opacity="${.16+.3*r/R}"/>`}
+  o+=`<path d="M${P(f-90,R+8)}L${P(f+90,R+8)}" stroke="${M.INK.ink}" stroke-width="2"/>`;
   for(const [d,n] of [[0,'N'],[90,'E'],[180,'S'],[270,'W']]){const [x,y]=P(d,R+22);o+=`<text x="${x}" y="${+y+5}" text-anchor="middle">${n}</text>`}
   const mx=Math.max(...a.h.sw.map(p=>p.ft),.1);
   a.h.sw.slice(0,3).reverse().forEach(p=>{const w=2+8*p.ft/mx,[x1,y1]=P(p.d,R+2),[x2,y2]=P(p.d,34);o+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${C}" stroke-width="${w.toFixed(1)}" opacity="${(.35+.65*p.k).toFixed(2)}"/><path d="M${P(p.d,16)}L${P(p.d-22,40)}L${P(p.d+22,40)}Z" fill="${C}"/>`});
-  if(a.w.s>0){const [x1,y1]=P(a.w.d,R-4),[x2,y2]=P(a.w.d,58);o+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#3b2219" stroke-width="1.8" stroke-dasharray="7 5"/><path d="M${P(a.w.d,46)}L${P(a.w.d-7,63)}L${P(a.w.d+7,63)}Z" fill="#3b2219"/>`}
-  o+=`<path d="M14 398h26" stroke="${C}" stroke-width="7"/><text x="48" y="403">swell</text><path d="M112 398h28" stroke="#3b2219" stroke-width="1.8" stroke-dasharray="7 5"/><text x="148" y="403">wind</text><rect x="206" y="391" width="26" height="14" fill="#7d91d6" opacity=".3"/><text x="240" y="403">ocean this beach can see</text>`;$('rose').innerHTML=o}
+  if(a.w.s>0){const [x1,y1]=P(a.w.d,R-4),[x2,y2]=P(a.w.d,58);o+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${M.INK.ink}" stroke-width="1.8" stroke-dasharray="7 5"/><path d="M${P(a.w.d,46)}L${P(a.w.d-7,63)}L${P(a.w.d+7,63)}Z" fill="${M.INK.ink}"/>`}
+  o+=`<path d="M14 398h26" stroke="${C}" stroke-width="7"/><text x="48" y="403">swell</text><path d="M112 398h28" stroke="${M.INK.ink}" stroke-width="1.8" stroke-dasharray="7 5"/><text x="148" y="403">wind</text><rect x="206" y="391" width="26" height="14" fill="${M.INK.water}" opacity=".3"/><text x="240" y="403">ocean this beach can see</text>`;$('rose').innerHTML=o}
 function chart(s){const c=fit($('chart'));if(!c)return;const{g,W,H}=c,a=F_[s.id],L=34,x=i=>L+i/(N-1)*(W-L),b=H-132,mx=Math.max(6,...a.map(p=>p.h.ft))*1.12,y=v=>b-v/mx*(b-26),tb=H-14,th=48;
-  g.font='14px Jost,sans-serif';g.fillStyle='#3b22190d';for(const[u,d]of nights(s)){const A=cl(x((u-T0)/3600),L,W),B=cl(x((d-T0)/3600),L,W);g.fillRect(A,20,B-A,H-34)}
-  g.fillStyle='#75564a';g.textAlign='right';const stp=mx>12?5:2;for(let v=stp;v<mx;v+=stp){g.fillText(v,L-9,y(v)+5);g.strokeStyle='#3b221918';g.beginPath();g.moveTo(L,y(v));g.lineTo(W,y(v));g.stroke()}g.fillText('ft',L-9,b+4);
+  g.font='14px Jost,sans-serif';g.fillStyle=M.INK.ink+'0d';for(const[u,d]of nights(s)){const A=cl(x((u-T0)/3600),L,W),B=cl(x((d-T0)/3600),L,W);g.fillRect(A,20,B-A,H-34)}
+  g.fillStyle=M.INK.soft;g.textAlign='right';const stp=mx>12?5:2;for(let v=stp;v<mx;v+=stp){g.fillText(v,L-9,y(v)+5);g.strokeStyle=M.INK.ink+'18';g.beginPath();g.moveTo(L,y(v));g.lineTo(W,y(v));g.stroke()}g.fillText('ft',L-9,b+4);
   const m=[0,...midnights(),N-1];g.textAlign='center';for(let k=0;k<m.length-1;k++){const A=x(m[k]),B=x(m[k+1]);if(B-A>30)g.fillText(low(wd(T0+(m[k]+1)*3600)),(A+B)/2,14)}
-  const st=4,n=Math.floor((W-L)/st);g.lineWidth=2.3;for(let k=0;k<=n;k++){const i=k/n*(N-1),j=Math.floor(i),f=i-j,p=a[j],q=a[Math.min(N-1,j+1)];g.strokeStyle=M.COLOR[p.word];g.beginPath();g.moveTo(L+k*st+1,b);g.lineTo(L+k*st+1,y(Math.max(.12,p.h.ft*(1-f)+q.h.ft*f)));g.stroke();if(p.heavy){g.fillStyle='#b8305a';g.fillRect(L+k*st,20,3,3)}}
-  const every=W<640?12:W<1000?6:4;for(let i=every/2;i<N-2;i+=every){const p=a[i|0],X=x(i|0),Y=b+22,r=p.w.d*Math.PI/180,l=8;g.save();g.translate(X,Y);g.rotate(r);g.strokeStyle=g.fillStyle='#75564a';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-l);g.lineTo(0,l-3);g.stroke();g.beginPath();g.moveTo(0,l);g.lineTo(-3.6,l-7);g.lineTo(3.6,l-7);g.fill();g.restore();g.fillStyle='#3b2219';g.fillText(p.w.s,X,b+48)}
-  g.beginPath();for(let i=0;i<N;i+=.5){const f=tideAt(T0+i*3600).ft,Y=tb-(f+2)/14*th;g[i?'lineTo':'moveTo'](x(i),Y)}g.strokeStyle='#6b80c2';g.lineWidth=1.6;g.stroke();
-  g.fillStyle='#75564a';g.textAlign='left';if(W>640)for(const p of D.tides){const i=(p[0]-T0)/3600;if(p[2]==='H'&&i>2&&i<N-4){g.textAlign='center';g.fillText(h1(p[0]),x(i),tb-(p[1]+2)/14*th-5)}}
+  const st=4,n=Math.floor((W-L)/st);g.lineWidth=2.3;for(let k=0;k<=n;k++){const i=k/n*(N-1),j=Math.floor(i),f=i-j,p=a[j],q=a[Math.min(N-1,j+1)];g.strokeStyle=M.COLOR[p.word];g.beginPath();g.moveTo(L+k*st+1,b);g.lineTo(L+k*st+1,y(Math.max(.12,p.h.ft*(1-f)+q.h.ft*f)));g.stroke();if(p.heavy){g.fillStyle=M.INK.pink;g.fillRect(L+k*st,20,3,3)}}
+  const every=W<640?12:W<1000?6:4;for(let i=every/2;i<N-2;i+=every){const p=a[i|0],X=x(i|0),Y=b+22,r=p.w.d*Math.PI/180,l=8;g.save();g.translate(X,Y);g.rotate(r);g.strokeStyle=g.fillStyle=M.INK.soft;g.lineWidth=1.5;g.beginPath();g.moveTo(0,-l);g.lineTo(0,l-3);g.stroke();g.beginPath();g.moveTo(0,l);g.lineTo(-3.6,l-7);g.lineTo(3.6,l-7);g.fill();g.restore();g.fillStyle=M.INK.ink;g.fillText(p.w.s,X,b+48)}
+  g.beginPath();for(let i=0;i<N;i+=.5){const f=tideAt(T0+i*3600).ft,Y=tb-(f+2)/14*th;g[i?'lineTo':'moveTo'](x(i),Y)}g.strokeStyle=M.INK.tide;g.lineWidth=1.6;g.stroke();
+  g.fillStyle=M.INK.soft;g.textAlign='left';if(W>640)for(const p of D.tides){const i=(p[0]-T0)/3600;if(p[2]==='H'&&i>2&&i<N-4){g.textAlign='center';g.fillText(h1(p[0]),x(i),tb-(p[1]+2)/14*th-5)}}
   g.textAlign='right';g.fillText('mph',L-5,b+48);g.fillText('tide',L-5,tb-18);
-  g.strokeStyle='#3b2219';g.lineWidth=1.5;g.beginPath();g.moveTo(x(t),20);g.lineTo(x(t),H-14);g.stroke()}
+  g.strokeStyle=M.INK.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x(t),20);g.lineTo(x(t),H-14);g.stroke()}
 function days(s){const m=[0,...midnights(),N],a=F_[s.id];let o='';for(let k=0;k<m.length-1;k++){let b=null;for(let i=m[k];i<m[k+1];i++){const[u,d]=M.sun(s.lat,s.lon,a[i].at);if(a[i].at<u-1200||a[i].at>d+1200)continue;if(!b||a[i].score>a[b].score)b=i}if(b===null)continue;const p=a[b];o+=`<button data-i="${b}"><small>${low(wd(p.at))}</small><b>${M.range(p.h.ft)}</b><small><span class="rt" style="--c:${M.COLOR[p.word]};--k:${ink(p.word)};margin:0 0 3px">${p.word}</span> best near ${h1(p.at)}</small></button>`}$('days').innerHTML=o}
 // ---------- buoy ----------
 function buoy(){const b=D.buoys?.['44007'];if(!b?.hist?.length){$('buoy').hidden=true;return}
   const ratio=nudge,j=D.buoys['44098'];$('bt').textContent=`Buoy 44007 measured ${(b.h*3.28).toFixed(1)} ft at ${b.p} seconds at ${low(hm(b.t))} ${wl(b.t)}. ${Math.abs(ratio-1)<.06?'The model agrees, so nothing is adjusted.':`The model is running ${ratio>1?'small':'big'}, so the next day is nudged ${ratio>1?'up':'down'} ${Math.round(Math.abs(ratio-1)*100)}%.`}`;
   $('bn').textContent=`Water ${b.water!=null?Math.round(b.water*1.8+32)+'°':'not reported'}.`+(j?.h?` Farther out at Jeffreys Ledge: ${(j.h*3.28).toFixed(1)} ft at ${j.p} seconds.`:'');
   const c=fit($('bc'));if(!c)return;const{g,W,H}=c,w=D.waves.north,t0=b.hist[0][0],t1=b.t+48*3600,L=30,B=H-26,md=w.hs.map((h,i)=>[w.t0+i*w.step,h]).filter(p=>p[0]>=t0-w.step&&p[0]<=t1),mx=Math.max(1,...b.hist.map(p=>p[1]),...md.map(p=>p[1]))*3.28*1.15,x=v=>L+(v-t0)/(t1-t0)*(W-L),y=h=>B-h*3.28/mx*(B-24);
-  g.font='14px Jost,sans-serif';g.fillStyle='#75564a';g.textAlign='right';const s=mx>12?4:2;for(let v=s;v<mx;v+=s){g.fillText(v,L-8,y(v/3.28)+5);g.strokeStyle='#3b221918';g.beginPath();g.moveTo(L,y(v/3.28));g.lineTo(W,y(v/3.28));g.stroke()}g.fillText('ft',L-8,B+4);
+  g.font='14px Jost,sans-serif';g.fillStyle=M.INK.soft;g.textAlign='right';const s=mx>12?4:2;for(let v=s;v<mx;v+=s){g.fillText(v,L-8,y(v/3.28)+5);g.strokeStyle=M.INK.ink+'18';g.beginPath();g.moveTo(L,y(v/3.28));g.lineTo(W,y(v/3.28));g.stroke()}g.fillText('ft',L-8,B+4);
   g.textAlign='center';for(let d=Math.ceil(t0/3600)*3600;d<t1;d+=3600)if(+hN(d)===12)g.fillText(low(wd(d)),x(d),H-5);
-  const Y=h=>y(Math.max(0,h));g.lineWidth=1.8;g.strokeStyle='#7d91d6';for(let k=x(t0);k<x(b.t);k+=4){const tt=t0+(k-L)/(W-L)*(t1-t0);let p=b.hist[0];for(const q of b.hist)if(q[0]<=tt)p=q;g.beginPath();g.moveTo(k,B);g.lineTo(k,Y(p[1]));g.stroke()}
-  g.strokeStyle='#93604a';g.lineWidth=2.4;g.beginPath();md.forEach((p,i)=>g[i?'lineTo':'moveTo'](Math.max(L,x(p[0])),y(p[1])));g.stroke();
-  g.fillStyle='#93604a';g.textAlign='right';g.fillText('NOAA forecast',W-4-Math.min(120,W*.2),y(md.at(-1)[1])+4);g.fillStyle='#2c469f';g.textAlign='left';g.fillText('buoy, measured',L+6,16)}
+  const Y=h=>y(Math.max(0,h));g.lineWidth=1.8;g.strokeStyle=M.INK.water;for(let k=x(t0);k<x(b.t);k+=4){const tt=t0+(k-L)/(W-L)*(t1-t0);let p=b.hist[0];for(const q of b.hist)if(q[0]<=tt)p=q;g.beginPath();g.moveTo(k,B);g.lineTo(k,Y(p[1]));g.stroke()}
+  g.strokeStyle=M.INK.land;g.lineWidth=2.4;g.beginPath();md.forEach((p,i)=>g[i?'lineTo':'moveTo'](Math.max(L,x(p[0])),y(p[1])));g.stroke();
+  g.fillStyle=M.INK.land;g.textAlign='right';g.fillText('NOAA forecast',W-4-Math.min(120,W*.2),y(md.at(-1)[1])+4);g.fillStyle=M.INK.deep;g.textAlign='left';g.fillText('buoy, measured',L+6,16)}
 // ---------- run ----------
 function ready(d){D=d;const w=D.wind.north;T0=w.t0;N=Math.min(...Object.values(D.wind).map(z=>z.s.length),Math.floor((Math.min(...Object.values(D.waves).map(z=>z.t0+(z.hs.length-1)*z.step))-T0)/3600)+1);
   while(N>24&&Object.values(D.wind).some(z=>z.s[N-1]==null))N--;
@@ -128,7 +128,10 @@ function ready(d){D=d;const w=D.wind.north;T0=w.t0;N=Math.min(...Object.values(D
   $('sub').innerHTML=best2();picks();if(top)top.build();build();warn();buoy();route()}
 function picks(){$('pick').innerHTML=SPOTS.map(s=>`<label><input type="checkbox" id="p-${s.id}" value="${s.id}" ${hidden.includes(s.id)?'':'checked'}>${s.name}</label>`).join('')}
 function route(){const s=SPOTS.find(x=>'#'+x.id===location.hash)||null,ch=s!==open;open=s;if(s)pickd=s;$('one').hidden=!s;under();if(playing)aim();$('buoy').hidden=!D.buoys?.['44007']?.hist?.length;rows.forEach(r=>r.sea.size());paint();if(ch)scrollTo(0,0)}
-$('key').innerHTML='<b>rating</b>'+Object.entries(M.COLOR).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join('')+'<span style="--c:#b8305a" class="hk">heavy</span>';
+const key=()=>{$('key').innerHTML='<b>rating</b>'+Object.entries(M.COLOR).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join('')+'<span style="--c:var(--pink)" class="hk">heavy</span>';};
+let dark=store.get('dark',false);
+function dress(){M.theme(dark);paper(M.INK.bg,M.INK.ink);document.documentElement.toggleAttribute('data-dark',dark);$('dark').setAttribute('aria-pressed',dark);$('dark').title=dark?'Light':'Dark';key()}
+dress();$('dark').onclick=()=>{dark=!dark;store.set('dark',dark);dress();if(D){for(const r of rows)r.sea.cur=null;if(flat)flat.cur=null;paint();buoy()}};
 $('back').onclick=()=>{location.hash='top'};
 $('sort').onclick=()=>{sort=sort==='north'?'best':'north';store.set('sort',sort);build();paint()};
 $('choose').onclick=()=>{const h=$('pick').hidden=!$('pick').hidden;$('choose').setAttribute('aria-expanded',!h)};
@@ -141,7 +144,7 @@ addEventListener('claude:export',e=>D&&e.detail.setRows('#rows',SPOTS.map(s=>{co
 let last=0,vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe($('stage'));
 function frame(n){const dt=still?9:Math.min(.05,(n-last)/1e3||.016);last=n;if(D){if(playing){acc+=dt;if(acc>HOUR){acc-=HOUR;tickPlay()}}const T=still?1:n/1e3;if(vis&&flat?.cur){flat.step(dt);flat.draw(T)}for(const r of rows)if(r.s!==open&&r.sea.seen&&r.sea.cur){r.sea.step(dt);r.sea.draw(T)}}if(!still)requestAnimationFrame(frame)}
 const data=await(await fetch('data.json')).json();await document.fonts?.load('16px Jost').catch(()=>{});
-top=stage({spots:()=>{const l=spots();return open&&!l.includes(open)?[...l,open]:l.length?l:[SPOTS[0]]},spot:lead,hour:H_,week:s=>F_[s.id],N:()=>N,T0:()=>T0,t:()=>t,setT,nowI,best:bestAt,pick:id=>{pickd=SPOTS.find(s=>s.id===id);if(open)location.hash=id;else paint()},play:setPlay,playing:()=>playing,mine:()=>mine,setMine:m=>{mine=m;paint()},wind:windWord,sky:(s,real)=>{const at=real?Date.now()/1e3:T0+t*3600,w=windAt(s.zone,at);return skyAt(at,M.sun(s.lat,s.lon,at),w.c,w.r)},wd:x=>low(wd(x)),h1,hN});
+top=stage({spots:()=>{const l=spots();return open&&!l.includes(open)?[...l,open]:l.length?l:[SPOTS[0]]},spot:lead,hour:H_,week:s=>F_[s.id],N:()=>N,T0:()=>T0,t:()=>t,setT,nowI,best:bestAt,pick:id=>{pickd=SPOTS.find(s=>s.id===id);if(open)location.hash=id;else paint()},play:setPlay,playing:()=>playing,mine:()=>mine,setMine:m=>{mine=m;paint()},wind:windWord,sky:(s,real)=>{const at=real?Date.now()/1e3:T0+t*3600,w=windAt(s.zone,at);return skyAt(at,M.sun(s.lat,s.lon,at),w.c,w.r,M.INK.dark)},wd:x=>low(wd(x)),h1,hN});
 // no 3D on this machine: the flat drawing takes its place
 if(!top){$('stage').classList.add('flat');flat=new Sea($('gl2'),{rows:24,n:180,big:true,seed:3})}
 ready(data);frame(0);

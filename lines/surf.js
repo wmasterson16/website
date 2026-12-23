@@ -30,6 +30,11 @@ export function rate(s,h,w,tide){
   return {score:f<.8?score*.3:score,word,heavy:f>d,size,wind,period,tide:tq,off};
 }
 export const COLOR={flat:'#c9b9a8',poor:'#93604a',fair:'#e59a5c',good:'#7d91d6',great:'#2c469f'};
+export const INK={};
+const LIGHT=[{flat:'#c9b9a8',poor:'#93604a',fair:'#e59a5c',good:'#7d91d6',great:'#2c469f'},{ink:'#3b2219',soft:'#75564a',bg:'#f4ede5',pink:'#b8305a',water:'#7d91d6',tide:'#6b80c2',land:'#93604a',deep:'#2c469f',chip:'#2a1710'}];
+const DARK=[{flat:'#7d7270',poor:'#b9785c',fair:'#f2a766',good:'#a9b8f2',great:'#5f8bff'},{ink:'#f1e7dc',soft:'#b3a7a4',bg:'#11141d',pink:'#ff8fb0',water:'#a9b8f2',tide:'#8fa3e6',land:'#d0906f',deep:'#8fadff',chip:'#141019'}];
+export function theme(dark){INK.dark=dark;Object.assign(COLOR,(dark?DARK:LIGHT)[0]);Object.assign(INK,(dark?DARK:LIGHT)[1])}
+theme(false);
 export const range=f=>{if(f<.5)return'flat';if(f<1)return'0–1';const lo=Math.round(f*.85),hi=Math.max(lo+1,Math.round(f*1.18));return lo+'–'+hi};
 export const body=f=>f<.5?'nothing to ride':f<1.3?'ankle to shin':f<2.2?'knee high':f<3.2?'thigh to waist':f<4.2?'waist to chest':f<5.3?'chest to head':f<7?'head high plus':f<10?'well overhead':'double overhead or more';
 export const card=d=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(d/22.5)%16];
