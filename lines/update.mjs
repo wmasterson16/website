@@ -1,5 +1,6 @@
 /* photos for the home page first, so a quiet NOAA can't hold them up */
 try{await import('../photos/build.mjs')}catch(e){console.log('photos:',e.message)}
+if(process.env.GITHUB_ACTIONS)try{await import('../stats.mjs')}catch(e){console.log('stats:',e.message)}
 // node update.mjs  →  refreshes data.json. The hourly GitHub job runs this.
 import {readFile,writeFile} from 'node:fs/promises';import {pull} from './feed.js';
 const old=JSON.parse(await readFile('data.json','utf8').catch(()=>'{}')),d=await pull(old,true);
