@@ -129,7 +129,7 @@ main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
 #how{max-width:1240px}.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 34px;margin-top:22px}.how p{margin-top:8px;color:var(--soft);font-size:16px}
 footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:15px}footer p{max-width:70em;margin-top:8px}
 @media(max-width:860px){#buoy{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
-</style>
+#slidew{height:76px!important}#foot{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}#mode .sf{font-size:clamp(21px,1.75vw,25px)!important}#ctl .q{font-size:16px}#spots .q{font-size:15.5px;min-height:40px}@media(max-width:800px){#slidew{height:72px!important}#spots .q{font-size:15.5px;min-height:42px}}@media(min-width:801px){#tide{top:47%}}</style>
 <section id="buoy"><div><h2>is the forecast right?</h2><p id="bt"></p><p class="soft" id="bn"></p></div><canvas id="bc" role="img" aria-label="Measured wave height at buoy 44007 against the forecast"></canvas></section>
 <form id="tell"><h3>are you at the ocean?</h3><p>Say what you see. It helps make the forecast better.</p>
 <div class="tl"><select id="ts" aria-label="Which beach"></select><span id="tw" role="group" aria-label="Compared to the forecast it is"><button type="button" class="q" aria-pressed="false">worse</button><button type="button" class="q" aria-pressed="false">accurate</button><button type="button" class="q" aria-pressed="false">better</button></span></div>
@@ -143,5 +143,5 @@ footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:
 </div></section>
 </main>
 <footer><p id="fresh"></p><p>Waves: NOAA GFS-Wave, served by <a href="https://open-meteo.com/">Open-Meteo</a>. Wind and warnings: <a href="https://www.weather.gov/gyx/">National Weather Service, Gray</a>. Tide: <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8418150">NOAA, Portland</a>, a few minutes off at the other beaches. Buoys: <a href="https://www.ndbc.noaa.gov/station_page.php?station=44007">NOAA NDBC</a>.</p><p>Made by <a href="../">Wil Masterson</a>.</p><p>A model, not a lifeguard. Look at the water before you paddle out.</p></footer>
-<script type="module" src="app.js?v=25"></script>
+<script type="module" src="app.js?v=26"></script>
 </body></html>

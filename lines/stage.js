@@ -1,5 +1,5 @@
 // The top of the page: the 3D ocean and everything you touch around it. app.js owns the forecast and the clock.
-import {Ocean,BREAKS,clamp} from './ocean.js?v=25';
+import {Ocean,BREAKS,clamp} from './ocean.js?v=26';
 import * as M from './surf.js?v=14';
 const $=i=>document.getElementById(i),low=s=>s.toLowerCase(),rad=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // the water wears the rating: the same five colours as the week, the spot names and the list below
@@ -35,13 +35,15 @@ export function stage(A){
   function build(){$('spots').innerHTML=A.spots().map(s=>`<button class="q" id="s-${s.id}" title="${s.name}">${s.short||s.name}</button>`).join('');$('slide').max=A.N()-1}
   /* the week: bar height is surf height, colour is the rating */
   function strip(){const cv=$('strip'),r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;const W=r.width,H=r.height;cv.width=W*d;cv.height=H*d;const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
-    const N=A.N(),a=A.week(A.spot()),b=H-25,x=i=>i/(N-1)*W,mx=Math.max(6,...a.map(p=>p.h.ft)),y=v=>Math.max(1.5,v/mx*(b-6)),n=Math.floor(W/3.2);night(g,b,x);for(let k=0;k<=n;k++){const i=k/n*(N-1),j=Math.floor(i),f=i-j,p=a[j],q=a[Math.min(N-1,j+1)];g.strokeStyle=M.COLOR[p.word];g.lineWidth=1.7;g.beginPath();g.moveTo(k*3.2+.8,b);g.lineTo(k*3.2+.8,b-y(p.h.ft*(1-f)+q.h.ft*f));g.stroke()}
+    const N=A.N(),a=A.week(A.spot()),b=H-31,x=i=>i/(N-1)*W,mx=Math.max(6,...a.map(p=>p.h.ft)),y=v=>Math.max(1.5,v/mx*(b-6)),n=Math.floor(W/3.2);for(let k=0;k<=n;k++){const i=k/n*(N-1),j=Math.floor(i),f=i-j,p=a[j],q=a[Math.min(N-1,j+1)];g.strokeStyle=M.COLOR[p.word];g.lineWidth=1.7;g.beginPath();g.moveTo(k*3.2+.8,b);g.lineTo(k*3.2+.8,b-y(p.h.ft*(1-f)+q.h.ft*f));g.stroke()}
     g.fillStyle=M.INK.soft;g.textAlign='center';
     g.font='15px Jost,sans-serif';const m=[0];for(let i=1;i<N;i++)if(+A.hN(A.T0()+i*3600)%24===0)m.push(i);m.push(N-1);for(let k=0;k<m.length-1;k++)if(x(m[k+1])-x(m[k])>30)g.fillText(A.wd(A.T0()+(m[k]+1)*3600),(x(m[k])+x(m[k+1]))/2,H-4);
-    const X=clamp(x(A.t()),1,W-1);g.strokeStyle=g.fillStyle=M.INK.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(X,0);g.lineTo(X,b+2);g.stroke();g.beginPath();g.arc(X,3.5,3.5,0,7);g.fill()}
-  // night is a faint shade. On the dark page day is the lighter band instead
-  function night(g,b,x){const s=A.spot(),T=A.T0(),N=A.N(),X=t=>x((t-T)/3600),k=M.INK.ink,n=k+(M.INK.dark?'14':'0d'),o=k+'00',e=2700,R=(a,z,c0,c1)=>{const q=g.createLinearGradient(a,0,z,0);q.addColorStop(0,c0);q.addColorStop(1,c1);g.fillStyle=q;g.fillRect(a,0,z-a,b)};
-    for(let i=-1;i<N/24+1;i++){const q=M.sun(s.lat,s.lon,T+i*86400),d=M.INK.dark?q[0]:q[1],u=M.INK.dark?q[1]:M.sun(s.lat,s.lon,T+(i+1)*86400)[0];R(X(d-e),X(d+e),o,n);g.fillStyle=n;g.fillRect(X(d+e),0,X(u-e)-X(d+e),b);R(X(u-e),X(u+e),n,o)}}
+    night(g,b+5,x,W);const X=clamp(x(A.t()),1,W-1);g.strokeStyle=g.fillStyle=M.INK.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(X,0);g.lineTo(X,b+2);g.stroke();g.beginPath();g.arc(X,3.5,3.5,0,7);g.fill()}
+  // day and night: one thin bar under the heights. Blue is night, pale is day, and it blends through dawn and dusk
+  function night(g,y,x,W){const s=A.spot(),T=A.T0(),D=M.INK.dark,X=t=>x((t-T)/3600),c=D?'#6d7794':'#3a4260',n=c+(D?'a6':'8c'),d=c+(D?'26':'1c'),q=g.createLinearGradient(0,0,W,0),at=(t,v)=>{const p=X(t)/W;if(p>0&&p<1)q.addColorStop(p,v)},e=3000;let dark0=true;
+    for(let i=-1;i<A.N()/24+1;i++){const[u,w]=M.sun(s.lat,s.lon,T+i*86400);if(u<T&&w>T)dark0=false;at(u-e,n);at(u+e,d);at(w-e,d);at(w+e,n)}
+    q.addColorStop(0,dark0?n:d);{const E=T+(A.N()-1)*3600;let dk=true;for(let i=-1;i<2;i++){const[u,w]=M.sun(s.lat,s.lon,E+i*86400);if(u<E&&w>E)dk=false}q.addColorStop(1,dk?n:d)}
+    g.fillStyle=q;g.beginPath();g.roundRect?g.roundRect(0,y,W,2.5,1.25):g.rect(0,y,W,2.5);g.fill()}
   $('spots').onclick=e=>{const b=e.target.closest('button');if(b)A.pick(b.id.slice(2))};
   $('slide').oninput=e=>{live=false;A.setT(+e.target.value)};
   document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{live=false;A.play(!A.playing())});addEventListener('keydown',e=>{if(e.key!==' '||e.repeat||A.mine())return;const f=document.activeElement;if(f?.closest?.('textarea,select,input:not([type=range]),a[href]')||f?.matches?.('button:focus-visible')&&!f.matches('.pl'))return;if(!A.playing()&&st.getBoundingClientRect().bottom<120)return;e.preventDefault();if(f?.tagName==='BUTTON')f.blur();live=false;A.play(!A.playing())});$('now').onclick=()=>{A.play(false);A.setT(A.nowI());live=true};$('best').onclick=()=>{live=false;A.play(false);A.setT(A.best(A.spot()))};
@@ -72,10 +74,12 @@ export function stage(A){
       g.font='400 15px Jost,sans-serif';const bw=g.measureText(s).width,x0=C[0]-u*bw*.5;let x=clamp(x0,bw/2+14,W-bw/2-14),y=clamp(C[1]-v*12+(Math.abs(x-x0)>12?22:0),W<800?150:40,bot-12);for(const e of done)if(Math.abs(e[0]-x)<(e[2]+bw)/2+10&&Math.abs(e[1]-y)<21)y=e[1]>bot-60?e[1]-22:e[1]+22;done.push([x,y,bw]);
       g.textAlign='center';g.lineWidth=5;g.strokeStyle=`rgba(${mx(O.bg,O.sky.hue2,O.sky.glow*.5).map(v=>v*255|0)},.85)`;g.strokeText(s,x,y+5);g.fillStyle=ink||M.INK.ink;g.fillText(s,x,y+5)};
     S.sw.forEach((p,i)=>mark(i?clamp(M.ang(p.d,S.s.facing),-100,100)*rad:c.swellA,`${(p.h*3.28).toFixed(1)} ft ${Math.round(p.p)}s ${M.card(p.d)}`));if(w.s>1)mark(c.windA,`${w.s}${w.g?`–${w.g}`:''} mph ${M.card(w.d)}`)}
-  function draw(){if(O.cur){O.draw();ring()}}
+  // keep the whole circle clear of the forecast, whatever the screen
+  function clear(k){let v=0;if(O.round){O.view();const c=Math.cos(O.cam.yaw),z=Math.sin(O.cam.yaw),up=(O.lift||0)*O.H/2,lo=O.project(c,0,z)[1]+up,hi=O.project(-c,0,-z)[1]+up,f=$('foot').offsetTop,top=O.W<800?$('side').offsetTop+$('side').offsetHeight+4:70;v=Math.max(0,Math.min(Math.max(lo-f-8,Math.min(26,(lo-f+90)*.5)),hi-top-O.H*.05))*2/O.H}O.lift=(O.lift||0)+(v-(O.lift||0))*k}
+  function draw(){if(O.cur){clear(still?1:O.lift==null?1:.12);O.draw();ring()}}
   let last=0,seen=true,dr=0,dw=0;new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(st);
   function frame(n){const dt=Math.min(.05,(n-last)/1e3||.016);last=n;if(seen&&!document.hidden){const a=O.cam,f=frameCam();if(flying){const k=1-Math.exp(-dt*5);a.yaw+=(flying.yaw-a.yaw)*k;a.pitch+=(flying.pitch-a.pitch)*k;if(Math.abs(flying.yaw-a.yaw)+Math.abs(flying.pitch-a.pitch)<.002)flying=null}
-    const up=O.round?.17*clamp((a.pitch-.4)/1):0;a.tx=Math.cos(a.yaw)*up+(f.sx||0)*clamp((1-a.pitch)/.6);a.tz=Math.sin(a.yaw)*up;a.fov+=((O.round?.52:.74)-a.fov)*.12;a.dist+=(f.dist*(1+(O.round?1.08+.22*clamp((820-O.H)/130):.3)*clamp((a.pitch-.3)/1.1))-a.dist)*.12;a.ty+=(f.ty*(1-clamp((a.pitch-.3)/.8))-a.ty)*.12;
+    const up=O.round?.17*clamp((a.pitch-.4)/1):0;a.tx=Math.cos(a.yaw)*up+(f.sx||0)*clamp((1-a.pitch)/.6);a.tz=Math.sin(a.yaw)*up;a.fov+=((O.round?.52:.74)-a.fov)*.12;a.dist+=(f.dist*(1+(O.round?(O.W<O.H*.8?1.36:1.08)+.22*clamp((820-O.H)/130):.3)*clamp((a.pitch-.3)/1.1))-a.dist)*.12;a.ty+=(f.ty*(1-clamp((a.pitch-.3)/.8))-a.ty)*.12;
     if(!O.round&&st.classList.contains('idle')&&!flying){dr+=dt;const w=Math.sin(dr*.045)*.14;a.yaw+=w-dw;dw=w}O.fast=A.playing()?3:1;if(sky){const q=1-Math.exp(-dt*2.5),Y=O.sky;O.dk+=(O.dkTo-O.dk)*q;O.bg=mx(O.bg,O.bgTo,q);for(const k of['hue','hue2','deep'])Y[k]=mx(Y[k],sky[k],Y.glow<.02?1:q);Y.glow+=(sky.glow-Y.glow)*q}O.step(dt);draw()}if(!still)requestAnimationFrame(frame)}
   Object.assign(O.cam,VIEW.barrel,frameCam(),{tx:0,tz:0,fov:.52});new ResizeObserver(()=>{O.size();if(S.a){strip();if(still)draw()}}).observe(st);document.fonts?.load('15px Jost').then(()=>S.a&&!A.mine()&&strip());
   if(!still)requestAnimationFrame(frame);window.__O=O;return{paint,build}}
