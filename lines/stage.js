@@ -1,5 +1,5 @@
 // The top of the page: the 3D ocean and everything you touch around it. app.js owns the forecast and the clock.
-import {Ocean,BREAKS,clamp} from './ocean.js?v=4';
+import {Ocean,BREAKS,clamp} from './ocean.js?v=6';
 import * as M from './surf.js?v=4';
 const $=i=>document.getElementById(i),low=s=>s.toLowerCase(),rad=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // wind colour, same meaning as the rest of the page: brown onshore, orange side, periwinkle clean or calm, deep blue offshore

@@ -2,7 +2,7 @@ import {SPOTS,FEED} from './spots.js?v=4';
 import * as M from './surf.js?v=4';
 import {Sea,rgb,mix,css} from './sea.js?v=4';
 import {pull} from './feed.js?v=3';
-import {stage} from './stage.js?v=5';
+import {stage} from './stage.js?v=6';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
@@ -31,8 +31,8 @@ const windWord=(o,s)=>s<4?'barely any wind':(s>24?'strong ':s<9?'light ':'')+(o>
 // ---------- top ----------
 let rows=[],top=null,flat=null;
 const lead=()=>open||pickd||best?.s||spots()[0]||SPOTS[0];let pickd=null;
-// the best window at one beach
-const bestAt=s=>{let b=0,v=-1;for(let i=0;i<N;i++)if(F_[s.id][i].score>v){v=F_[s.id][i].score;b=i}return b};
+// the best daylight hour still to come at one beach. Skips heavy surf when there is anything else
+const bestAt=s=>{const a=F_[s.id];let b=nowI(),v=-1;for(let i=nowI();i<N;i++){const [u,d]=M.sun(s.lat,s.lon,a[i].at);if(a[i].at<u-1200||a[i].at>d+1200)continue;const k=a[i].score-(a[i].heavy?200:0)+200;if(k>v){v=k;b=i}}return b};
 const best2=()=>best.v<25?'No daylight hours rate above poor this week. Check back as the forecast moves.':(b=>`Best bet this week: <a href="#${best.s.id}">${best.s.name}</a> ${dayWord(b.at)} ${part(b.at)}, ${M.range(b.h.ft)} ft at ${Math.round(b.h.T)} seconds with ${windWord(b.off,b.w.s)}.${b.h.ft>5.5&&easy?` That’s solid, experienced-surfer size. Mellower: <a href="#${easy.s.id}">${easy.s.name}</a>, ${dayWord(T0+easy.i*3600)} ${part(T0+easy.i*3600)}, ${M.range(F_[easy.s.id][easy.i].h.ft)} ft.`:''}`)(F_[best.s.id][best.i]);
 function warn(){
   const n=nowI();let top=0,ti=0;for(let i=n;i<N;i++){const h=Math.max(...Object.keys(D.waves).map(z=>parts(z,T0+i*3600).hs));if(h>top){top=h;ti=i}}
