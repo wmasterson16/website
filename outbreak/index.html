@@ -73,37 +73,53 @@ body{overflow:auto}
 .story{margin-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .steps{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}
 }
-/* --- */
+/* --- the scene gets the screen; words sit straight on it, over a soft fade of paper --- */
 body{font-size:17px;line-height:1.42}
-.home{color:inherit;text-decoration:none;font:400 17px/1 Jost,sans-serif}.home:hover{color:var(--pink)}.home{pointer-events:auto}
-.hud{top:calc(16px + env(safe-area-inset-top,0px));left:clamp(18px,3vw,44px)}
-.hud h1{font-size:clamp(46px,6.4vw,92px);letter-spacing:-.045em;text-shadow:none;margin-top:14px;line-height:.95}
-.hud{isolation:isolate}
-.hud p{color:var(--ink);text-shadow:none;font-size:16px;margin-top:10px}.hud::before{content:"";position:absolute;z-index:-1;inset:-60px -160px -70px -80px;background:radial-gradient(closest-side,var(--bg) 45%,#f1e8de00)}
-.panel{background:none;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
-.vitals{right:0;top:0;background:var(--bg);padding:20px clamp(18px,3vw,44px) 18px 26px;width:calc(326px + clamp(18px,3vw,44px));border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
-.vhead{border-bottom:1px solid var(--line);padding-bottom:8px}
+:root{--pad:clamp(18px,3vw,44px)}
+.home{color:inherit;text-decoration:none;font:400 17px/1 Jost,sans-serif;pointer-events:auto}.home:hover{color:var(--pink)}
+.hud{isolation:isolate;top:calc(20px + env(safe-area-inset-top,0px));left:var(--pad);max-width:330px}
+.hud h1{font-size:clamp(46px,6vw,84px);letter-spacing:-.045em;text-shadow:none;margin-top:12px;line-height:.95}
+.hud p{color:var(--ink);text-shadow:none;font-size:16px;line-height:1.35;margin-top:10px;max-width:19em}
+.hud::before{content:"";position:absolute;z-index:-1;inset:-90px -190px -90px -150px;background:radial-gradient(closest-side,var(--bg) 42%,#f1e8de00)}
+.vitals{isolation:isolate;position:absolute;right:var(--pad);top:18px;width:290px;padding:0}
+.vitals::before{content:"";position:absolute;z-index:-1;inset:-90px -110px -50px -90px;background:radial-gradient(closest-side,var(--bg) 58%,#f1e8de00)}
+.vhead{margin:0}
 .chip{padding:0;border-radius:0;background:none!important;font-weight:400;font-size:17px}.day{font-weight:400;font-size:17px}
-.hr .num{font-size:62px;letter-spacing:-.05em}.lab,.legend{font-size:15px}
-.grid4 .num{font-size:22px;letter-spacing:-.02em}.lrow .num{font-size:24px}
-.bar{height:6px;border-radius:0;background:#3b221922}.legend i{border-radius:50%}.legend b{font-weight:500}
-.story{left:0;bottom:0;background:var(--bg);padding:16px 28px calc(14px + env(safe-area-inset-bottom,0px)) clamp(18px,3vw,44px);width:min(860px,calc(100% - 260px));border-top:1px solid var(--line);border-right:1px solid var(--line)}
-.story h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.03em}
-.story h2 span{color:var(--mute)}
-.story p.cap{color:var(--ink);font-size:18px;line-height:1.38;margin:6px 0 12px;max-width:38em;min-height:2.8em}
-.steps li{font-size:15px;border-top:1px solid var(--line);padding-top:7px}
+.hr{grid-template-columns:1fr auto;gap:14px;align-items:center;margin:6px 0 8px}
+#ecg{height:44px}
+.hr .num{font-family:Newsreader,Georgia,serif;font-weight:300;letter-spacing:-.05em;font-size:46px;line-height:1;min-width:1.4em;text-align:right}
+.bar{height:5px;border-radius:0;background:#3b221922;margin:0}
+.vitals>button{display:block;margin:8px 0 0 auto;font-size:16px;min-height:32px}
+#more{background:var(--bg);padding-top:6px;box-shadow:0 8px 0 14px var(--bg)}
+.legend{font-size:15px;gap:2px 14px;margin:0}.legend i{border-radius:50%}.legend b{font-weight:500}
+dl{margin:10px 0 0}dl div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:5px 0;font-size:16px}
+dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}dd sup{font-size:11px}
+.story{position:absolute;left:0;right:0;bottom:0;padding:110px var(--pad) calc(16px + env(safe-area-inset-bottom,0px));width:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 40px;align-items:end;background:linear-gradient(#f1e8de00,#f1e8ded9 46%,var(--bg) 74%);pointer-events:none}
+.story button{pointer-events:auto}
+.story h2{font-size:clamp(32px,3.4vw,50px);letter-spacing:-.035em;line-height:1}
+.story h2 span{display:none}
+.story p.cap{color:var(--ink);font-size:18px;line-height:1.36;margin:8px 0 0;max-width:34em;min-height:0}
+.steps{grid-column:1/-1;gap:5px}
+.steps li{font-size:15px;border-top:2px solid #3b22192e;padding-top:7px;white-space:nowrap;color:transparent}
 .steps li.past{border-color:var(--ink);color:var(--mute)}
-.steps li.now{border-color:var(--red);box-shadow:inset 0 2px var(--red);font-weight:400;color:var(--ink)}
-.ctrl{gap:2px 26px;margin-top:8px}
-button{font:400 18px Jost,sans-serif;background:none;border:0;border-radius:0!important;padding:0;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.steps li.now{border-color:var(--red);font-weight:400;color:var(--red)}
+.ctrl{gap:0 22px;margin:0;justify-content:flex-end}
+button{font:400 17px Jost,sans-serif;background:none;border:0;border-radius:0!important;padding:0;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 button:hover{background:none;color:var(--pink)}
 button.on{background:none;color:var(--ink);text-decoration-thickness:1.5px}
-.seg{gap:16px}.seg button{min-width:30px;color:var(--mute);text-decoration:none}.seg button.on{color:var(--ink);box-shadow:inset 0 -2px var(--sun,#dc7d93)}
-.note{color:var(--mute);font-size:15px;margin-top:6px}
+.seg{gap:6px}.seg button{min-width:32px;color:var(--mute);text-decoration:none}.seg button.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px}
 #dead{background:radial-gradient(ellipse at center,#f1e8dee8,#f1e8de66)}
 #dead h2{color:var(--ink);font-size:clamp(44px,6vw,84px);letter-spacing:-.045em}#dead p{color:var(--mute);font-size:20px}
 #dead button{font-size:22px}
-@media(max-width:860px){.hud{left:18px}.vitals,.story{margin-inline:18px;padding:0;width:auto;border:0}.vitals{border-top:1px solid var(--line);padding-top:12px}.story{margin-top:22px}}
+@media(max-width:1000px) and (min-width:861px){.story{grid-template-columns:minmax(0,1fr)}.ctrl{justify-content:flex-start}}
+@media(max-width:860px){
+#stage{height:58svh;min-height:360px}
+.hud{left:18px}
+.vitals{position:relative;right:auto;top:auto;width:auto;margin:14px 18px 0}.vitals::before{display:none}
+.story{position:static;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0;margin:4px 18px 24px;background:none}
+.story p.cap{min-height:4.2em}.ctrl{justify-content:flex-start;gap:0 20px}
+.steps{grid-template-columns:repeat(8,minmax(0,1fr));order:-1;gap:4px}.steps li,.steps li.past,.steps li.now{font-size:0;padding:0;border-top-width:4px}
+}
 </style>
 
 <div class="app">
@@ -112,7 +128,7 @@ button.on{background:none;color:var(--ink);text-decoration-thickness:1.5px}
     <header class="hud">
       <a class="home" href="/">wil masterson</a>
       <h1>outbreak</h1>
-      <p>Drag to orbit, scroll or pinch to zoom</p>
+      <p>A made-up virus, not a real disease. Time is sped up. Drag to look around.</p>
     </header>
     <div id="dead" hidden>
       <div>
@@ -123,36 +139,36 @@ button.on{background:none;color:var(--ink);text-decoration-thickness:1.5px}
     </div>
   </div>
 
-  <aside class="vitals panel" aria-label="Patient monitor">
+  <aside class="vitals" aria-label="Patient monitor">
     <div class="vhead"><span class="chip" id="status"><i></i><span id="statusTxt">Stable</span></span><span class="day" id="day">Day 0.0</span></div>
     <div class="hr">
-      <div><div class="lab">Heart rate</div><div class="num" id="hr">72</div></div>
       <canvas id="ecg"></canvas>
+      <div class="num" id="hr" aria-label="Heart rate">72</div>
     </div>
-    <div class="grid4">
-      <div><div class="lab">SpO₂</div><div class="num" id="spo">98%</div></div>
-      <div><div class="lab">BP</div><div class="num" id="bp">118/78</div></div>
-      <div><div class="lab">Temp</div><div class="num" id="temp">36.9°</div></div>
-      <div><div class="lab">Resp</div><div class="num" id="rr">14</div></div>
-    </div>
-    <div class="load">
-      <div class="lrow"><span class="lab">Viral load, copies/mL</span><span class="num" id="vl">10<sup>1.0</sup></span></div>
-      <div class="bar" aria-hidden="true"><span id="bH" style="background:var(--teal);width:100%"></span><span id="bI" style="background:var(--red);width:0"></span><span id="bD" style="background:var(--grey);width:0"></span></div>
+    <div class="bar" aria-hidden="true"><span id="bH" style="background:var(--teal);width:100%"></span><span id="bI" style="background:var(--red);width:0"></span><span id="bD" style="background:var(--grey);width:0"></span></div>
+    <button id="vt" type="button" aria-expanded="false" aria-controls="more">All vitals</button>
+    <div id="more" hidden>
       <div class="legend"><span><i style="background:var(--teal)"></i>Healthy <b id="nH">0</b></span><span><i style="background:var(--red)"></i>Infected <b id="nI">0</b></span><span><i style="background:var(--grey)"></i>Destroyed <b id="nD">0</b></span></div>
+      <dl>
+        <div><dt>Oxygen, SpO₂</dt><dd id="spo">98%</dd></div>
+        <div><dt>Blood pressure</dt><dd id="bp">118/78</dd></div>
+        <div><dt>Temperature</dt><dd id="temp">36.9°</dd></div>
+        <div><dt>Breaths a minute</dt><dd id="rr">14</dd></div>
+        <div><dt>Viral load, copies/mL</dt><dd id="vl">10<sup>1.0</sup></dd></div>
+      </dl>
     </div>
   </aside>
 
-  <section class="story panel" aria-live="polite">
-    <h2 id="stTitle"><span>1</span> Attachment</h2>
-    <p class="cap" id="stCap"></p>
-    <ol class="steps" id="steps"></ol>
+  <section class="story">
+    <div class="tell" aria-live="polite"><h2 id="stTitle"><span>1</span> Attachment</h2><p class="cap" id="stCap"></p></div>
     <div class="ctrl">
       <button id="play" type="button" class="on">Pause</button>
       <span class="seg" role="group" aria-label="Speed"><button type="button" data-s="1" class="on">1×</button><button type="button" data-s="2">2×</button><button type="button" data-s="4">4×</button></span>
       <button id="restart" type="button">Restart</button>
       <button id="cam" type="button">Free camera</button>
+      <button id="tt" type="button" aria-expanded="true" aria-controls="stCap">Hide text</button>
     </div>
-    <p class="note">Illustrative model of a generic lytic virus, not any real disease. Time is compressed.</p>
+    <ol class="steps" id="steps"></ol>
   </section>
 </div>
 
@@ -459,6 +475,8 @@ function resize(){const w=stageEl.clientWidth,h=stageEl.clientHeight;renderer.se
 const ro=new ResizeObserver(resize);ro.observe(stageEl);ro.observe(ecgC);
 
 /* controls */
+$('vt').onclick=()=>{const o=$('more').hidden;$('more').hidden=!o;$('vt').setAttribute('aria-expanded',o);$('vt').textContent=o?'Fewer vitals':'All vitals'};
+$('tt').onclick=()=>{const o=$('stCap').hidden;$('stCap').hidden=!o;$('tt').setAttribute('aria-expanded',o);$('tt').textContent=o?'Hide text':'Show text'};
 let playing=true,speed=1;
 const setPlay=p=>{playing=p;$('play').textContent=p?'Pause':'Play';$('play').classList.toggle('on',p);};
 $('play').onclick=()=>setPlay(!playing);
