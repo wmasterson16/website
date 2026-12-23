@@ -1,6 +1,6 @@
 // The top of the page: the 3D ocean and everything you touch around it. app.js owns the forecast and the clock.
-import {Ocean,BREAKS,clamp} from './ocean.js?v=29';
-import * as M from './surf.js?v=29';
+import {Ocean,BREAKS,clamp} from './ocean.js?v=32';
+import * as M from './surf.js?v=32';
 const $=i=>document.getElementById(i),low=s=>s.toLowerCase(),rad=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // the water wears the rating: the same five colours as the week, the spot names and the list below
 const RAMP={flat:['#a99684','#bba896','#c9b9a8'],poor:['#6f4433','#93604a','#ab7a63'],fair:['#cf7f3f','#e59a5c','#eab07d'],good:['#6479c4','#7d91d6','#98a9e0'],great:['#22387f','#2c469f','#5169b8']};
@@ -16,7 +16,9 @@ const mini=k=>{const d='M0 6'+Array.from({length:6},(_,i)=>{const x=i*5,h=1+i*.9
 
 /* A = {spots, spot, hour(s), week(s), N, T0, t, setT, nowI, best, pick, play, playing, mine, setMine, wind(o,s), wd, h1, hN} */
 // one beach at one hour, as the ocean wants it
-export const cond=(s,a)=>{const b=BREAKS[s.id]||BREAKS.fortunes,p=a.h.sw[0],q=a.h.sw[1],w=a.w,wind=.7*w.s+.3*Math.max(w.g||0,w.s),o=a.off;return{q:a.score,ft:a.h.ft,T:a.h.T||8,wind,gust:Math.max(w.g||0,w.s),windA:M.ang(w.d,s.facing)*rad,tide:tideQ(a.td.ft),swellA:p?clamp(M.ang(p.d,s.facing),-65,65)*rad:0,ft2:q?Math.min(q.ft,a.h.ft):0,T2:q?q.p:7,A2:q?M.ang(q.d,s.facing)*rad:0,bk:b,size:s.size,pk:b.peaks,bz:[b.shore,b.shift,b.wedge],col:M.INK.dark?(c=>[mx(c,[0,0,.1],.2),c,mx(c,[1,1,1],.14)])(hex(M.COLOR[a.word])):RAMP[a.word].map(hex)}};
+export const cond=(s,a)=>{const b=BREAKS[s.id]||BREAKS.fortunes,p=a.h.sw[0],q=a.h.sw[1],w=a.w,wind=.7*w.s+.3*Math.max(w.g||0,w.s),o=a.off;return{dl:a.dl||{},q:a.score,pr:a.prime??a.score,ft:a.h.ft,T:a.h.T||8,wind,gust:Math.max(w.g||0,w.s),windA:M.ang(w.d,s.facing)*rad,tide:tideQ(a.td.ft),swellA:p?clamp(M.ang(p.d,s.facing),-65,65)*rad:0,ft2:q?Math.min(q.ft,a.h.ft):0,T2:q?q.p:7,A2:q?M.ang(q.d,s.facing)*rad:0,bk:b,size:s.size,pk:b.peaks,bz:[b.shore,b.shift,b.wedge],col:M.INK.dark?(c=>[mx(c,[0,0,.1],.2),c,mx(c,[1,1,1],.14)])(hex(M.COLOR[a.word])):RAMP[a.word].map(hex)}};
+// between two hours, everything part way
+const mixc=(a,b,f)=>{const o={};for(const k in a){const x=a[k],y=b[k];o[k]=typeof x==='number'?(k==='windA'||k==='swellA'||k==='A2'?x+Math.atan2(Math.sin(y-x),Math.cos(y-x))*f:x+(y-x)*f):k==='col'?x.map((q,i)=>q.map((v,j)=>v+(y[i][j]-v)*f)):x}return o};
 export const shapeOf=(s,a)=>Ocean.shape(cond(s,a));
 export function stage(A){
   let O=null;try{O=new Ocean($('gl'))}catch(e){return null}
@@ -24,7 +26,7 @@ export function stage(A){
   const heaven=()=>{const D=M.INK.dark;O.bgTo=hex(M.INK.bg);O.dkTo=D?1:0;sky=A.sky(A.spot(),live&&!A.mine()&&A.t()===A.nowI());if(still||!O.sky.set){O.sky=structuredClone(sky);O.sky.set=1;O.bg=O.bgTo;O.dk=O.dkTo}};
   const frameCam=()=>{const a=O.W/O.H;if(!O.round)return{dist:a<1?2.2:1.85,ty:.07,sx:.2};return a<.8?{dist:3.75,ty:.05,sx:.42}:a<1.3?{dist:2.9,ty:.06,sx:.12}:{dist:Math.max(2.05,4.95/a),ty:.06-.12*clamp((820-O.H)/130)}};
   const target=()=>{const s=A.spot(),a=A.hour(s);return{a,c:cond(s,a)}};
-  function paint(){const s=A.spot(),{a,c}=target();O.set(c);heaven();S={a,c,s,sw:a.h.sw.filter((p,i)=>p.h>.15&&p.k>.15&&(!i||p.p>=4&&p.ft>a.h.ft*.16)).slice(0,3)};const sh=Ocean.shape(c),mine=!!A.mine(),miss=mine&&a.h.sw[0]&&a.h.sw[0].k<.3;
+  function paint(){const s=A.spot(),{a,c}=target();if(!A.playing()||!O.cur)O.set(c);heaven();st.classList.toggle('rolling',A.playing());S={a,c,s,sw:a.h.sw.filter((p,i)=>p.h>.15&&p.k>.15&&(!i||p.p>=4&&p.ft>a.h.ft*.16)).slice(0,3)};const sh=Ocean.shape(c),mine=!!A.mine(),miss=mine&&a.h.sw[0]&&a.h.sw[0].k<.3;
     $('nm').textContent=s.name;$('ds').innerHTML=`${a.h.ft<.5?'flat':`${M.range(a.h.ft)} ft, ${M.body(a.h.ft)}`}${extra(sh,c)}${miss?', swell misses it':''}<br>${A.wind(a.off,a.w.s)}, ${tideName(c.tide)}`;$('src').textContent=mine?'':A.source();
     // a red dot is right now, an open ring is the forecast, a diamond is made up
     const T=Date.now()/1e3,now=!mine&&A.t()===A.nowI()&&Math.abs(a.at-T)<5400,wt=mine?'your conditions':now?`${A.wd(T)} ${new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toLowerCase().replace(/\s/g,'')}`:`${A.wd(a.at)} ${A.h1(a.at)}`,wn=$('when');wn.className=mine?'mine':now?'now':'';wn.title=mine?'Made up by you':now?'Right now':'Forecast';wn.querySelector('span').textContent=wt;wn.setAttribute('aria-label',mine?wt:`${now?'Now':'Forecast for'} ${wt}`);if(!mine){$('slide').value=A.t();$('slide').setAttribute('aria-valuetext',wt)}
@@ -38,7 +40,9 @@ export function stage(A){
     const N=A.N(),a=A.week(A.spot()),b=H-31,x=i=>i/(N-1)*W,mx=Math.max(6,...a.map(p=>p.h.ft)),y=v=>Math.max(1.5,v/mx*(b-6)),n=Math.floor(W/3.2);for(let k=0;k<=n;k++){const i=k/n*(N-1),j=Math.floor(i),f=i-j,p=a[j],q=a[Math.min(N-1,j+1)];g.strokeStyle=M.COLOR[p.word];g.lineWidth=1.7;g.beginPath();g.moveTo(k*3.2+.8,b);g.lineTo(k*3.2+.8,b-y(p.h.ft*(1-f)+q.h.ft*f));g.stroke()}
     g.fillStyle=M.INK.soft;g.textAlign='center';
     g.font='15px Jost,sans-serif';const m=[0];for(let i=1;i<N;i++)if(+A.hN(A.T0()+i*3600)%24===0)m.push(i);m.push(N-1);for(let k=0;k<m.length-1;k++)if(x(m[k+1])-x(m[k])>30)g.fillText(A.wd(A.T0()+(m[k]+1)*3600),(x(m[k])+x(m[k+1]))/2,H-4);
-    night(g,b+5,x,W);const X=clamp(x(A.t()),1,W-1);g.strokeStyle=g.fillStyle=M.INK.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(X,0);g.lineTo(X,b+2);g.stroke();g.beginPath();g.arc(X,3.5,3.5,0,7);g.fill()}
+    night(g,b+5,x,W);base=base||document.createElement('canvas');base.width=cv.width;base.height=cv.height;base.getContext('2d').drawImage(cv,0,0);base.b=b;pin()}
+  // the marker glides, so it's drawn on its own over a kept copy of the week
+  let base=null;function pin(){const cv=$('strip');if(!base||base.width!==cv.width)return;const d=Math.min(2,devicePixelRatio||1),W=cv.width/d,b=base.b,g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(base,0,0);g.setTransform(d,0,0,d,0,0);const X=clamp(Math.min(A.N()-1,A.t()+A.part())/(A.N()-1)*W,1,W-1);g.strokeStyle=g.fillStyle=M.INK.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(X,0);g.lineTo(X,b+2);g.stroke();g.beginPath();g.arc(X,3.5,3.5,0,7);g.fill()}
   // day and night: one thin bar under the heights. Blue is night, pale is day, and it blends through dawn and dusk
   function night(g,y,x,W){const s=A.spot(),T=A.T0(),D=M.INK.dark,X=t=>x((t-T)/3600),c=D?'#6d7794':'#3a4260',n=c+(D?'a6':'8c'),d=c+(D?'26':'1c'),q=g.createLinearGradient(0,0,W,0),at=(t,v)=>{const p=X(t)/W;if(p>0&&p<1)q.addColorStop(p,v)},e=3000;let dark0=true;
     for(let i=-1;i<A.N()/24+1;i++){const[u,w]=M.sun(s.lat,s.lon,T+i*86400);if(u<T&&w>T)dark0=false;at(u-e,n);at(u+e,d);at(w-e,d);at(w+e,n)}
@@ -68,20 +72,22 @@ export function stage(A){
   setInterval(()=>{if(S.a)heaven();if(live&&!A.mine()&&!A.playing()&&A.t()!==A.nowI())A.setT(A.nowI());else if(S.a&&!A.mine()&&!A.playing()&&A.t()===A.nowI())paint()},6e4);
   /* the rim: where the wind and each swell come from */
   const ov=$('ov'),g=ov.getContext('2d');
-  function ring(){const d=O.dpr,W=O.W,H=O.H;if(ov.width!==gl.width||ov.height!==gl.height){ov.width=gl.width;ov.height=gl.height}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);if(!O.round||!S.a)return;const c=O.cur,w=S.a.w;g.lineCap=g.lineJoin='round';
+  const at={};function ring(){const d=O.dpr,W=O.W,H=O.H;if(ov.width!==gl.width||ov.height!==gl.height){ov.width=gl.width;ov.height=gl.height}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);if(!O.round||!S.a)return;const c=O.cur,w=S.a.w;g.lineCap=g.lineJoin='round';
     const P=(a,r)=>O.project(Math.cos(a)*r,0,Math.sin(a)*r),bot=H-$('foot').offsetHeight+4,done=[];
-    const mark=(h,s,ink)=>{const a=h+Math.PI;let R=1.03;while(R>.45&&P(a,R+.17)[1]>bot-14)R-=.04;const C=P(a,R+.05),D0=P(a,R-.05),L=Math.hypot(D0[0]-C[0],D0[1]-C[1])||1,u=(D0[0]-C[0])/L,v=(D0[1]-C[1])/L;
-      g.font='400 15px Jost,sans-serif';const bw=g.measureText(s).width,x0=C[0]-u*bw*.5;let x=clamp(x0,bw/2+14,W-bw/2-14),y=clamp(C[1]-v*12+(Math.abs(x-x0)>12?22:0),W<800?150:40,bot-12);if(ty&&x-bw/2<$('tide').offsetLeft+72&&Math.abs(y-ty)<46)y=ty+46;for(const e of done)if(Math.abs(e[0]-x)<(e[2]+bw)/2+10&&Math.abs(e[1]-y)<21)y=e[1]>bot-60?e[1]-22:e[1]+22;done.push([x,y,bw]);
-      g.textAlign='center';g.lineWidth=5;g.strokeStyle=`rgba(${mx(O.bg,O.sky.hue2,O.sky.glow*.5).map(v=>v*255|0)},.85)`;g.strokeText(s,x,y+5);g.fillStyle=ink||M.INK.ink;g.fillText(s,x,y+5)};
-    S.sw.forEach((p,i)=>mark(i?clamp(M.ang(p.d,S.s.facing),-100,100)*rad:c.swellA,`${(p.h*3.28).toFixed(1)} ft ${Math.round(p.p)}s ${M.card(p.d)}`));if(w.s>1)mark(c.windA,`${w.s}${w.g?`–${w.g}`:''} mph ${M.card(w.d)}`)}
+    const mark=(h,s,id)=>{const a=h+Math.PI;let R=1.03;while(R>.45&&P(a,R+.17)[1]>bot-14)R-=.04;const C=P(a,R+.05),D0=P(a,R-.05),L=Math.hypot(D0[0]-C[0],D0[1]-C[1])||1,u=(D0[0]-C[0])/L,v=(D0[1]-C[1])/L;
+      g.font='400 15px Jost,sans-serif';const bw=g.measureText(s).width,x0=C[0]-u*bw*.5;let x=clamp(x0,bw/2+14,W-bw/2-14),y=clamp(C[1]-v*12+(Math.abs(x-x0)>12?22:0),W<800?150:40,bot-12);if(ty&&x-bw/2<$('tide').offsetLeft+72&&Math.abs(y-ty)<46)y=ty+46;for(const e of done)if(Math.abs(e[0]-x)<(e[2]+bw)/2+10&&Math.abs(e[1]-y)<21)y=e[1]>bot-60?e[1]-22:e[1]+22;{const K=A.playing()?1-Math.exp(-(O.dt||.016)*3.5):1,q=at[id]&&K<1?at[id]:at[id]=[x,y];x=q[0]+=(x-q[0])*K;y=q[1]+=(y-q[1])*K}done.push([x,y,bw]);
+      g.textAlign='center';g.lineWidth=5;g.strokeStyle=`rgba(${mx(O.bg,O.sky.hue2,O.sky.glow*.5).map(v=>v*255|0)},.85)`;g.strokeText(s,x,y+5);g.fillStyle=M.INK.ink;g.fillText(s,x,y+5)};
+    S.sw.forEach((p,i)=>mark(i?clamp(M.ang(p.d,S.s.facing),-100,100)*rad:clamp(M.ang(p.d,S.s.facing),-65,65)*rad,`${(p.h*3.28).toFixed(1)} ft ${Math.round(p.p)}s ${M.card(p.d)}`,i));if(w.s>1)mark(c.windA,`${w.s}${w.g?`–${w.g}`:''} mph ${M.card(w.d)}`,'w')}
   // the tide mark sits level with the sand, at the left tip of the circle
   let ty=0;function level(){const el=$('tide');let y=0;if(O.round&&O.W>800){let m=1e9;for(let i=0;i<72;i++){const q=i/72*6.2832,p=O.project(Math.cos(q),0,Math.sin(q));if(p[0]<m){m=p[0];y=p[1]}}}if(Math.abs(y-ty)>.4){ty=y;el.style.top=y?y.toFixed(1)+'px':''}}
   // keep the whole circle clear of the forecast, whatever the screen
   function clear(k){let v=0;if(O.round){O.view();const c=Math.cos(O.cam.yaw),z=Math.sin(O.cam.yaw),up=(O.lift||0)*O.H/2,lo=O.project(c,0,z)[1]+up,hi=O.project(-c,0,-z)[1]+up,f=$('foot').offsetTop,top=O.W<800?$('side').offsetTop+$('side').offsetHeight+4:70;v=Math.max(0,Math.min(Math.max(lo-f-8,Math.min(26,(lo-f+90)*.5)),hi-top-O.H*.05))*2/O.H}O.lift=(O.lift||0)+(v-(O.lift||0))*k}
   function draw(){if(O.cur){clear(still?1:O.lift==null?1:.12);O.draw();level();ring()}}
+  // while it plays, conditions flow from one hour into the next instead of stepping
+  let hourKey='',from=null,next=null,tint=null,spotWas=null;function glide(){const s=A.spot(),i=A.t(),w=A.week(s),key=s.id+i+M.INK.dark;if(key!==hourKey){if(from&&s!==spotWas){O.settle=.9;tint=null}spotWas=s;hourKey=key;from=cond(s,w[i]);next=cond(s,w[Math.min(w.length-1,i+1)])}O.to=mixc(from,next,A.part());const e=1-Math.exp(-(O.dt||.016)*(O.settle>0?5:1.6));tint=tint?tint.map((c,k)=>mx(c,O.to.col[k],e)):O.cur.col;O.to.col=tint;pin()}
   let last=0,seen=true,dr=0,dw=0;new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(st);
   function frame(n){const dt=Math.min(.05,(n-last)/1e3||.016);last=n;if(seen&&!document.hidden){const a=O.cam,f=frameCam();if(flying){const k=1-Math.exp(-dt*5);a.yaw+=(flying.yaw-a.yaw)*k;a.pitch+=(flying.pitch-a.pitch)*k;if(Math.abs(flying.yaw-a.yaw)+Math.abs(flying.pitch-a.pitch)<.002)flying=null}
     const up=O.round?.17*clamp((a.pitch-.4)/1):0;a.tx=Math.cos(a.yaw)*up+(f.sx||0)*clamp((1-a.pitch)/.6);a.tz=Math.sin(a.yaw)*up;a.fov+=((O.round?.52:.74)-a.fov)*.12;a.dist+=(f.dist*(1+(O.round?(O.W<O.H*.8?1.36:1.08)+.22*clamp((820-O.H)/130):.3)*clamp((a.pitch-.3)/1.1))-a.dist)*.12;a.ty+=(f.ty*(1-clamp((a.pitch-.3)/.8))-a.ty)*.12;
-    if(!O.round&&st.classList.contains('idle')&&!flying){dr+=dt;const w=Math.sin(dr*.045)*.14;a.yaw+=w-dw;dw=w}O.fast=A.playing()?2.5:1;if(sky){const q=1-Math.exp(-dt*2.5),Y=O.sky;O.dk+=(O.dkTo-O.dk)*q;O.bg=mx(O.bg,O.bgTo,q);for(const k of['hue','hue2','deep'])Y[k]=mx(Y[k],sky[k],Y.glow<.02?1:q);Y.glow+=(sky.glow-Y.glow)*q}O.step(dt);draw()}if(!still)requestAnimationFrame(frame)}
+    if(!O.round&&st.classList.contains('idle')&&!flying){dr+=dt;const w=Math.sin(dr*.045)*.14;a.yaw+=w-dw;dw=w}O.fast=A.playing()?2.5:1;if(A.playing()&&!A.mine())glide();else tint=null;if(sky){const q=1-Math.exp(-dt*(A.playing()?1.1:5)),Y=O.sky;{const L=O.lead||(O.lead={dk:O.dk,bg:O.bg});L.dk+=(O.dkTo-L.dk)*q;L.bg=mx(L.bg,O.bgTo,q);const e=A.playing()?q*1.6:1;O.dk+=(L.dk-O.dk)*e;O.bg=mx(O.bg,L.bg,e)}for(const k of['hue','hue2','deep'])Y[k]=mx(Y[k],sky[k],Y.glow<.02?1:q);Y.glow+=(sky.glow-Y.glow)*q}O.step(dt);draw()}if(!still)requestAnimationFrame(frame)}
   Object.assign(O.cam,VIEW.barrel,frameCam(),{tx:0,tz:0,fov:.52});new ResizeObserver(()=>{O.size();if(S.a){strip();if(still)draw()}}).observe(st);document.fonts?.load('15px Jost').then(()=>S.a&&!A.mine()&&strip());
   if(!still)requestAnimationFrame(frame);window.__O=O;return{paint,build}}

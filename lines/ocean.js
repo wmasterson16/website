@@ -50,6 +50,7 @@ uniform vec4 uQ;     // trough behind the bar, how much peaks move wave to wave,
 uniform vec4 uWv[28]; // each wave: its height against the average, where it meets water too shallow for it, how hollow
 uniform vec4 uG;     // wind: how offshore (-1 to 1), gustiness, drift speed, whitewater drift
 uniform float uWn;
+uniform vec2 uMs; // how disorganised the sea is, and its own clock
 uniform mat4 uVP;
 const float TAU=6.2831853;
 float hs(float n){return fract(sin(n*127.1+11.7)*43758.5453);}
@@ -65,19 +66,27 @@ vec4 crest(float i,float z){ // x, height, stage, q
  float wd;gB=bank(z,id,wd);
  // over the bar the water is shallow, so that part of the wave slows and the rest swings around it
  x-=uQ.w*(wd-.35)*smoothstep(-.95,-.25,x)*(1.-smoothstep(.1,.6,x));
+ x+=uMs.x*.13*(ns(z*2.6+id*3.1,7.)+.5*ns(z*6.1+id*8.3,9.)-.75);
  float q=x-w.y+gB+uB.y*(ns(z*3.1+id*5.3,1.)+.6*ns(z*7.7+id*2.1,2.)-.8);q+=.03*smoothstep(.3,.5,q)*(ns(z*11.+id*3.7,4.)-.5);
  float s=stg(q,w.z),h=uW.x*w.x*mix(1.,mix(.84,1.04,wd),clamp(.2+uQ.z*1.2,0.,1.))*(1.-uB.z*ns(z*mix(1.3,4.6,uB.w)+id*7.7+uC.w*.05,3.));
  // shoaling lifts it, breaking takes it down fast, then the whitewater rolls in losing height slowly
  h*=s<1.?mix(.64,1.,s*s*(3.-2.*s)):s<3.?1.:s<4.?mix(1.,.8,s-3.):.2+.6*exp(-(q-.62)*3.2);
  h*=1.-.55*uQ.x*smoothstep(.55,.85,q)*(1.-smoothstep(1.,1.3,q));
+ h*=1.-uMs.x*(.3+.68*smoothstep(.25,.8,ns(z*3.9+id*5.9+uMs.y*.05,8.)));
  h*=1.-.72*smoothstep(.12,.72,x-w.y);
  return vec4(x,h,s,q);}
 vec2 tp(int r,float m){float x=clamp(m,0.,float(${M-1})-.001);int i=int(x);return mix(texelFetch(uPose,ivec2(i,r),0).rg,texelFetch(uPose,ivec2(i+1,r),0).rg,x-float(i));}
 vec2 pose(float s,float m,float hol){int i=int(min(3.,floor(s)));float f=s-float(i);vec2 p=mix(tp(i+5,m),tp(i+6,m),f);return hol<.5?mix(mix(tp(i+10,m),tp(i+11,m),f),p,smoothstep(.22,.42,hol)):mix(p,mix(tp(i,m),tp(i+1,m),f),smoothstep(.5,.8,hol));}
-float chop(vec2 p,out float cap){float y=0.,a=1.;cap=0.;vec2 d=uC.xy;float k=33.;
+// wind sea: short steep waves crossing at wide angles, in patches that rise and fade. This is what onshore wind turns a swell into
+float seas(vec2 p,vec2 d){float y=0.;for(int j=0;j<5;j++){float r=j==0?.12:j==1?.78:j==2?-.62:j==3?1.25:-1.15,k=j==0?15.:j==1?20.:j==2?25.:j==3?17.5:31.;vec2 e=vec2(d.x*cos(r)-d.y*sin(r),d.x*sin(r)+d.y*cos(r)),n=vec2(-e.y,e.x);
+  float w=dot(p,e)*k-uMs.y*sqrt(k*.123)+float(j)*2.3+1.5*sin(dot(p,n)*k*.27+float(j)*1.9),g=vn(vec2(dot(p,e)*1.7-uMs.y*.16,dot(p,n)*3.1)+float(j)*7.3);y+=(pow(.5+.5*sin(w),2.3)-.29)*mix(.38,1.,smoothstep(.15,.75,g))*(k<19.?1.:.78);}return y;}
+uniform vec4 uWd; // the next wind heading, how far along the change is, how far gusts have travelled
+float chop1(vec2 p,vec2 d){float y=0.,a=1.,k=33.;
  for(int j=0;j<5;j++){float r=(float(j)-2.)*.42*(j%2==0?1.:-1.);vec2 e=vec2(d.x*cos(r)-d.y*sin(r),d.x*sin(r)+d.y*cos(r));
   float w=dot(p,e)*k-uC.w*sqrt(k)*.62+float(j)*2.1+1.3*sin(dot(p,vec2(-e.y,e.x))*k*.31+float(j)*1.7);float c=.5+.5*sin(w);y+=a*(pow(c,1.7)-.38);a*=.78;k*=1.4;}
- cap=y;return y;}
+ return y;}
+float chop(vec2 p,out float cap){float y=chop1(p,uC.xy);if(uWd.z>0.){float m=uWd.z;y=(y*(1.-m)+chop1(p,uWd.xy)*m)/sqrt((1.-m)*(1.-m)+m*m);}cap=y;return y;}
+float gust(vec2 p,vec2 d){return smoothstep(.4,.72,vn(vec2(dot(p,d)*1.9-uWd.w,dot(p,vec2(-d.y,d.x))*3.4)+9.));}
 struct V{vec3 p;float foam;float under;float cap;float wl;float trail;float paw;};
 float water(float z){return uTd.x+uTd.z*sin(uW.y+z*.7)+.02*sin(z*5.+uC.w*.5)*sin(uW.y*.5+z*2.)+.008*sin(z*17.-uC.w*.35);}
 float thr(float i,vec4 a,float z){return wv(i).z*smoothstep(.22,.5,a.y/max(uW.x,.001))*smoothstep(water(z)-.04,water(z)-.3,a.x);}
@@ -93,8 +102,8 @@ V surf(float i,float f,float z){V v;vec4 a=crest(i,z);float gap,ha=thr(i,a,z);ve
  // whitewater leaves a sheet of foam that thins out as the wave runs away from it
  v.trail=smoothstep(.36,.62,x-wv(i+1.).y+gB)*exp(-max(0.,b.x-x)*2.6)*(1.-.5*uQ.x);
  // offshore wind has only just left the beach, so it's glassy inside and ruffled further out. Gusts cross as dark patches
- float fe=mix(1.,.1+1.1*smoothstep(.6,-.8,x),max(0.,uG.x)),pw=smoothstep(.4,.72,vn(vec2(dot(vec2(x,z),uC.xy)*1.9-uC.w*uG.z,dot(vec2(x,z),vec2(-uC.y,uC.x))*3.4)+9.));v.paw=pw*fe;
- float c;float ch=chop(vec2(x,z),c);y+=ch*uC.z*(1.-.7*v.under)*fe*mix(1.,.45+1.2*pw,uG.y)*(1.-.65*max(0.,uG.x)*smoothstep(.6,1.4,a.z)*step(f,.5));v.cap=c*mix(1.,.6+.6*pw,uG.y);
+ float fe=mix(1.,.1+1.1*smoothstep(.6,-.8,x),max(0.,uG.x)),pw=uWd.z>0.?mix(gust(vec2(x,z),uC.xy),gust(vec2(x,z),uWd.xy),uWd.z):gust(vec2(x,z),uC.xy);v.paw=pw*fe;
+ float c;float ch=chop(vec2(x,z),c);y+=ch*uC.z*(1.-.7*v.under)*fe*mix(1.,.45+1.2*pw,uG.y)*(1.-.65*max(0.,uG.x)*smoothstep(.6,1.4,a.z)*step(f,.5));if(uMs.x>.01){float m=seas(vec2(x,z),uC.xy);if(uWd.z>0.)m=mix(m,seas(vec2(x,z),uWd.xy),uWd.z);y+=m*uMs.x*.6*(min(uW.x,.055)+.16*max(0.,uW.x-.055))*(1.-.35*smoothstep(-.1,.6,x));}v.cap=c*mix(1.,.6+.6*pw,uG.y);
  float lump=ns(x*5.5+uC.w*.22,5.)*ns(z*5.+uC.w*.17,6.);y+=(lump-.28)*uC.z*2.2*uB.w;
  y+=uS.z*sin(dot(vec2(x,z),uS.xy)*uP.w-uS.w);
  y+=v.foam*(vn(vec2(x*46.-uC.w*1.5,z*46.+i*7.))+.3*vn(vec2(x*70.+uC.w*2.3,z*70.))-.6)*min(uW.x,.2)*.02;
@@ -107,7 +116,7 @@ uniform vec3 uEye;uniform vec2 uPix;uniform float uSpan;
 float rungs(vec2 p){vec4 A=uVP*vec4(p.x,0.,p.y,1.),B=A+uVP[2]*.01,X=A+uVP[0]*.01;if(min(A.w,min(B.w,X.w))<.02)return 0.;vec2 a=A.xy/A.w*uPix,b=B.xy/B.w*uPix-a,x=X.xy/X.w*uPix-a;return abs(b.x*x.y-b.y*x.x)/max(length(x),1e-5)*100.;}
 uniform vec3 uFar; // where the phase table starts, steps per unit, phase per unit beyond it
 float faz(float x){float s=(x-uFar.x)*uFar.y,c=clamp(s,0.,510.99);int i=int(c);return mix(texelFetch(uInv,ivec2(i,1),0).r,texelFetch(uInv,ivec2(i+1,1),0).r,c-float(i))+min(0.,x-uFar.x)*uFar.z;}
-float roll(vec2 p){float s=.5+.5*cos(faz(p.x)+uP.z*p.y-uW.y);return uW.x*.55*s*s*clamp(uEye.y/distance(p,uEye.xz)*1.5,0.,1.)*smoothstep(water(p.y),water(p.y)-.9,p.x);}
+float roll(vec2 p){float s=.5+.5*(1.-.7*uMs.x)*cos(faz(p.x)+uP.z*p.y-uW.y);return uW.x*.55*s*s*clamp(uEye.y/distance(p,uEye.xz)*1.5,0.,1.)*smoothstep(water(p.y),water(p.y)-.9,p.x);}
 
 `;
 const VS=HEAD+`
@@ -216,17 +225,19 @@ export class Ocean{
  set(s){this.to=s;if(!this.cur)this.cur=JSON.parse(JSON.stringify(s))}
  // how conditions become shape. Everything the wave does is decided here.
  static shape(c){ // ft, T, wind mph, windA (radians, heading; 0 = straight onshore), tide 0..1, swellA, ft2,T2,A2
-  const off=-Math.cos(c.windA),v=c.wind,side=1-Math.abs(off),per=smo(5.5,12.5,c.T);
+  const off=-Math.cos(c.windA),v=c.wind,side=1-Math.abs(off),per=smo(5.5,12.5,c.T),D={b:0,m:0,c:0,p:0,...c.dl},vb=v*(1+.6*D.m); // D: what reports from this beach have taught it
   const rough=off>0?mixn(.8,.13,smo(.05,.75,off)):mixn(.8,1,smo(0,.6,-off));
-  const dirt=clamp(rough*smo(3,19,v)+(off>.3?.3*smo(20,36,v):0)),groom=Math.max(0,off)*smo(3,10,v)*(1-smo(24,36,v));
-  const b=c.bk||BREAKS.fortunes,soft=clamp((c.tide-b.td[1])/.28),drain=smo(.45,.08,c.tide),shut=clamp(smo(b.hold,b.hold*1.55,c.ft)+.6*clamp((b.td[0]-c.tide)/.2));
+  const dirt=clamp(rough*smo(3,19,vb)+(off>.3?.3*smo(20,36,v):0)),groom=Math.max(0,off)*smo(3,10,v)*(1-smo(24,36,v));
+  const b=c.bk||BREAKS.fortunes,soft=clamp((c.tide-b.td[1])/.28),drain=smo(.45,.08,c.tide),shut=clamp(smo(b.hold*(1-.3*D.c),b.hold*(1.55-.45*D.c),c.ft)+.35*D.c*smo(1.2,3,c.ft)+.6*clamp((b.td[0]-c.tide)/.2));
   // Iribarren number: bottom slope against wave steepness. Under about 0.4 a wave spills, above it the lip throws (Battjes 1974).
   // Wind shifts that line. Offshore holds the face up so it breaks late and hollow, onshore knocks it over early and soft (Douglass 1990).
-  const H=Math.max(.15,c.ft/3.28),L0=G*c.T*c.T/TAU,push=clamp(off,-1,1)*smo(3,15,v),bar=b.slope*(1+.35*drain)*(1-.45*soft)*clamp(1-b.tide*Math.abs(c.tide-b.best)*1.1,.45,1);
+  const H=Math.max(.15,c.ft/3.28),L0=G*c.T*c.T/TAU,push=clamp(off,-1,1)*smo(3,15,v),bar=b.slope*(1+.5*D.b)*(1+.35*drain)*(1-.45*soft)*clamp(1-b.tide*Math.abs(c.tide-b.best)*1.1,.45,1);
   const xi=bar/Math.sqrt(H/L0)*(1+.28*push),size=smo(1.5,3,c.ft),clean=v<4?1:clamp(1.05-1.2*dirt);
-  // Only surf rated great barrels. Good surf stands up and pitches a little, anything less crumbles.
-  const raw=clamp(smo(.12,.6,xi)*.62+.46*smo(.5,1.05,xi))*size*clean,sc=c.q??100*raw,great=smo(77.5,79,sc),hol=mixn(Math.min(.36,raw*.3+.3*smo(45,74,sc)),.84+.16*raw,great)*smo(1.2,2.2,c.ft);
-  return{off,dirt,great,hol,xi,push,per,groom,shut,soft,drain,b,rag:(.012+.34*dirt+.04*(1-per))*(1-.75*great),peak:(.03+.5*dirt+.13*(1-per))*(1-.75*great),spray:smo(6,20,v)*Math.max(0,off),caps:smo(11,24,v)*(off>.3?.45:1)*Math.min(1,dirt*1.6+.2)}}
+  // A barrel means prime: wind, period and tide all right at once. Surf rated great always throws one, wider where the bottom is steep.
+  // Small days can too, when everything but the size is perfect and the beach is steep enough. Good surf pitches a little, the rest crumbles.
+  const raw=clamp(smo(.12,.6,xi)*.62+.46*smo(.5,1.05,xi))*size*clean,sc=c.q??100*raw,big=smo(77.5,79,sc),wee=smo(80,86,c.pr??sc)*smo(.042,.06,b.slope*(1+.5*D.b))*smo(.4,.55,xi)*smo(.75,.95,c.ft)*(1-smo(2.6,3.4,c.ft)),great=Math.max(big,wee),
+   tube=mixn(.7,.84,smo(.3,.55,xi))+.16*smo(.5,.95,xi),hol=mixn(clamp(.2*D.b*smo(1,2,c.ft)+Math.min(.36+.12*Math.max(0,D.b),raw*.3+.3*smo(45,74,sc))*smo(1.2,2.2,c.ft)),tube,great);
+  return{off,dirt,wee,mess:smo(.16,.62,dirt)*(1-great)*mixn(1,.8,smo(8,13,c.T))*mixn(1,.45,smo(4.5,10,c.ft)),great,hol,xi,push,per,groom,shut,soft,drain,b,rag:(.012+.34*dirt+.04*(1-per))*(1-.75*great),peak:(.03+.5*dirt+.13*(1-per))*(1-.75*great),spray:smo(6,20,v)*Math.max(0,off),caps:smo(11,24,v)*(off>.3?.45:1)*Math.min(1,dirt*1.6+.2)}}
  // Sets and lulls. Waves of slightly different periods drift in and out of step, so their sum rises and falls:
  // long clean groundswell in slow, distinct sets, short wind swell all jumbled. Height of wave n against the average.
  static group(n,T,s=n*TAU*mixn(.16,.055,smo(6,14,T))){let a=0,b=0;for(let j=0;j<7;j++){const w=(j-3)/3,g=Math.exp(-w*w*1.6),p=s*w*(1+.07*Math.sin(j*5.1))+j*j*2.4+j*1.3;a+=g*Math.cos(p);b+=g*Math.sin(p)}return clamp(.5+.29*Math.hypot(a,b),.5,1.36)}
@@ -235,12 +246,19 @@ export class Ocean{
  // start as a good one is about to break
  seek(id=0){const c=this.cur,T=c?.T||9;let best=0,m=0;for(let n=3;n<40;n++){const e=Ocean.group(n,T);if(e>m+.02){m=e;best=n}}this.sets=null;this.phase=(best+id)*TAU-1.1}
 
- step(dt){const c=this.cur,t=this.to,k=1-Math.exp(-dt*(this.fast>1?1.5:4));if(!c)return;for(const p in t){if(p==='bk'||p==='size'){c[p]=t[p];continue}if(p==='col'||p==='pk'){c[p]=c[p].map((q,i)=>q.map((v,j)=>v+(t[p][i][j]-v)*k));continue}if(p==='bz'){c.bz=c.bz.map((v,i)=>v+(t.bz[i]-v)*k);continue}if(p==='windA'||p==='swellA'||p==='A2'){c[p]+=Math.atan2(Math.sin(t[p]-c[p]),Math.cos(t[p]-c[p]))*k;continue}c[p]+=(t[p]-c[p])*k}
-  if(!this.sought){this.sought=1;this.seek()}this.t+=dt;this.phase+=dt*TAU/Math.max(3,c.T)*(this.fast||1);this.ph2+=dt*TAU/Math.max(3,c.T2||6)}
- table(xs){const c=this.cur,X0=this.X0,k0=TAU*TAU/(G*c.T*c.T)*RM,kz=k0*Math.sin(clamp(c.swellA,-1.2,1.2)),db=Math.max(.5,c.ft/3.28/.78),n=420,P=[0],X=[],lo=xs-.25,hi=2.1,dx=(hi-lo)/n;
-  const kk=x=>{const q=x<X0?1+(X0-x)*1.6:Math.max(.3,1-(x-X0)*.62),d=db*q+.5+(c.tide-.4)*.6,k=k0/Math.sqrt(Math.tanh(k0/RM*Math.max(.4,d)));return Math.sqrt(Math.max(.2*k*k,k*k-kz*kz))};
+ // While the forecast plays, the ocean has weight. Period and direction can only drift as fast as leaves every crest still moving in,
+ // and a wave that is about to break keeps the shape it has until it is done. New conditions arrive with the waves behind it.
+ step(dt){const c=this.cur,t=this.to,run=this.fast>1&&!(this.settle>0),k=1-Math.exp(-dt*(run?1.6:4));if(!c)return;this.settle=this.fast>1?Math.max(0,(this.settle||0)-dt):.9;this.pace=(this.pace??1)+((this.fast||1)-(this.pace??1))*(1-Math.exp(-dt*1.6));const ease=a=>1-Math.exp(-dt*a),om=TAU/Math.max(3,c.T)*this.pace,k0=TAU*TAU/(G*c.T*c.T)*RM;
+  for(const p in t){if(run&&p==='T'){const m=.16*om*dt*c.T/(2*k0);c.T+=clamp((t.T-c.T)*k,-m,m);continue}if(run&&p==='swellA'){const m=.22*om*dt/(k0*Math.max(.35,Math.cos(c.swellA)));c.swellA+=clamp(Math.atan2(Math.sin(t.swellA-c.swellA),Math.cos(t.swellA-c.swellA))*k,-m,m);continue}if(p==='A2'||p==='T2'||p==='ft2')continue;if(p==='bk'||p==='size'||p==='dl'){c[p]=t[p];continue}if(p==='col'||p==='pk'){c[p]=c[p].map((q,i)=>q.map((v,j)=>v+(t[p][i][j]-v)*k));continue}if(p==='bz'){c.bz=c.bz.map((v,i)=>v+(t.bz[i]-v)*k);continue}if(p==='windA'||p==='swellA'||p==='A2'){c[p]+=Math.atan2(Math.sin(t[p]-c[p]),Math.cos(t[p]-c[p]))*k;continue}c[p]+=(t[p]-c[p])*k}
+  // the crossing swell fades out before it changes direction, rather than swinging round
+  {const h=this.x2||(this.x2={A:t.A2,T:t.T2,ft:0}),far=Math.abs(Math.atan2(Math.sin(t.A2-h.A),Math.cos(t.A2-h.A)))>.14||Math.abs(t.T2-h.T)>.7;h.ft+=((far?0:t.ft2)-h.ft)*ease(far?3:1.2);if(far&&h.ft<.05){h.A=t.A2;h.T=t.T2}c.A2=h.A;c.T2=h.T;c.ft2=h.ft}
+  // the chop does the same between two wind directions, and gusts travel a distance instead of jumping when the wind picks up
+  {const w=this.wd||(this.wd={a:c.windA,b:c.windA,m:0});if(w.m>0){w.m+=dt/1.8;if(w.m>=1){w.a=w.b;w.m=0}}else if(Math.abs(Math.atan2(Math.sin(c.windA-w.a),Math.cos(c.windA-w.a)))>.12){w.b=c.windA;w.m=1e-4}this.gone=(this.gone||0)+dt*(.05+.022*c.wind)}
+  this.run=run;this.dt=dt;if(!this.sought){this.sought=1;this.seek()}this.t+=dt;this.tm=(this.tm||0)+dt*(1+(this.pace-1)*.6);this.phase+=dt*TAU/Math.max(3,c.T)*this.pace;this.ph2+=dt*TAU/Math.max(3,c.T2||6)}
+ table(xs){const c=this.cur,X0=this.X0,k0=TAU*TAU/(G*c.T*c.T)*RM,kz=k0*Math.sin(clamp(c.swellA,-1.2,1.2)),db=Math.max(.5,this.slow.ft/3.28/.78),n=420,P=[0],X=[],lo=xs-.25,hi=2.1,dx=(hi-lo)/n;
+  const kk=x=>{const q=x<X0?1+(X0-x)*1.6:Math.max(.3,1-(x-X0)*.62),d=db*q+.5+(this.slow.tide-.4)*.6,k=k0/Math.sqrt(Math.tanh(k0/RM*Math.max(.4,d)));return Math.sqrt(Math.max(.2*k*k,k*k-kz*kz))};
   for(let i=0;i<=n;i++){X.push(lo+i*dx);if(i)P.push(P[i-1]+kk(lo+(i-.5)*dx)*dx)}
-  const at=P[Math.round((X0-lo)/dx)],p0=P[0]-at,p1=P[n]-at,T=new Float32Array(512);let j=0;for(let i=0;i<512;i++){const p=p0+(p1-p0)*i/511+at;while(j<n-1&&P[j+1]<p)j++;T[i]=X[j]+(p-P[j])/(P[j+1]-P[j])*dx}
+  const iX=clamp((X0-lo)/dx,0,n-1.001),jX=iX|0,at=P[jX]+(P[jX+1]-P[jX])*(iX-jX),p0=P[0]-at,p1=P[n]-at,T=new Float32Array(512);let j=0;for(let i=0;i<512;i++){const p=p0+(p1-p0)*i/511+at;while(j<n-1&&P[j+1]<p)j++;T[i]=X[j]+(p-P[j])/(P[j+1]-P[j])*dx}
   const T2=new Float32Array(1024);T2.set(T);for(let i=0;i<512;i++){const s=i/511*n,a=Math.min(n-1,s|0);T2[512+i]=P[a]+(P[a+1]-P[a])*(s-a)-at}
   return{T:T2,p0,sc:511/(p1-p0),p1,kz,far:[lo,511/(hi-lo),P[1]/dx]}}
  view(){const c=this.cam,cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch),e=[c.tx+cy*cp*c.dist,c.ty+sp*c.dist,(c.tz||0)+sy*cp*c.dist],f=[-cy*cp,-sp,-sy*cp],r=[-f[2],0,f[0]];const l=Math.hypot(...r)||1;r[0]/=l;r[2]/=l;const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -248,15 +266,18 @@ export class Ocean{
  // drop a ripple where a point on the screen meets the water
  poke(px,py){const c=this.cam,f=this.fwd,r=this.rgt,u=this.upv,k=Math.tan((c.fov||.52)/2),a=(px/this.W*2-1)*k*this.W/this.H,b=(1-py/this.H*2-(this.lift||0))*k,d=[0,1,2].map(i=>f[i]+r[i]*a+u[i]*b);if(d[1]>-.01)return false;const t=(this.h*.3-this.eye[1])/d[1],x=this.eye[0]+d[0]*t,z=this.eye[2]+d[2]*t;if(this.round&&Math.hypot(x,z)>1)return false;this.rip.push([x,z,this.t]);if(this.rip.length>4)this.rip.shift();return true}
  project(x,y,z){const m=this.VP,w=m[3]*x+m[7]*y+m[11]*z+m[15];return[(m[0]*x+m[4]*y+m[8]*z+m[12])/w*.5*this.W+this.W/2,this.H/2-(m[1]*x+m[5]*y+m[9]*z+m[13])/w*.5*this.H,w]}
- draw(){const gl=this.gl,c=this.cur;if(!c||!this.W)return;const s=this.sh=Ocean.shape(c),open=!this.round,zh=open?2.7:1,zo=open?.95:0,xs0=open?-6.5:-1,sz=Math.max(.6,c.ft),XB=this.X0=clamp(-.1-.19*Math.log(sz/2),-.5,.1)+c.bz[0]*.6+mixn(-.13,.16,c.tide)+.16*s.soft+.07*s.push,vp=this.view(),h=(.0185*Math.pow(Math.max(.4,Math.min(8,c.ft)),1.31)+.016*Math.max(0,c.ft-8))*(1-.3*s.soft*(1-s.great))*(1+.24*s.hol*smo(2,4,c.ft));this.h=h;
+ draw(){const gl=this.gl,c=this.cur;if(!c||!this.W)return;const s=this.sh=Ocean.shape(c),open=!this.round,zh=open?2.7:1,zo=open?.95:0,xs0=open?-6.5:-1,sz=Math.max(.6,c.ft),XB=clamp(-.1-.19*Math.log(sz/2),-.5,.1)+c.bz[0]*.6+mixn(-.13,.16,c.tide)+.16*s.soft+.07*s.push,vp=this.view(),h1=(.0185*Math.pow(Math.max(.4,Math.min(8,c.ft)),1.31)+.016*Math.max(0,c.ft-8))*(1-.3*s.soft*(1-s.great))*(1+.24*s.hol*smo(2,4,c.ft)+.45*s.wee);const L=this.slow,ek=this.run&&L?1-Math.exp(-(this.dt||0)*.45):1;if(!L||ek===1)this.slow={ft:c.ft,tide:c.tide,X:XB,h:h1};else{L.ft+=(c.ft-L.ft)*ek;L.tide+=(c.tide-L.tide)*ek;{const m=.028*(this.dt||0);L.X+=clamp((XB-L.X)*ek,-m,m)}L.h+=(h1-L.h)*(1-Math.exp(-this.dt*1.1))}this.X0=this.slow.X;const h=this.h=this.slow.h;
   let xs=xs0,span=open?2.8:1,tb,kzm;const ph=((this.phase%TAU)+TAU)%TAU;for(let i=0;;i++){tb=this.table(xs);kzm=Math.abs(tb.kz)*(zh*span+zo);if(!open||i>11||Math.ceil((tb.p1-ph+kzm)/TAU)-Math.floor((tb.p0-ph-kzm)/TAU)<this.NW)break;span=Math.max(1,span*.86);xs=Math.min(-2.6,xs*.9)}
   gl.viewport(0,0,this.cv.width,this.cv.height);const bg=this.bg,dk=this.dk,mxx=(a,b)=>a.map((v,i)=>v+(b[i]-v)*dk),ink=mxx([59/255,34/255,25/255],[1,.95,.89]),Y=this.sky;gl.clearColor(...bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);const paper=o=>{const u=o.u;gl.useProgram(o.p);gl.uniform3fv(u.uBg,bg);gl.uniform3fv(u.uHue,Y.hue);gl.uniform3fv(u.uHue2,Y.hue2);gl.uniform3fv(u.uDeep,Y.deep);gl.uniform1f(u.uGlow,Y.glow);gl.uniform1f(u.uHt,this.cv.height);gl.uniform1f(u.uAsp,this.W/this.H);gl.uniform1f(u.uDark,dk);{const q=this.project(-Math.cos(this.cam.yaw)*.9,0,-Math.sin(this.cam.yaw)*.9);gl.uniform1f(u.uHz,clamp(1-q[1]/this.H,.3,.72))}
    u.uInk&&gl.uniform3fv(u.uInk,ink);u.uSand&&gl.uniform3fv(u.uSand,mxx([.76,.69,.58],[.70,.665,.60]));u.uShade&&gl.uniform3fv(u.uShade,mxx([59/255,34/255,25/255],[.005,.007,.015]))};
   paper(this.K);gl.bindVertexArray(this.vk);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);paper(this.S);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.ti);gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,512,2,0,gl.RED,gl.FLOAT,tb.T);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.tp);
   const cyc=Math.floor(this.phase/TAU),n0=Math.floor((tb.p0-ph-kzm)/TAU),n1=Math.ceil((tb.p1-ph+kzm)/TAU),NW=Math.min(this.NW,n1-n0+1),w=[Math.cos(c.windA),Math.sin(c.windA)],wy=.2*h+.018*smo(4,30,c.wind)*s.dirt*1.5+.0012*smo(2,10,c.wind),k2=TAU*TAU/(G*Math.max(3,c.T2)**2)*RM*1.5;
-  const wv=[];for(let i=0;i<28;i++){const n=n0+i-cyc,e=this.env(n);wv.push(e,XB-.5*Math.log(e),clamp(s.hol*mixn(.8+.24*e,1,s.great)),0)}
-  const uni=o=>{gl.useProgram(o.p);const u=o.u;u['uWv[0]']&&gl.uniform4fv(u['uWv[0]'],wv);u.uFar&&gl.uniform3fv(u.uFar,tb.far);u.uEye&&gl.uniform3fv(u.uEye,this.eye);u.uSpan&&gl.uniform1f(u.uSpan,span);u.uPix&&gl.uniform2f(u.uPix,this.cv.width/2,this.cv.height/2);u.uWn&&gl.uniform1f(u.uWn,n0);u.uG&&gl.uniform4f(u.uG,s.off,smo(2,10,c.wind)*.9,.05+.022*c.wind,0);u.uPose&&gl.uniform1i(u.uPose,0);u.uInv&&gl.uniform1i(u.uInv,1);gl.uniform4f(u.uW,h,ph,cyc%4096,s.hol);u.uB&&gl.uniform4f(u.uB,0,s.rag,s.peak,s.dirt);u.uC&&gl.uniform4f(u.uC,w[0],w[1],.0012*smo(2,10,c.wind)+.021*s.dirt*(1-.6*s.great),this.t%600);u.uS&&gl.uniform4f(u.uS,Math.cos(c.A2),Math.sin(c.A2),Math.min(.03,.0075*c.ft2),this.ph2%TAU);u.uP&&gl.uniform4f(u.uP,tb.p0,tb.sc,tb.kz,k2);gl.uniform4f(u.uM,zh,open?0:1,xs,zo);if(u['uRp[0]']){const o=[];for(let i=0;i<4;i++){const q=this.rip[i];o.push(q?q[0]:0,q?q[1]:0,q?this.t-q[2]:9,.015+h*.06)}gl.uniform4fv(u['uRp[0]'],o)}u.uTd&&gl.uniform4f(u.uTd,mixn(.62,.92,c.tide),.09+.2*s.drain,.022+.03*smo(1,6,c.ft),0);gl.uniformMatrix4fv(u.uVP,false,vp);u.uN0&&gl.uniform1f(u.uN0,n0);const pk=u['uPk[0]'];if(pk){const o=[];for(let i=0;i<3;i++){const q=c.pk[i],m=mixn(1,.2,s.shut)*mixn(1,.72,s.dirt)*mixn(1,.84,s.drain)*mixn(1,1.35,s.soft*(1-s.great));o.push(q[0],q[1]*mixn(1,.3,s.shut),q[2]*m,q[3]*m)}gl.uniform4fv(pk,o);gl.uniform4f(u.uQ,s.b.trough*smo(.15,.7,c.tide),c.bz[1]+.25*s.dirt,c.bz[2]*(1-.5*s.shut),.12*(1-.6*s.shut))}};
+  const wv=[];for(let i=0;i<28;i++){const n=n0+i-cyc,e=this.env(n),w=this.sets.get(n);let H=h*e,X=XB-.5*Math.log(e),Q=clamp(s.hol*mixn(.8+.24*e,1,s.great));
+   if(this.run){if(!w.k){const p=Math.max(0,Math.min(510.99,(ph+(n0+i)*TAU-tb.p0)*tb.sc)),j=p|0,x=tb.T[j]+(tb.T[j+1]-tb.T[j])*(p-j);if(x-X>-.8)w.k={H,X,Q,m:1}}else w.k.m=1}else if(w.k){w.k.m-=(this.dt||.016)/.9;if(w.k.m<=0)w.k=null}
+   if(w.k){const m=w.k.m*w.k.m*(3-2*w.k.m);H=mixn(H,w.k.H,m);X=mixn(X,w.k.X,m);Q=mixn(Q,w.k.Q,m)}wv.push(H/Math.max(h,1e-4),X,Q,0)}
+  const W2=this.wd||{a:c.windA,b:c.windA,m:0};
+  const uni=o=>{gl.useProgram(o.p);const u=o.u;u.uMs&&gl.uniform2f(u.uMs,s.mess,(this.tm||0)%3600);u['uWv[0]']&&gl.uniform4fv(u['uWv[0]'],wv);u.uFar&&gl.uniform3fv(u.uFar,tb.far);u.uEye&&gl.uniform3fv(u.uEye,this.eye);u.uSpan&&gl.uniform1f(u.uSpan,span);u.uPix&&gl.uniform2f(u.uPix,this.cv.width/2,this.cv.height/2);u.uWn&&gl.uniform1f(u.uWn,n0);u.uG&&gl.uniform4f(u.uG,s.off,smo(2,10,c.wind)*.9,.05+.022*c.wind,0);u.uPose&&gl.uniform1i(u.uPose,0);u.uInv&&gl.uniform1i(u.uInv,1);gl.uniform4f(u.uW,h,ph,cyc%4096,s.hol);u.uB&&gl.uniform4f(u.uB,0,s.rag,s.peak,s.dirt);u.uWd&&gl.uniform4f(u.uWd,Math.cos(W2.b),Math.sin(W2.b),W2.m*W2.m*(3-2*W2.m),(this.gone||0)%4096);u.uC&&gl.uniform4f(u.uC,Math.cos(W2.a),Math.sin(W2.a),.0012*smo(2,10,c.wind)+.021*s.dirt*(1-.6*s.great),this.t%600);u.uS&&gl.uniform4f(u.uS,Math.cos(c.A2),Math.sin(c.A2),Math.min(.03,.0075*c.ft2),this.ph2%TAU);u.uP&&gl.uniform4f(u.uP,tb.p0,tb.sc,tb.kz,k2);gl.uniform4f(u.uM,zh,open?0:1,xs,zo);if(u['uRp[0]']){const o=[];for(let i=0;i<4;i++){const q=this.rip[i];o.push(q?q[0]:0,q?q[1]:0,q?this.t-q[2]:9,.015+h*.06)}gl.uniform4fv(u['uRp[0]'],o)}u.uTd&&gl.uniform4f(u.uTd,mixn(.62,.92,c.tide),.09+.2*s.drain,.022+.03*smo(1,6,c.ft),0);gl.uniformMatrix4fv(u.uVP,false,vp);u.uN0&&gl.uniform1f(u.uN0,n0);const pk=u['uPk[0]'];if(pk){const o=[];for(let i=0;i<3;i++){const q=c.pk[i],m=(1+.45*(c.dl?.p||0))*mixn(1,.2,s.shut)*mixn(1,.72,s.dirt)*mixn(1,.84,s.drain)*mixn(1,1.35,s.soft*(1-s.great));o.push(q[0],q[1]*mixn(1,.3,s.shut),q[2]*m,q[3]*m)}gl.uniform4fv(pk,o);gl.uniform4f(u.uQ,s.b.trough*smo(.15,.7,c.tide),c.bz[1]+.25*s.dirt,c.bz[2]*(1-.5*s.shut),.12*(1-.6*s.shut))}};
   const C=c.col,look=u=>{gl.uniform3fv(u.uC1,C[0]);gl.uniform3fv(u.uC2,C[1]);gl.uniform3fv(u.uC3,C[2]);gl.uniform1f(u.uLines,this.lines*(open?1.05:.5));gl.uniform1f(u.uPx,this.dpr);gl.uniform3fv(u.uGreen,mxx([.16,.56,.36],[.36,.90,.62]));gl.uniform4f(u.uGr,-w[0],-w[1],mixn(.3,1,smo(2,24,c.wind))*smo(.5,2,c.wind),mixn(.12,1.45,Math.pow(smo(0,34,c.wind),.8)));gl.uniform1f(u.uBird,smo(.55,1.35,this.cam.pitch))};
   if(open){const q=this.Fr.u,k=Math.tan((this.cam.fov||.52)/2);paper(this.Fr);uni(this.Fr);look(q);gl.uniform3fv(q.uF,this.fwd);gl.uniform3fv(q.uR,this.rgt);gl.uniform3fv(q.uU,this.upv);gl.uniform2f(q.uTan,k*this.W/this.H,k);gl.uniform2f(q.uRes,this.cv.width,this.cv.height);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(this.vk);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}
   uni(this.S);const u=this.S.u;look(u);gl.uniform1f(u.uCaps,s.caps);gl.uniform1f(u.uH,h);gl.uniform1f(u.uT,this.t%600);

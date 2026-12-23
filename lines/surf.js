@@ -1,5 +1,12 @@
 // The surf model: open-ocean swell in, surf height and rating out. No libraries.
-export const FACE=.55;            // Komar-Gaughan breaker height to the surf height a surfer would call
+export const FACE=.55;            // Komar-Gaughan breaker height to the surf height a surfer would call. Hawaiian scale is .5 of the face
+// Swell height is not surf height. Short-period chop is steep and lumpy: it spills its energy on the way in and stands up as a small,
+// broken wave, so three feet at five seconds can be one foot at the beach. Long-period swell carries nearly all of it, then grows on the sand.
+export const carry=T=>lin([3,4,5,6,7,8,9,10.5,13,16],[.1,.19,.32,.5,.68,.82,.92,1,1.07,1.12],T);
+// What the bottom does with it: wide flat beaches wear waves down, steep bars and river mouths focus long periods. s.lift is [short, long].
+export const bottom=(s,T)=>s.lift[0]+(s.lift[1]-s.lift[0])*sm(6,12,T);
+// The last step, at the water's edge: too much tide fattens a wave, hard onshore wind knocks it down, offshore holds it up a little.
+export function shore(s,ft,w,tide){const v=.7*w.s+.3*Math.max(w.g||0,w.s),off=Math.cos(ang(w.d,s.facing+180)*Math.PI/180),fat=cl((tide-s.tide[1])/.35)*(s.tide[1]<.75?.2:.1);return ft*(1-fat)*(off<0?1+.16*off*sm(7,24,v):1+.05*off*sm(4,14,v))}
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),G=9.81,FT=3.28084;
 export const ang=(a,b)=>((a-b+540)%360)-180;
 const sm=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
@@ -13,21 +20,25 @@ export function exposure(s,dir,T){
 export const breaker=(H,T)=>.39*G**.2*(T*H*H)**.4;
 export function surf(s,parts,tune=1){
   let e=0,te=0;const sw=[];
-  for(const p of parts){if(p.h<.05)continue;const k=exposure(s,p.d,p.p),b=breaker(p.h*k,p.p)*FT*FACE*tune;e+=b*b;te+=b*b*p.p;sw.push({...p,k,ft:b})}
+  for(const p of parts){if(p.h<.05)continue;const k=exposure(s,p.d,p.p),b=breaker(p.h*k,p.p)*FT*FACE*carry(p.p)*bottom(s,p.p)*tune;e+=b*b;te+=b*b*p.p;sw.push({...p,k,ft:b})}
   sw.sort((a,b)=>b.ft-a.ft);
   return {ft:Math.sqrt(e),T:e?te/e:0,sw};
 }
-export function rate(s,h,w,tide,shift=0){
+export const FLAT=.7;
+// mush: how much harder than usual a bad wind hits this beach, -1 to 1, learned from reports
+export function rate(s,h,w,tide,shift=0,mush=0){
   const [a,b,c,d]=s.size,f=h.ft;
-  const size=f<b*1.3?sm(a*.55,b*1.3,f):f<=c?1:1-.42*sm(c,d*1.5,f);
-  const off=Math.cos(ang(w.d,s.facing+180)*Math.PI/180),v=.7*w.s+.3*Math.max(w.g||0,w.s);
-  const good=lin([0,4,16,24,34],[.93,.97,1,.8,.4],v),bad=lin([0,3,7,12,18,26],[.93,.9,.66,.36,.16,.06],v),side=lin([0,4,10,18,28],[.93,.92,.7,.42,.15],v);
+  const raw=f<b*1.3?sm(a*.55,b*1.3,f):f<=c?1:1-.42*sm(c,d*1.5,f);
+  const off=Math.cos(ang(w.d,s.facing+180)*Math.PI/180),v=.7*w.s+.3*Math.max(w.g||0,w.s),vb=v*(1+.6*mush);
+  const good=lin([0,4,16,24,34],[.93,.97,1,.8,.4],v),bad=lin([0,3,7,12,18,26],[.93,.9,.66,.36,.16,.06],vb),side=lin([0,4,10,18,28],[.93,.92,.7,.42,.15],vb);
   const wind=off>0?side+(good-side)*sm(0,.65,off):side+(bad-side)*sm(0,.7,-off);
   const period=lin([3,5,7,9,11,13],[.15,.35,.58,.8,.95,1],h.T);
   const td=tide<s.tide[0]?s.tide[0]-tide:tide>s.tide[1]?tide-s.tide[1]:0,tq=1-.45*cl(td/.35);
-  const score=cl(100*size*wind*(.35+.65*period)*tq+(f<.8?0:shift),0,100);
-  const word=f<.8?'flat':score<25?'poor':score<50?'fair':score<78?'good':'great';
-  return {score:f<.8?score*.3:score,word,heavy:f>d,size,wind,period,tide:tq,off};
+  // prime: everything but the size. A one foot wave with perfect wind, period and tide is small, not bad
+  const prime=wind*(.35+.65*period)*tq,size=Math.max(raw,.47*sm(.7,1.05,f)*sm(.72,.88,prime));
+  const score=cl(100*size*prime+(f<FLAT?0:shift),0,100);
+  const word=f<FLAT?'flat':score<25?'poor':score<50?'fair':score<78?'good':'great';
+  return {score:f<FLAT?score*.3:score,word,prime:f<FLAT?0:100*prime,heavy:f>d,size,wind,period,tide:tq,off};
 }
 export const COLOR={flat:'#c9b9a8',poor:'#93604a',fair:'#e59a5c',good:'#7d91d6',great:'#2c469f'};
 export const INK={};
@@ -35,7 +46,7 @@ const LIGHT=[{flat:'#c9b9a8',poor:'#93604a',fair:'#e59a5c',good:'#7d91d6',great:
 const DARK=[{flat:'#7d7270',poor:'#b9785c',fair:'#f2a766',good:'#a9b8f2',great:'#5f8bff'},{ink:'#f1e7dc',soft:'#a8a09c',bg:'#0b0c10',pink:'#ff8fb0',water:'#a9b8f2',tide:'#8fa3e6',land:'#d0906f',deep:'#8fadff',chip:'#141019'}];
 export function theme(dark){INK.dark=dark;Object.assign(COLOR,(dark?DARK:LIGHT)[0]);Object.assign(INK,(dark?DARK:LIGHT)[1])}
 theme(false);
-export const range=f=>{if(f<.5)return'flat';if(f<1)return'0–1';const lo=Math.round(f*.85),hi=Math.max(lo+1,Math.round(f*1.18));return lo+'–'+hi};
+export const range=f=>{if(f<.5)return'flat';if(f<FLAT)return'0–1';if(f<1.35)return'1';const lo=Math.round(f*.85),hi=Math.max(lo+1,Math.round(f*1.18));return lo+'–'+hi};
 export const body=f=>f<.5?'nothing to ride':f<1.3?'ankle to shin':f<2.2?'knee high':f<3.2?'thigh to waist':f<4.2?'waist to chest':f<5.3?'chest to head':f<7?'head high plus':f<10?'well overhead':'double overhead or more';
 export const card=d=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(d/22.5)%16];
 // Sunrise and sunset, unix seconds, to about two minutes.
