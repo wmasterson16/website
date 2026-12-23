@@ -27,7 +27,7 @@ header{padding:20px clamp(18px,3vw,44px) 7svh}
 #wall{margin-bottom:16svh}
 #play,#show .go{font-family:inherit;color:inherit;background:none;border-width:0 0 1.5px;cursor:pointer}
 #wall{position:relative}
-#wall button{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;will-change:transform}
+#wall button{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;outline:5px solid var(--bg)}#wall button:hover{z-index:9!important}
 #wall img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;scale:.95;transition:opacity 1s,scale 1.4s cubic-bezier(.2,.7,.2,1)}
 #wall .in img{opacity:1;scale:1}
 #show{border:0;margin:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);overflow:hidden}
@@ -54,16 +54,12 @@ header{padding:20px clamp(18px,3vw,44px) 7svh}
 {
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,lp=(a,b,t)=>a+(b-a)*t;let H=innerHeight,sm_=innerWidth<=760;
 let pics=[],spots=[];const wall=$('wall'),show=$('show');
-const scatter=()=>{if(!pics.length)return;const w=document.documentElement.clientWidth,h=innerHeight,m=w<=760,pad=m?14:w*.03,right=m?14:64,gap=m?34:Math.max(70,h*.1);let z=11;const rn=()=>(z=(z*16807)%2147483647)/2147483647;for(let i=0;i<5;i++)rn();spots=[];let tall=0;
- pics.forEach((p,i)=>{const ar=p.w/p.h,in_=w-pad-right,sizes=m?[1,.74,.9,.66]:[.56,.34,.44,.3,.5],pw=Math.min(in_*Math.min(1,sizes[i%sizes.length]*(m?1:lp(.9,1.12,rn()))*(ar<.9&&!m?.72:1)),h*(m?.8:.88)*ar),ph=pw/ar;let best;
-  for(let q=0;q<9;q++){const x=pad+rn()*(in_-pw),y=spots.reduce((y,s)=>s.x<x+pw+gap*.6&&s.x+s.w+gap*.6>x?Math.max(y,s.y+s.h+gap):y,0)+rn()*h*.07;if(!best||y<best.y)best={x,y}}
-  spots.push({x:best.x,y:best.y,w:pw,h:ph,v:(rn()-.5)*(m?.05:.1)});tall=Math.max(tall,best.y+ph)});
- wall.style.height=tall+'px';[...wall.children].forEach((b,i)=>{const s=spots[i];b.style.cssText=`left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px`});float()};
-/* each photo floats: a slow wander of its own that never stops, plus a glide that follows the scroll. It holds still under the mouse so it is easy to click */
-const float=n=>{if(!pics.length||calm||show.open)return;const T=(n||performance.now())/1000,t=wall.getBoundingClientRect().top,m=sm_?8:20,far=sm_?10:25;[...wall.children].forEach((b,i)=>{const s=spots[i];if(!s)return;const c=t+s.y+s.h/2-H/2;if(Math.abs(c)>H*1.7)return;
- const f=i*2.399,held=b.matches(':hover,:focus-visible');s.k=(s.k??1)+((held?0:1)-(s.k??1))*.05;s.t=(s.t??f)+Math.min(.05,T-(s.l??T))*s.k*1.6;s.l=T;const u=s.t,to=Math.max(-1,Math.min(1,c*s.v/34))*far;s.g=s.g===undefined?to:s.g+(to-s.g)*.07;
- b.style.transform=`translate3d(${(m*(.7*Math.sin(u*.43+f)+.3*Math.sin(u*.71+f*2))).toFixed(2)}px,${(s.g+m*(.7*Math.cos(u*.37+f*1.6)+.3*Math.sin(u*.83+f))).toFixed(2)}px,0) rotate(${(.55*Math.sin(u*.29+f*1.3)).toFixed(3)}deg)`})};
-const drift=n=>{requestAnimationFrame(drift);if(!document.hidden)float(n)};
+/* a loose pile: every photo lands in the highest spot it can find, and is allowed to rest on the corner of another */
+const scatter=()=>{if(!pics.length)return;const w=document.documentElement.clientWidth,h=innerHeight,m=w<=760,pad=m?12:w*.03,in_=w-2*pad;let z=11;const rn=()=>(z=(z*16807)%2147483647)/2147483647;for(let i=0;i<5;i++)rn();spots=[];let tall=0;const lap=m?26:58;
+ pics.forEach((p,i)=>{const ar=p.w/p.h,big=[1,.62,.8,.55,.72][i%5]*(m?h*.6:h*.86),a=big*big*2/3;let pw=Math.sqrt(a*ar);pw=Math.min(pw,in_*(m?.86:.6),h*.9*ar);const ph=pw/ar;let best;
+  for(let q=0;q<14;q++){const x=pad+rn()*(in_-pw),y=spots.reduce((y,s)=>s.x<x+pw-lap&&s.x+s.w-lap>x?Math.max(y,s.y+s.h+(m?-14:-34)):y,0)+rn()*h*.05;if(!best||y<best.y)best={x,y}}
+  spots.push({x:best.x,y:best.y,w:pw,h:ph});tall=Math.max(tall,best.y+ph)});
+ wall.style.height=tall+'px';[...wall.children].forEach((b,i)=>{const s=spots[i];b.style.cssText=`left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;z-index:${1+(i*7)%5}`})};
 let cur=0,run=false,timer;const go=(i,first)=>{cur=(i+pics.length)%pics.length;const [a,b]=show.querySelectorAll('img'),on=a.classList.contains('on')?a:b,off=on===a?b:a,to=pics[cur];off.src=to.src;off.alt=`Photo ${cur+1} of ${pics.length}`;const n=cur;(off.decode?off.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(n!==cur)return;off.classList.add('on');on.classList.remove('on')});clearTimeout(timer);if(run)timer=setTimeout(()=>go(cur+1),5200);new Image().src=pics[(cur+1)%pics.length].src};
 const setRun=v=>{run=v&&pics.length>1;show.classList.toggle('run',run&&!calm);$('hold').textContent=run?'Pause':'Play';clearTimeout(timer);if(run)timer=setTimeout(()=>go(cur+1),5200)};
 const openShow=(i,r)=>{show.showModal();setRun(r);go(i)};
@@ -78,7 +74,7 @@ const hang=name=>{pics=name?everything.filter(p=>p.album===name):everything;if(!
 const fromAddress=()=>{let n='';try{n=decodeURIComponent(location.hash.slice(1))}catch{}hang(n)};
 fetch('/photos/list.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(list=>{if(!list.length){$('albums').textContent='On the way.';return}everything=list;$('play').hidden=false;
  [...new Set(list.map(p=>p.album).filter(Boolean)),''].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n||'all';b.dataset.a=n;b.onclick=()=>{history.replaceState(null,'',n?'#'+encodeURIComponent(n):location.pathname);hang(n)};if(i)$('albums').append(', ');$('albums').append(b)});fromAddress()}).catch(()=>{$('albums').textContent='The photos didn’t load. Refresh to try again.'});
-addEventListener('hashchange',fromAddress);if(!calm)requestAnimationFrame(drift);
+addEventListener('hashchange',fromAddress);
 /* the same quiet lines as the home page */
 const g=$('c').getContext('2d'),RUN=[[59,34,25],[168,98,63],[230,163,124],[220,125,147],[168,132,184],[107,128,194],[159,186,219]];let W=0,ow=0;
 const size=()=>{const w=document.documentElement.clientWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<130&&ow)return;W=w;H=h;sm_=w<=760;const d=Math.min(2,devicePixelRatio||1);$('c').width=W*d;$('c').height=H*d;g.setTransform(d,0,0,d,0,0);if(ow&&ow!==w)scatter();ow=w;if(calm)draw(4000)};
