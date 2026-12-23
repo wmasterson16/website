@@ -1,8 +1,8 @@
-import {SPOTS,FEED} from './spots.js?v=11';
+import {SPOTS,FEED} from './spots.js?v=12';
 import * as M from './surf.js?v=11';
-import {Sea,rgb,mix,css,paper} from './sea.js?v=11';
+import {Sea,rgb,mix,css,paper} from './sea.js?v=12';
 import {pull} from './feed.js?v=11';
-import {stage,skyAt,shapeOf} from './stage.js?v=11';
+import {stage,skyAt,shapeOf} from './stage.js?v=12';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
@@ -130,7 +130,7 @@ function picks(){$('pick').innerHTML=SPOTS.map(s=>`<label><input type="checkbox"
 function route(){const s=SPOTS.find(x=>'#'+x.id===location.hash)||null,ch=s!==open;open=s;if(s)pickd=s;$('one').hidden=!s;under();if(playing)aim();$('buoy').hidden=!D.buoys?.['44007']?.hist?.length;rows.forEach(r=>r.sea.size());paint();if(ch)scrollTo(0,0)}
 const key=()=>{$('key').innerHTML='<b>rating</b>'+Object.entries(M.COLOR).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join('')+'<span style="--c:var(--pink)" class="hk">heavy</span>';};
 let dark=store.get('dark',false);
-function dress(){M.theme(dark);paper(M.INK.bg,M.INK.ink);document.documentElement.toggleAttribute('data-dark',dark);$('dark').setAttribute('aria-checked',dark);key()}
+function dress(){M.theme(dark);paper(M.INK.bg,M.INK.ink);document.documentElement.toggleAttribute('data-dark',dark);$('dark').setAttribute('aria-pressed',dark);key()}
 dress();$('dark').onclick=()=>{dark=!dark;store.set('dark',dark);dress();if(D){for(const r of rows)r.sea.cur=null;if(flat)flat.cur=null;paint();buoy()}};
 $('back').onclick=()=>{location.hash='top'};
 $('sort').onclick=()=>{sort=sort==='north'?'best':'north';store.set('sort',sort);build();paint()};

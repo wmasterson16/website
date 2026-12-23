@@ -22,12 +22,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 html[data-dark]{color-scheme:dark;--bg:#11141d;--ink:#f1e7dc;--soft:#b3a7a4;--line:#f1e7dc2b;--pink:#ff8fb0}body{transition:background-color .4s,color .4s;background:var(--bg)}
 h1,h2{font-family:Newsreader,Georgia,serif;font-weight:300;letter-spacing:-.035em}
 </style>
-<script>try{if(localStorage.getItem('lines-dark')==='true')document.documentElement.setAttribute('data-dark','')}catch{}</script><style>.ver{display:flex;gap:12px;align-items:center;min-height:36px;font-size:15px}.ver a{display:inline-flex!important;align-items:center;min-height:36px;color:var(--ink);font-size:15px!important;text-decoration:none;opacity:.6}.ver a:hover{opacity:1}.ver a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}</style></head>
+<script>try{if(localStorage.getItem('lines-dark')==='true')document.documentElement.setAttribute('data-dark','')}catch{}</script></head>
 <body>
 <style>
-/* two small switches */
-#tog{display:flex;gap:18px}.tg{display:flex;align-items:center;gap:7px;min-height:36px;font-size:15px;color:var(--ink);text-decoration:none;opacity:.7;transition:opacity .25s}.tg:hover,.tg[aria-checked=true]{opacity:1;color:var(--ink)}.tg i{width:24px;height:13px;border-radius:7px;border:1px solid var(--ink);position:relative}.tg i::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--ink);top:2px;left:2px;transition:transform .25s}.tg[aria-checked=true] i{background:var(--ink)}.tg[aria-checked=true] i::after{background:var(--bg);transform:translateX(11px)}
-#tell{padding:34px var(--pad) 0;max-width:calc(620px + 2*var(--pad))}#tell p{color:var(--soft);font-size:16px;margin:6px 0 8px}.tl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px}#tw{display:flex;gap:20px}#tell .q{min-height:44px}#tell .q[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#tell{padding:clamp(34px,4.4vw,64px) var(--pad) 0;max-width:calc(620px + 2*var(--pad))}#tell p{color:var(--soft);font-size:16px;margin:6px 0 8px}.tl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px}#tw{display:flex;gap:20px}#tell .q{min-height:44px}#tell .q[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 #tell select,#tell textarea{font:inherit;font-size:17px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:8px 0;min-height:44px}#tell select option{color:#3b2219;background:#f4ede5}#tell textarea{display:block;width:100%;resize:vertical;margin:4px 0 6px}#tell textarea::placeholder{color:var(--soft);opacity:.8}#td{font-size:15px;flex:1 1 16em}
 #stage{position:relative;height:100svh;min-height:560px;background:var(--bg);overflow:hidden}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -57,16 +55,16 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .flat #gl2{display:block;position:absolute;inset:0;width:100%;height:100%}.flat #gl,.flat #ov,.flat #foot,.flat #side{display:none!important}
 #spots{justify-content:space-between;gap:4px 14px}#spots i{position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--c)}
 #sub{padding:26px var(--pad) 0;font-size:clamp(18px,1.6vw,22px);line-height:1.4;max-width:46em;padding-bottom:26px}
-@media(max-width:800px){#say{right:var(--pad);max-width:none}#side{top:104px!important;right:var(--pad)!important;left:var(--pad);display:flex!important;justify-content:space-between;align-items:center}#tog{gap:12px}.tg{font-size:14px;min-height:44px;gap:5px}#ctl{gap:15px}#when{text-align:left;min-width:4.7em;font-size:18px}#row{grid-template-columns:minmax(0,1fr)!important}#spots{flex-wrap:wrap;justify-content:flex-start;gap:0 20px}#spots .q{font-size:16px;min-height:44px}}
+@media(max-width:800px){#say{right:var(--pad);max-width:none}#side{top:98px!important;right:var(--pad)!important;left:var(--pad);display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:start;gap:0!important}#ctl{gap:22px!important}#ctl{gap:15px}#when{text-align:left;min-width:4.7em;font-size:18px}#row{grid-template-columns:minmax(0,1fr)!important}#spots{flex-wrap:wrap;justify-content:flex-start;gap:0 20px}#spots .q{font-size:16px;min-height:44px}}
 </style>
 <header id="stage"><canvas id="gl" aria-label="A 3D drawing of the waves. Drag to turn it, tap the water for a ripple."></canvas><canvas id="gl2" aria-hidden="true"></canvas><canvas id="ov" aria-hidden="true"></canvas>
 <div id="say"><h1 id="nm"></h1><p id="ds" aria-live="polite"></p></div>
-<div id="side"><p id="ctl"><span id="when"></span><button class="q" id="play">play</button><button class="q" id="now">now</button><button class="q" id="best">best</button></p><div id="tog"><button class="tg" id="dark" role="switch" aria-checked="false">dark<i></i></button><span class="ver" role="group" aria-label="Version"><a href="../lines-classic/">v1</a><a href="../lines/" aria-current="page">v2</a></span></div></div>
-<div id="foot"><div id="ics" role="group" aria-label="View"><button class="q ic" data-v="bird" title="Bird’s eye" aria-label="Bird’s eye view"><svg viewBox="0 0 26 20"><path d="M1.5 9.5C5 5.2 9.6 5.6 13 11.4 16.4 5.6 21 5.2 24.500 9.500"/></svg></button><button class="q ic" data-v="barrel" title="Barrel" aria-label="Barrel view, beach on the left"><svg viewBox="0 0 26 20"><path d="M1.500 17.500C6 17 7.200 4 15.500 3.200 21.500 2.800 24.300 7 23.300 11.200 22 7.500 18.600 6.700 16.200 8.600 13.200 11 14.400 16.400 24.500 17.500"/></svg></button><button class="q ic" data-v="flat" title="Flat on" aria-label="Flat on, at water level"><svg viewBox="0 0 26 20"><path d="M1.500 14.500C7 14.500 8 6 13 6S19 14.500 24.500 14.500"/></svg></button><button class="q ic" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 26 20"><path d="M4.500 7V2.500H9M17 2.500H21.500V7M21.500 13V17.500H17M9 17.500H4.500V13"/></svg></button></div><div id="spots" role="group" aria-label="Spots"></div>
+<div id="side"><p id="ctl"><span id="when"></span><button class="q" id="play">play</button><button class="q" id="now">now</button><button class="q" id="best">best</button></p><div id="ics"><button class="q ic" data-v="bird" title="Bird’s eye" aria-label="Bird’s eye view"><svg viewBox="0 0 26 20"><path d="M1.5 9.5C5 5.2 9.6 5.6 13 11.4 16.4 5.6 21 5.2 24.500 9.500"/></svg></button><button class="q ic" data-v="barrel" title="Barrel" aria-label="Barrel view, beach on the left"><svg viewBox="0 0 26 20"><path d="M1.500 17.500C6 17 7.200 4 15.500 3.200 21.500 2.800 24.300 7 23.300 11.200 22 7.500 18.600 6.700 16.200 8.600 13.200 11 14.400 16.400 24.500 17.500"/></svg></button><button class="q ic" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 26 20"><path d="M4.500 7V2.500H9M17 2.500H21.500V7M21.500 13V17.500H17M9 17.500H4.500V13"/></svg></button><button class="q ic" id="dark" title="Dark" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 26 20"><path d="M14.500 2.600A7.600 7.600 0 1 0 20.600 13.200 8 8 0 0 1 14.500 2.600Z"/></svg></button><a class="q ic" href="../lines-classic/" title="Classic" aria-label="Switch to lines classic"><svg viewBox="0 0 26 20"><path d="M2 5.500C6 5.500 7 3.500 10 3.500S14 5.500 24 5.500M2 10.500C8 10.500 9 8 12 8S16 10.500 24 10.500M2 15.500C10 15.500 11 12.500 14 12.500S18 15.500 24 15.500"/></svg></a></div></div>
+<div id="foot"><div id="spots" role="group" aria-label="Spots"></div>
 <div id="row"><div id="mode"><button class="sf q" data-m="cast" aria-pressed="true">forecast</button><button class="sf q" data-m="try" aria-pressed="false">try conditions</button></div>
 <span id="slidew"><canvas id="strip" aria-hidden="true"></canvas><input type="range" id="slide" min="0" aria-label="Forecast hour"></span><div id="try" hidden></div></div></div></header>
 <p id="sub"></p>
-<style>@media(max-width:800px){#ctl{gap:11px!important}#ctl .q,#when{font-size:16px!important}#when{min-width:4.3em!important}#play{min-width:2.7em!important}#ics{margin-right:-9px;margin-bottom:-4px}#ics .ic{min-width:44px;min-height:44px}}</style>
+<style>@media(max-width:800px){#ctl .q,#when{font-size:16px!important}#when{min-width:4.3em!important}#play{min-width:2.7em!important}#ics{margin:0 0 0 -10px}#ics .ic{min-width:44px;min-height:44px}}</style>
 <style>
 #warn{padding:0 var(--pad);font-size:16px;line-height:1.42;color:var(--soft)}#warn p{max-width:50em;margin-bottom:8px}#warn b{font-weight:400;color:var(--pink)}
 main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
@@ -108,10 +106,6 @@ main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
   <div id="week"><h3>the week, hour by hour</h3><canvas id="chart"></canvas><div class="days" id="days"></div></div>
   <div class="tune"><span id="tq"></span><button class="t" data-k=".9">it was smaller</button><button class="t" data-k="1">spot on</button><button class="t" data-k="1.1">it was bigger</button><button class="t" id="treset" hidden>reset</button></div>
 </section>
-<form id="tell"><h3>are you at the ocean?</h3><p>How close is this to what you see? It goes straight to Wil and makes the forecast better.</p>
-<div class="tl"><select id="ts" aria-label="Which beach"></select><span id="tw" role="group" aria-label="The size is"><button type="button" class="q" aria-pressed="false">smaller</button><button type="button" class="q" aria-pressed="false">spot on</button><button type="button" class="q" aria-pressed="false">bigger</button></span></div>
-<textarea id="tt" rows="2" aria-label="Your notes" placeholder="what does it really look like?"></textarea>
-<div class="tl"><button class="t">email it to Wil</button><span id="td" class="soft" hidden>Your email should be open and filled in. Just hit send. Nothing opened? Write to hello@wilmasterson.com.</span></div></form>
 <section id="all">
   <div class="bar"><h2 id="allh">every spot, same moment</h2><div><div class="key" id="key"></div></div></div>
   <div class="bar soft"><p>Drag the week up top or any strip here and every wave moves with it. Tap a name to open the spot.</p><span><button class="t" id="sort"></button>&emsp;<button class="t" id="choose" aria-expanded="false">choose spots</button></span></div>
@@ -119,6 +113,10 @@ main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
   <div id="rows"></div>
 </section>
 
+<form id="tell"><h3>are you at the ocean?</h3><p>How close is this to what you see? It goes straight to Wil and helps make the forecast better.</p>
+<div class="tl"><select id="ts" aria-label="Which beach"></select><span id="tw" role="group" aria-label="The size is"><button type="button" class="q" aria-pressed="false">smaller</button><button type="button" class="q" aria-pressed="false">spot on</button><button type="button" class="q" aria-pressed="false">bigger</button></span></div>
+<textarea id="tt" rows="2" aria-label="Your notes" placeholder="what does it really look like?"></textarea>
+<div class="tl"><button class="t">email it to Wil</button><span id="td" class="soft" hidden>Your email should be open and filled in. Just hit send. Nothing opened? Write to hello@wilmasterson.com.</span></div></form>
 <style>
 #buoy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:26px clamp(28px,5vw,80px);align-items:start}
 #buoy p{margin-top:12px;max-width:32em}#bc{width:100%;height:270px}
@@ -135,5 +133,5 @@ footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:
 </div></section>
 </main>
 <footer><p id="fresh"></p><p>Waves: NOAA GFS-Wave, served by <a href="https://open-meteo.com/">Open-Meteo</a>. Wind and warnings: <a href="https://www.weather.gov/gyx/">National Weather Service, Gray</a>. Tide: <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8418150">NOAA, Portland</a>, a few minutes off at the other beaches. Buoys: <a href="https://www.ndbc.noaa.gov/station_page.php?station=44007">NOAA NDBC</a>.</p><p>Made by <a href="../">Wil Masterson</a>.</p><p>A model, not a lifeguard. Look at the water before you paddle out, and don’t go alone in winter.</p></footer>
-<script type="module" src="app.js?v=11"></script>
+<script type="module" src="app.js?v=12"></script>
 </body></html>
