@@ -49,10 +49,11 @@ p{margin:0}a{color:inherit}
 #dots a:hover::before,#dots a.on::before{width:28px;opacity:1}
 #dots span{position:absolute;right:40px;white-space:nowrap;font-size:16px;background:var(--bg);padding:1px 9px;border-radius:9px;opacity:0;pointer-events:none;transition:.2s}
 #dots a:hover span,#dots a:focus-visible span{opacity:1}
-.hero{height:215svh}
+.hero{height:134svh}
 .hero h1{font-size:clamp(50px,8.6vw,168px);line-height:.95}
 @media(max-width:760px){.hero h1{font-size:16.2vw}}
-.hero>div{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:0 clamp(18px,3vw,44px)}
+.hero>div{position:relative;height:100svh;display:flex;align-items:center;padding:0 clamp(18px,3vw,44px)}
+#buoy{position:absolute;left:clamp(18px,3vw,44px);bottom:24px;margin:0;font-size:16px;color:var(--soft);text-shadow:0 0 5px #f3f0e8,0 0 5px #f3f0e8,0 0 9px #f3f0e8,0 0 9px #f3f0e8}
 .nb{white-space:nowrap}
 .words button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent);transition:color .4s,text-decoration-color .4s}
 .words button:hover,.words button[aria-pressed=true]{color:var(--blue);text-decoration-color:currentColor}
@@ -64,7 +65,7 @@ p{margin:0}a{color:inherit}
 </header>
 <nav id="dots" aria-label="Sections"></nav>
 <main>
-<section id="top" class="hero" data-s="top"><div><h1>wil masterson</h1></div></section>
+<section id="top" class="hero" data-s="top"><div><h1>wil masterson</h1><p id="buoy"></p></div></section>
 
 <style>
 .s{min-height:130svh;padding-inline:clamp(18px,3vw,44px)}
@@ -135,7 +136,8 @@ p{margin:0}a{color:inherit}
 </div></section>
 <style>
 #five{position:fixed;inset:0;z-index:1;pointer-events:none;visibility:hidden}
-#five button{position:absolute;padding:0;border:0;border-radius:50%;background:none;cursor:zoom-in;pointer-events:auto}
+#five button{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;pointer-events:auto;will-change:transform,opacity}
+#five img{display:block;width:100%;height:100%;object-fit:cover}
 #five button:focus-visible{outline:3px solid var(--blue)}
 #play,#show .go{font-family:inherit;color:inherit;background:none;border-width:0 0 1.5px;cursor:pointer}
 @media(max-width:760px){#photos>div::before{inset:66svh -18px -44px}}
@@ -232,71 +234,99 @@ const contour=(F,l)=>{const {d,w,h,s,X,Y}=F,adj=new Map(),add=(a,b)=>{(adj.get(a
  const pt=k=>{const i=k>>1,v=k&1,x=i%w,y=(i/w)|0,a=d[i],b=d[v?i+w:i+1],t=cl((l-a)/((b-a)||1));return [X+(x+(v?0:t))*s,Y+(y+(v?t:0))*s]},out=[],seen=new Set();
  for(const k0 of adj.keys()){if(seen.has(k0))continue;const p=[];let k=k0;while(k!==undefined&&!seen.has(k)){seen.add(k);p.push(...pt(k));k=adj.get(k).find(n=>!seen.has(n))}p.push(p[0],p[1]);if(p.length>16)out.push(p)}return out};
 
-/* ---------- the photos: a camera iris made of the same lines. It closes and opens on the next of five ---------- */
-let pics=[];const five=$('five'),shots=[];const BLADES=7;
-const place=()=>{const b=five.firstElementChild;if(!b)return;const F=fig(),q=F.r*(sm_?.8:.8);b.style.cssText=`left:${F.x-q}px;top:${F.y-q}px;width:${2*q}px;height:${2*q}px`};
-/* opening, 0 to 1, and which photo is behind it */
-const IR={n:0,o:0,at:0,to:1};const iris=now=>{const n=pics.length||1,ok=shots[IR.n%n]&&shots[IR.n%n].complete&&shots[IR.n%n].naturalWidth;if(calm){IR.o=1;return}const t=(now-IR.at)/1000;
- if(IR.to){IR.o=ok?sm(cl(t/1.5)):0;if(!ok)IR.at=now;else if(t>6.4&&n>1){IR.to=0;IR.at=now}}else{IR.o=1-sm(cl(t/.95));if(t>1){IR.n=(IR.n+1)%n;IR.to=1;IR.at=now}}};
-const irisR=R=>R*(.05+.73*IR.o);
+/* ---------- the photos: centre and height of each, inside the space the drawing gets ---------- */
+let pics=[],SPOT=[];const five=$('five');
+/* three ways of setting out three photos; one is picked each time */
+const LOOKS=[[[.34,.42,.78],[.82,.24,.46],[.78,.78,.5]],[[.7,.4,.8],[.2,.24,.46],[.26,.78,.52]],[[.5,.34,.66],[.14,.74,.5],[.86,.72,.52]]];let LOOK=LOOKS[0];
+const place=()=>{const X=sm_?14:W*.4,Y=sm_?H*.14:H*.12,X1=sm_?W-14:W-70,Y1=sm_?H*.63:H*.93,w=X1-X,h=Y1-Y,g=sm_?12:26,cl2=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
+ for(let k=1;k>.4;k-=.03){const u=Math.min(h,w)*k;
+  SPOT=LOOK.map(([cx,cy,q],i)=>{const ar=pics[i]?pics[i].w/pics[i].h:2/3,a=q*q*u*u*2/3,pw=Math.sqrt(a*ar),ph=pw/ar;return {w:pw,h:ph,x:cl2(X+cx*w-pw/2,X,X1-pw),y:cl2(Y+cy*h-ph/2,Y,Y1-ph)}});
+  /* nudge apart anything that touches; if there is no room, try again a little smaller */
+  let bad=1;for(let t=0;t<160&&bad;t++){bad=0;for(let i=0;i<pics.length;i++)for(let j=0;j<i;j++){const a=SPOT[i],b=SPOT[j],dx=a.x+a.w/2-b.x-b.w/2,dy=a.y+a.h/2-b.y-b.h/2,ox=(a.w+b.w)/2+g-Math.abs(dx),oy=(a.h+b.h)/2+g-Math.abs(dy);if(ox<=.5||oy<=.5)continue;bad=1;if(ox<oy){const m=ox*.5*(dx<0?-1:1);a.x+=m;b.x-=m}else{const m=oy*.5*(dy<0?-1:1);a.y+=m;b.y-=m}for(const q of [a,b]){q.x=cl2(q.x,X,X1-q.w);q.y=cl2(q.y,Y,Y1-q.h)}}}
+  if(!bad)break}
+ [...five.children].forEach((b,i)=>{const s=SPOT[i];b.style.left=s.x+'px';b.style.top=s.y+'px';b.style.width=s.w+'px';b.style.height=s.h+'px'})};
+/* one or two lines, wandering in from one edge and out another. New ones every time */
+const stray=()=>{const x0=sm_?-.1:.3,y1=sm_?.7:1.1,R=(a,b)=>lp(a,b,Math.random()),side=sm_&&Math.random()<.5,p=[[side?x0-.45:R(x0,.9),side?R(.1,y1*.9):-.12]];const n=2+(Math.random()*2|0);for(let i=0;i<n;i++)p.push([lp(x0+.05,1,(i+R(.2,.9))/n),R(.08,y1*.92)]);
+ if(Math.random()<.45){const [cx,cy]=p[1+(Math.random()*n|0)],r=R(.07,.12),a=R(0,TAU),j=1+p.findIndex(q=>q[0]===cx);for(let k=0;k<5;k++)p.splice(j+k,0,[cx+Math.cos(a+k*1.35)*r*Math.min(1,H/W)*1.2,cy+Math.sin(a+k*1.35)*r*1.2])}
+ p.push(Math.random()<.5?[1.12,R(.05,y1)]:[R(.6,1),y1+.12]);const f=[p[0],...p,p[p.length-1]],o=[];for(let k=0;k<260;k++){const t=k/259*(f.length-3),i=Math.min(f.length-4,t|0),u=t-i;for(let q=0;q<2;q++){const [a,b,c,d]=[f[i][q],f[i+1][q],f[i+2][q],f[i+3][q]];o.push((.5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u*u+(3*b-a-3*c+d)*u*u*u))*(q?H:W))}}return resample(o,K)};
+const strays=S=>{const n=1+(Math.random()<.6),p=[stray(),stray()],c=[PW,SG,CN,PK].sort(()=>Math.random()-.5);for(let i=0;i<L;i++){S.p.set(p[i%n],i*K*2);S.c[i]=c[i%n];S.w[i]=1.7;S.a[i]=i<n?1:0;S.o[i]=i%n}};
 /* a slow float for each photo */
 const sway=(a,T)=>{const m=calm?0:sm_?2.5:5,f=a*2.4;SX=m*Math.sin(T*.42+f);SY=m*Math.cos(T*.35+f*1.6)};
 
 /* ---------- stages: each one is a different arrangement of the same lines ---------- */
 
-/* ---------- the title: an ocean swell drawn the way a chart draws the sea floor, with one line per level of height.
-   Each pixel adds up real deep-water waves (speed follows length), using the height, period and direction the Portland buoy
-   last reported. One circle always sits around the red dot. Scrolling zooms into it, and it is Maine, seen from far away until then ---------- */
-const SEA=(()=>{const c=document.createElement('canvas'),G=c.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});if(!G)return null;
- const NW=13,FS=`#version 300 es
-precision highp float;out vec4 o;uniform vec2 res,ms;uniform float px,T,m,al,lv,lw,mk,s,s0,st,ph,rip;uniform vec2 pin,at,fo;uniform vec3 fs;uniform sampler2D land;uniform vec4 wv[${NW}];uniform vec3 ink[7],lo,md,hi,red;
-vec3 run(float t){t=clamp(t,0.,.9999)*6.;int i=int(t);return mix(ink[i],ink[min(i+1,6)],t-float(i));}
-float sea(vec2 p){vec2 q=p;for(int i=0;i<5;i++){vec4 w=wv[i];q+=normalize(w.xy)*cos(dot(w.xy,p)-w.z*T+float(i)*1.7)*w.w*14.;}
- float h=0.;for(int i=0;i<${NW};i++){vec4 w=wv[i];h+=w.w*sin(dot(w.xy,q)-w.z*T+float(i)*1.7);}
- float set=.8+.2*sin(dot(wv[0].xy,p)*.17-T*.11);return h*set;}
-/* distance to Maine's coast, negative inside. Past the edge of the map it carries on, and from far away it is simply round */
-float coast(vec2 q){vec2 a=fo+fs.xy*.02,b=fo+fs.xy*.98,c=clamp(q,a,b);return texture(land,(c-fo)/fs.xy).r+length(q-c);}
-float line(float H,float w,float a){float f=fwidth(H),d=abs(fract(H-.5)-.5)/max(f,1e-5)*px;return (1.-smoothstep(w*.5-.35*px,w*.5+.75*px,d))*(1.-smoothstep(.26,.55,f/px))*a;}
-/* far away, only every fourth or second line shows, so they never crowd */
-float lod(float n,float s){float a=mod(n+64.,4.);return a<.5?1.:a>1.5&&a<2.5?smoothstep(.17,.32,s):smoothstep(.36,.62,s);}
-void over(inout vec4 c,vec3 k,float a){c=vec4(k*a+c.rgb*(1.-a),a+c.a*(1.-a));}
-void main(){vec2 p0=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)*px,q=pin+(p0-at)/s,p=at+(p0-at)*(s0/s);
- float D=coast(q),k=s/s0,far=max(0.,length((q-pin-fs.zz*vec2(.05,-.22))*vec2(1.12,.95))*s0-10.),near=1.-smoothstep(0.,185.,far);
- /* open water. Around the dot it always rises to a small crest, so there is always a circle there */
- vec2 dm=p0-ms;float h=sea(p)+mk*(1.-m)*.42*exp(-dot(dm,dm)/9000.);h=mix(h,.98-far*.0056+h*.13,near*near*(3.-2.*near));
- float H=h*lv,lev=floor(H+.5),big=mod(lev,4.)==0.?1.:0.,hh=clamp(.5+h*.42,0.,1.),gone=1.-smoothstep(5.,13.,k);
- vec3 c=hh<.3?mix(ink[5],mix(ink[5],ink[6],.75),hh/.3):hh<.55?mix(mix(ink[5],ink[6],.75),ink[3],(hh-.3)/.25):mix(ink[3],ink[1],clamp((hh-.55)/.3,0.,1.));
- /* tint stepped at each line, like depth areas on a chart */
- float st0=clamp(.5+lev/(lv*2.3),0.,1.);vec3 tint=st0<.5?mix(lo,md,st0*2.):mix(md,hi,st0*2.-1.);tint+=clamp((dFdy(h)-dFdx(h))/px*9.*k,-1.,1.)*.03;
- vec4 o4=vec4(0.);over(o4,tint,.94*gone);over(o4,c,line(H,lw*(big>.5?1.75:1.),big>.5?.95:.66)*gone);
- /* waves going out from the coast */
- float on=smoothstep(2.2,5.,k),j=D/(2.6*st)-ph,out_=mix(64.,rip,smoothstep(.2,1.,s)),fade=max(0.,1.-D/(2.6*st)/out_);
- if(D>0.)over(o4,mix(ink[5],ink[6],smoothstep(.3,1.,s)),line(j,.8,.74*fade)*on*lod(floor(j+.5),s)*step(0.,D-1.));
- /* the land */
- else{float e=-D/st;over(o4,run(floor(e+.5)/27.),line(e,.85,.84)*step(.5,e)*lod(floor(e+.5),s*1.0)*smoothstep(4.,9.,k));}
- /* Portland */
- float b=length(p0-at);for(int i=0;i<3;i++){float r=fract(T*.45+float(i)/3.);over(o4,red,(1.-smoothstep(.6,1.6,abs(b-6.-r*34.)))*(1.-r)*.8*mix(.6,1.,m));}
- over(o4,red,1.-smoothstep(5.2,6.2,b));o=o4*al;}`;
+/* ---------- the title: a live swell chart. The name is the coast. Waves come in from the direction the Portland buoy reports,
+   one every wave period in real time, slow down where it gets shallow around the letters, bend toward them, and break.
+   The bending is worked out properly: tau is how long the swell takes to reach each spot, given the speed there ---------- */
+let PH=.4,PH2=.1;const SWELL={h:.6,p:9,d:129,h2:0,p2:0,d2:0};
+const h1=document.querySelector('.hero h1');const SEA=(()=>{const c=document.createElement('canvas'),G=c.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});if(!G)return null;
+ const FS=`#version 300 es
+precision highp float;out vec4 o;uniform vec2 res,dir,dir2,org,size,fo,fs;uniform float px,m,al,lam,lam2,ph,ph2,sy,db,st,rip,two,T;uniform sampler2D sea,land;uniform vec3 deep,tide,sh1,sh2;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float coast(vec2 q){vec2 a=fo+fs*.02,b=fo+fs*.98,c=clamp(q,a,b);return texture(land,(c-fo)/fs).r+length(q-c);}
+void over(inout vec4 c,vec3 k,float a){a=clamp(a,0.,1.);c=vec4(k*a+c.rgb*(1.-a),a+c.a*(1.-a));}
+void main(){vec2 s=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)*px,p=s+vec2(0.,sy);vec4 v=texture(sea,clamp((p-org)/size,.004,.996));
+ float d=v.g,amp=v.b,sm_=1.-m,D=coast(s),N=mix((dot(p,dir)+v.r)/lam,D/(2.6*st),m)-ph,f=max(fwidth(N),1e-5),id=mod(floor(N+.5),70.),x=N-floor(N+.5),dp=abs(x)/f*px;
+ float env=.5+.5*sin(id*.8976+hash(vec2(id,3.))*1.2),along=vn(vec2(dot(p,vec2(-dir.y,dir.x))/150.,id*7.3)),B=smoothstep(db*1.2,db*.5,d)*sm_,edge=smoothstep(1.,13.,d);
+ vec4 c=vec4(0.);
+ /* shallow water in two flat blues, as on a chart. The edges breathe with each wave */
+ float br=4.*sin(ph*6.2832);over(c,sh1,(1.-smoothstep(db*2.1-5.,db*2.1+5.,d+br))*sm_);over(c,sh2,(1.-smoothstep(db*1.05-4.,db*1.05+4.,d+br*1.4))*sm_);
+ /* the body of each wave: a soft shade that builds toward the crest */
+ float body=(x<0.?exp(x*5.5):exp(-x*24.))*(.35+.65*env)*amp;over(c,tide,body*.24*sm_*(1.-B*.5)*edge);
+ /* the crest */
+ float w=mix(.75+1.*env,1.,m),ln=1.-smoothstep(w*.5-.35*px,w*.5+.75*px,dp),fade=max(0.,1.-D/(2.6*st)/mix(40.,rip,m));
+ float a=mix((.3+.62*env)*amp*smoothstep(.16,.5,along)*edge,.74*fade,m)*(1.-smoothstep(.3,.75,m)*step(D,0.))*(1.-smoothstep(.3,.6,f/px));
+ over(c,mix(mix(tide*.86,deep,.25+.75*env),mix(deep,tide,.75),m),ln*a);
+ /* a second swell, if there is one, crossing underneath */
+ if(two>0.){float n=(dot(p,dir2)+v.r*.35)/lam2-ph2,g=max(fwidth(n),1e-5),e=abs(n-floor(n+.5))/g*px,k=mod(floor(n+.5),70.);over(c,tide*.9,(1.-smoothstep(0.,1.1,e))*two*.75*smoothstep(.35,.7,vn(vec2(dot(p,vec2(-dir2.y,dir2.x))/90.,k*5.1)))*sm_*sm_*(1.-B)*edge);}
+ /* broken water: white that is solid at the front, falls apart behind it and runs up to the letters */
+ float back=-x/.62,n1=vn(p*.07+vec2(id*3.,T*.2))*.5+vn(p*.19+vec2(T*.3,id))*.32+vn(p*.47-vec2(T*.5,id))*.18,foam=(x<.02&&back<1.)?smoothstep(.0,.34,n1-back*.78-(1.-B)*.5+.12)*smoothstep(1.,.55,back):0.;
+ over(c,vec3(1.,.998,.985),foam*(.55+.45*amp)*smoothstep(0.,.1,B)*edge*sm_);over(c,deep,ln*B*.75*edge*smoothstep(.1,.4,along+.15));
+ o=c*al;}`;
  const sh=(t,x)=>{const q=G.createShader(t);G.shaderSource(q,x);G.compileShader(q);if(!G.getShaderParameter(q,G.COMPILE_STATUS))throw G.getShaderInfoLog(q);return q},P=G.createProgram();
  try{G.attachShader(P,sh(G.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));G.attachShader(P,sh(G.FRAGMENT_SHADER,FS));G.linkProgram(P);if(!G.getProgramParameter(P,G.LINK_STATUS))throw G.getProgramInfoLog(P)}catch(e){console.warn('title sea off',e);return null}
- G.useProgram(P);const U={},u=k=>U[k]??(U[k]=G.getUniformLocation(P,k)),n3=c=>c.map(v=>v/255),tx=G.createTexture();let LAND=null,q=1,slow=0,seen=0,lost=false;c.addEventListener('webglcontextlost',()=>lost=true);
- /* a spectrum around the buoy's reading: most energy at the main period, less in shorter and crooked waves */
- const st={h:.6,p:9,d:129};let W_=null;const waves=()=>{const k0=TAU/((sm_?250:430)*Math.max(.8,Math.min(1.3,st.p/9))),to=(st.d+180)*Math.PI/180,x=Math.sin(to),y=-Math.cos(to),th=Math.atan2(y,x);W_=new Float32Array(NW*4);const pace=Math.max(W,H*1.2)/(12*Math.max(4,Math.min(16,st.p)));
-  [[1,1,0],[1.13,.72,.2],[.86,.55,-.24],[1.34,.5,-.42],[1.62,.36,.5],[.62,.34,.75],[1.9,.24,-.75],[2.3,.17,.15],[2.75,.13,-.95],[3.3,.095,.9],[4,.07,-.3],[5.1,.045,1.25],[6.4,.03,-1.4]].forEach(([k,a,d],i)=>{const K_=k0*k,t=th+d;W_.set([Math.cos(t)*K_,Math.sin(t)*K_,pace*K_*Math.pow(k,-.25),a*.52],i*4)})};
- return{land(f,st){const d=new Float32Array(f.w*f.h);for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++){const X=Math.max(1,Math.min(f.w-2,x)),Y=Math.max(1,Math.min(f.h-2,y));d[y*f.w+x]=f.d[Y*f.w+X]}for(let n=0;n<3;n++){const w=f.w,c=d.slice();for(let y=1;y<f.h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;d[i]=(c[i]*4+(c[i-1]+c[i+1]+c[i-w]+c[i+w])*2+c[i-w-1]+c[i-w+1]+c[i+w-1]+c[i+w+1])/16}}G.bindTexture(G.TEXTURE_2D,tx);G.pixelStorei(G.UNPACK_ALIGNMENT,1);G.texImage2D(G.TEXTURE_2D,0,G.R16F,f.w,f.h,0,G.RED,G.FLOAT,d);for(const [a,b] of [[G.TEXTURE_MIN_FILTER,G.LINEAR],[G.TEXTURE_MAG_FILTER,G.LINEAR],[G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE],[G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE]])G.texParameteri(G.TEXTURE_2D,a,b);LAND={x:f.X-f.s*.5,y:f.Y-f.s*.5,w:f.w*f.s,h:f.h*f.s,st}},live(b){if(b&&b.h!=null){st.h=b.h;st.p=b.p||9;st.d=b.d??129;W_=null}},reset(){W_=null},get ok(){return !lost},
-  draw(T,m,al){if(!LAND)return;const C=cam(m);if(!W_)waves();const dp=Math.min(1.6,devicePixelRatio||1)*q,w=Math.round(W*dp),h=Math.round(H*dp);if(c.width!==w||c.height!==h){c.width=w;c.height=h}G.viewport(0,0,w,h);
-   G.uniform2f(u('res'),w,h);G.uniform1f(u('px'),W/w);G.uniform1f(u('T'),T);G.uniform1f(u('m'),m);G.uniform1f(u('al'),al);G.uniform1f(u('lv'),(sm_?2.7:3.4)+Math.min(3,st.h*1.1));G.uniform1f(u('lw'),1.05);
-   G.uniform1f(u('s'),C.s);G.uniform1f(u('s0'),C.s0);G.uniform1f(u('st'),LAND.st);G.uniform1f(u('ph'),calm?.5:T*.22%4);G.uniform1f(u('rip'),RIP);G.uniform2f(u('pin'),mpin[0],mpin[1]);G.uniform2f(u('at'),C.x,C.y);G.uniform2f(u('fo'),LAND.x,LAND.y);G.uniform3f(u('fs'),LAND.w,LAND.h,LAND.w);G.uniform4fv(u('wv'),W_);G.uniform3fv(u('ink'),RUN.flatMap(n3));G.uniform3fv(u('lo'),n3([203,221,231]));G.uniform3fv(u('md'),n3([236,238,226]));G.uniform3fv(u('hi'),n3([243,229,203]));G.uniform3fv(u('red'),n3(PK));
-   const on=mx>-900?1:0;P.k=(P.k||0)+(on-(P.k||0))*.05;if(on){P.x=P.x===undefined?mx:P.x+(mx-P.x)*.08;P.y=P.y===undefined?my:P.y+(my-P.y)*.08}G.uniform2f(u('ms'),P.x||0,P.y||0);G.uniform1f(u('mk'),P.k);
+ G.useProgram(P);const U={},u=k=>U[k]??(U[k]=G.getUniformLocation(P,k)),n3=c=>c.map(v=>v/255),tex=[G.createTexture(),G.createTexture()];let LAND=null,F_=null,q=1,slow=0,seen=0,lost=false;c.addEventListener('webglcontextlost',()=>lost=true);
+ const load=(i,w,h,fm,ft,d)=>{G.activeTexture(G.TEXTURE0+i);G.bindTexture(G.TEXTURE_2D,tex[i]);G.pixelStorei(G.UNPACK_ALIGNMENT,1);G.texImage2D(G.TEXTURE_2D,0,fm,w,h,0,ft,G.FLOAT,d);for(const [a,b] of [[G.TEXTURE_MIN_FILTER,G.LINEAR],[G.TEXTURE_MAG_FILTER,G.LINEAR],[G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE],[G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE]])G.texParameteri(G.TEXTURE_2D,a,b)};
+ const blur=(d,w,h,n)=>{for(;n--;){const c=d.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;d[i]=(c[i]*4+(c[i-1]+c[i+1]+c[i-w]+c[i+w])*2+c[i-w-1]+c[i-w+1]+c[i+w-1]+c[i+w+1])/16}}return d},head=d=>{const a=(d+180)*Math.PI/180;return[Math.sin(a),-Math.cos(a)]};
+ return{land(f,st){const d=new Float32Array(f.w*f.h);for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++)d[y*f.w+x]=f.d[Math.max(1,Math.min(f.h-2,y))*f.w+Math.max(1,Math.min(f.w-2,x))];load(1,f.w,f.h,G.R16F,G.RED,blur(d,f.w,f.h,3));LAND={x:f.X-f.s*.5,y:f.Y-f.s*.5,w:f.w*f.s,h:f.h*f.s,st}},get ok(){return !lost},get field(){return F_},
+  /* the coast is the shape of the letters. Solve for the arrival time of the swell everywhere around it */
+  coast(){const g_=sm_?5:6,M=96,w=Math.ceil((W+2*M)/g_),h=Math.ceil((H+2*M)/g_),k=document.createElement('canvas');k.width=w;k.height=h;const z=k.getContext('2d',{willReadFrequently:true}),tn=h1.firstChild,cs=getComputedStyle(h1),rg=document.createRange(),y0=scrollY;z.scale(1/g_,1/g_);z.translate(M,M);z.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;z.lineWidth=g_;z.lineJoin='round';const mt=z.measureText('x');
+   for(let i=0;i<tn.length;i++){rg.setStart(tn,i);rg.setEnd(tn,i+1);const b=rg.getBoundingClientRect(),y=b.top+y0+(b.height-mt.fontBoundingBoxAscent-mt.fontBoundingBoxDescent)/2+mt.fontBoundingBoxAscent;z.fillText(tn.data[i],b.left,y);z.strokeText(tn.data[i],b.left,y)}
+   const a=z.getImageData(0,0,w,h).data,N=w*h,e=new Float64Array(N);for(let i=0;i<N;i++)e[i]=a[4*i+3]>90?0:1e9;edt(e,w,h);const d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=Math.max(0,Math.sqrt(e[i])*g_-8);blur(d,w,h,sm_?2:3);
+   const S=SWELL,lam=(36+6*S.p)*(sm_?.82:1),R=lam*1.15+46,D=head(S.d),[dx,dy]=D,cs_=i=>lp(.44,1,sm(cl(d[i]/R))),t=new Float32Array(N).fill(1e9),done=new Uint8Array(N),hp=[],hv=[];
+   const push=(i,v)=>{let n=hp.length;hp.push(i);hv.push(v);while(n){const p=(n-1)>>1;if(hv[p]<=v)break;hp[n]=hp[p];hv[n]=hv[p];n=p}hp[n]=i;hv[n]=v},pop=()=>{const r=hp[0],i=hp.pop(),v=hv.pop(),L=hp.length;if(L){let n=0;for(;;){let c=2*n+1;if(c>=L)break;if(c+1<L&&hv[c+1]<hv[c])c++;if(hv[c]>=v)break;hp[n]=hp[c];hv[n]=hv[c];n=c}hp[n]=i;hv[n]=v}return r};
+   const flat=(x,y)=>(x*g_-M)*dx+(y*g_-M)*dy,start=(x,y)=>{const i=y*w+x,v=flat(x,y);t[i]=v;push(i,v)};for(let x=0;x<w;x++){if(dy>.001)start(x,0);if(dy<-.001)start(x,h-1)}for(let y=0;y<h;y++){if(dx>.001)start(0,y);if(dx<-.001)start(w-1,y)}
+   while(hp.length){const i=pop();if(done[i])continue;done[i]=1;const x=i%w,y=(i/w)|0;for(const j of [x?i-1:-1,x<w-1?i+1:-1,y?i-w:-1,y<h-1?i+w:-1]){if(j<0||done[j])continue;const X=j%w,Y=(j/w)|0,a=Math.min(X?t[j-1]:1e9,X<w-1?t[j+1]:1e9),b=Math.min(Y?t[j-w]:1e9,Y<h-1?t[j+w]:1e9),q=g_/cs_(j),v=Math.abs(a-b)<q?(a+b+Math.sqrt(2*q*q-(a-b)**2))/2:Math.min(a,b)+q;if(v<t[j]){t[j]=v;push(j,v)}}}
+   const rs=new Float32Array(N);for(let y=0;y<h;y++)for(let x=0;x<w;x++)rs[y*w+x]=t[y*w+x]-flat(x,y);blur(rs,w,h,12);
+   /* behind the name, out of the swell's direct line, waves are smaller */
+   const am=new Float32Array(N).fill(1);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,gx=(rs[i+1]-rs[i-1])/(2*g_)+dx,gy=(rs[i+w]-rs[i-w])/(2*g_)+dy,l=Math.hypot(gx,gy)||1;am[i]=lp(.03,1,sm(cl(((gx*dx+gy*dy)/l-.12)/.72)))}for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=Math.max(1,Math.min(w-2,x)),Y=Math.max(1,Math.min(h-2,y));if(X!==x||Y!==y)am[y*w+x]=am[Y*w+X]}blur(am,w,h,4);
+   const T4=new Float32Array(N*4);for(let i=0;i<N;i++){T4[4*i]=rs[i];T4[4*i+1]=d[i];T4[4*i+2]=am[i]}load(0,w,h,G.RGBA16F,G.RGBA,T4);
+   F_={w,h,g:g_,M,rs,d,am,dir:D,lam,db:Math.min(sm_?56:96,(sm_?18:24)+S.h*(sm_?17:26)),dir2:head(S.d2),lam2:(36+6*S.p2)*(sm_?.82:1)}},
+  draw(T,m,al,sy){if(!LAND||!F_)return;const dp=Math.min(2,devicePixelRatio||1)*q,w=Math.round(W*dp),h=Math.round(H*dp),f=F_;if(c.width!==w||c.height!==h){c.width=w;c.height=h}G.viewport(0,0,w,h);
+   for(const [k,v] of [['px',W/w],['m',m],['al',al],['lam',f.lam],['lam2',f.lam2],['ph',PH],['ph2',PH2],['sy',sy],['db',f.db],['st',LAND.st],['rip',RIP],['two',SWELL.h2?Math.min(.42,.16+SWELL.h2*.3):0],['T',T]])G.uniform1f(u(k),v);
+   for(const [k,a,b] of [['res',w,h],['dir',...f.dir],['dir2',...f.dir2],['org',-f.M-f.g*.5,-f.M-f.g*.5],['size',f.w*f.g,f.h*f.g],['fo',LAND.x,LAND.y],['fs',LAND.w,LAND.h]])G.uniform2f(u(k),a,b);
+   G.uniform1i(u('sea'),0);G.uniform1i(u('land'),1);G.uniform3fv(u('deep'),n3(PW));G.uniform3fv(u('tide'),n3(IC));G.uniform3fv(u('sh1'),n3([226,234,233]));G.uniform3fv(u('sh2'),n3([198,218,227]));
    G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT);G.drawArrays(G.TRIANGLES,0,3);g.drawImage(c,0,0,W,H);
    /* if a device can't keep up, draw a little softer */
-   const now=performance.now(),dt=now-seen;seen=now;if(dt<400&&!calm){slow=slow*.95+dt*.05;if(slow>27&&q>.6){q=Math.max(.6,q*.85);slow=16}}}}})();
-fetch('/lines/data.json').then(r=>r.json()).then(d=>SEA&&SEA.live(d.buoys&&d.buoys['44007'])).catch(()=>{});
+   const now=performance.now(),dt=now-seen;seen=now;if(dt<400&&!calm){slow=slow*.95+dt*.05;if(slow>27&&q>.55){q=Math.max(.55,q*.85);slow=16}}}}})();
+/* wave heights, set down like soundings. Each one rides its own wave in: it rises as the wave stands up over the shallows, and goes when it breaks */
+const SOUND=[];const soundings=(sy,m,dt)=>{const f=SEA&&SEA.field;if(!f||m>.6)return;const at=(a,x,y)=>{const X=Math.max(0,Math.min(f.w-2,(x+f.M)/f.g)),Y=Math.max(0,Math.min(f.h-2,(y+f.M)/f.g)),i=X|0,j=Y|0,u=X-i,v=Y-j,k=j*f.w+i;return (a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+f.w]*(1-u)+a[k+f.w+1]*u)*v},[dx,dy]=f.dir,ph=(x,y)=>(x*dx+y*dy+at(f.rs,x,y))/f.lam-PH,n=sm_?6:12;
+ while(SOUND.length<n){let ok=null;for(let t=0;t<30&&!ok;t++){const x=30+Math.random()*(W-60),y=(sm_?120:84)+Math.random()*(H-(sm_?200:160));if(at(f.d,x,y)>f.db*1.7&&SOUND.every(q=>Math.hypot(q.x-x,q.y-y)>(sm_?96:150)))ok={x,y,a:0,go:0,left:9+Math.random()*16,k:Math.floor(ph(x,y))+.5}}if(!ok)break;SOUND.push(ok)}
+ g.textAlign='center';g.textBaseline='middle';g.font=`400 ${sm_?14:15}px Jost,sans-serif`;g.lineJoin='round';
+ for(let i=SOUND.length;i--;){const q=SOUND[i];if(q.k-PH>0&&0)continue;const e=8,gx=(ph(q.x+e,q.y)-ph(q.x-e,q.y))/(2*e),gy=(ph(q.x,q.y+e)-ph(q.x,q.y-e))/(2*e),l=gx*gx+gy*gy||1;let off=q.k-ph(q.x,q.y);if(Math.abs(off)>35)q.k-=Math.sign(off)*70,off=q.k-ph(q.x,q.y);const st=Math.max(-6,Math.min(6,off/Math.sqrt(l)));q.x+=gx/Math.sqrt(l)*st;q.y+=gy/Math.sqrt(l)*st;
+  const d=at(f.d,q.x,q.y),id=((Math.round(q.k+.5)%70)+70)%70;q.left-=dt;if(q.left<0||d<f.db*.85||q.x<16||q.x>W-16||q.y<(sm_?100:64)||q.y>H-62)q.go=1;q.a+=((q.go?0:1)-q.a)*Math.min(1,dt*(q.go?2.6:1.2));if(q.go&&q.a<.03){SOUND.splice(i,1);continue}
+  const ft=SWELL.h*3.281*(.62+.5*(.5+.5*Math.sin(id*.8976)))*at(f.am,q.x,q.y)*(1+.55*sm(cl(1-(d-f.db)/(f.db*1.6)))),tx=ft.toFixed(1);g.globalAlpha=q.a*(1-cl(m/.45));g.strokeStyle='#f3efe6';g.lineWidth=5;g.globalAlpha*=.85;g.strokeText(tx,q.x,q.y-sy);g.globalAlpha=q.a*(1-cl(m/.45));g.fillStyle=`rgb(${BR})`;g.fillText(tx,q.x,q.y-sy)}
+ g.globalAlpha=1;g.textAlign='left';g.textBaseline='alphabetic'};
+/* what the buoy off Portland says, plus a second swell from the NOAA model when there is one */
+const WAY=['north','northeast','east','southeast','south','southwest','west','northwest'],way=d=>WAY[Math.round(d/45)%8];
+fetch('/lines/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{const b=d.buoys&&d.buoys['44007'],S=SWELL;if(!b||b.h==null)return;S.h=b.h;S.p=Math.max(3,Math.min(18,b.p||8));S.d=b.d??150;const w=d.waves&&d.waves.south;if(w){const i=Math.round((Date.now()/1000-w.t0)/w.step),x=w.parts.map(p=>p.map(a=>a[i])).filter(p=>p[0]>.12&&p[1]&&Math.abs(p[1]-S.p)>2.5).sort((a,b)=>b[0]-a[0])[0];if(x){S.h2=x[0];S.p2=Math.max(3,Math.min(18,x[1]));S.d2=x[2]}}
+ const ft=v=>(v*3.281).toFixed(1)+' ft',old=Date.now()/1000-b.t>10800;$('buoy').textContent=`${old?'Last reading':'Right now'} off Portland: ${ft(S.h)} at ${Math.round(S.p)} seconds from the ${way(S.d)}`+(S.h2&&!sm_?`, and ${ft(S.h2)} at ${Math.round(S.p2)} from the ${way(S.d2)}`:'');SOUND.length=0;if(SEA&&W)SEA.coast();dirty=true}).catch(()=>{});
 const mk=()=>({p:new Float32Array(L*K*2),c:Array(L).fill(TN),w:new Float32Array(L).fill(1),a:new Float32Array(L),o:new Float32Array(L)});
 const put=(S,i,pts,c,w,a)=>{S.p.set(pts,i*K*2);S.c[i]=c;S.w[i]=w;S.a[i]=a};
 const fill=(S,n)=>{for(let i=n;i<L;i++){S.p.copyWithin(i*K*2,(i%n)*K*2,(i%n+1)*K*2);S.c[i]=S.c[i%n];S.w[i]=.5;S.a[i]=0}};
 const fig=()=>sm_?{x:W*.5,y:H*.345,r:Math.min(W*.44,H*.22)}:{x:W*.71,y:H*.52,r:Math.min(W*.24,H*.4)};
-const RIP=14,ripT=T=>calm?.5:T*.22%1;let CELL,ST=[],mpin=[0,0],cells=[],nodes=[],ringR=()=>0;
+const RIP=14,ripT=()=>PH%1;let CELL,ST=[],mpin=[0,0],cells=[],nodes=[],ringR=()=>0;
 const build=()=>{const F=fig();ST=[];seed=7;
  /* 0 title: filled in after Maine, from Maine's own lines */
  ST.push(mk());
@@ -308,13 +338,12 @@ const build=()=>{const F=fig();ST=[];seed=7;
   for(let j=1;j<=RIP&&n<L;j++){const p=contour(f,st*2.6*j).sort((a,b)=>b.length-a.length)[0];if(p){S.o[n]=j;S.rip[n]=j-1;put(S,n++,resample(align(p,ox,oy),K),IC,1,.8)}}
   fill(S,n);S.bg=[241,235,222];S.glow=[LB,SAND];S.at=F;S.map=1;ST.push(S);
   /* the title has no lines of its own: the sea is drawn below, and zooming in leads to this map */
-  const T=ST[0];T.p.set(S.p);T.c=S.c.slice();T.bg=[243,239,230];T.glow=[SAND,LB];T.at=F;T.name=1;SEA&&SEA.reset()}
+  const T=ST[0];T.p.set(S.p);T.c=S.c.slice();T.bg=[243,240,232];T.glow=[[240,228,204],[205,222,232]];T.at=F;T.name=1;}
  /* 2 photo visualizer: a beat */
  {const S=mk(),env=Array.from({length:40},()=>.12+Math.pow(rnd(),2.6));S.ex=new Float32Array(L*K);for(let i=0;i<L;i++){const p=[],hot=i%30===7,off=rnd()*TAU/K,base=F.r*(.3+.05*rnd());for(let k=0;k<K;k++){const th=k/(K-1)*TAU-Math.PI/2,q=(k%(K-1))/(K-1)*40,e=lp(env[q|0],env[(q|0)+1&&((q|0)+1)%40],q%1),sp=hot?e*(.45+.25*Math.sin(k*1.9)):Math.pow(rnd(),7)*e*1.5,s=k===K-1?0:sp,r=base+F.r*.92*s;S.ex[i*K+k]=s;p.push(F.x+Math.cos(th+off)*r,F.y+Math.sin(th+off)*r)}p[2*K-2]=p[0];p[2*K-1]=p[1];put(S,i,p,hot?PK:i%3?CN:i%2?PW:BR,hot?2.4:.7,hot?1:i%3?.3:.6)}
   S.bg=[240,235,224];S.glow=[SAND,LP];S.at=F;S.beat=1;ST.push(S)}
- /* 3 photos: seven blades. irisAt() moves them */
- {const S=mk(),R=F.r*(sm_?.98:.97),per=Math.floor((L-6)/BLADES);S.R=R;S.per=per;place();for(let i=0;i<L;i++){const b=i/per|0,j=i%per,rim=b>=BLADES;S.o[i]=i;const p=[];for(let k=0;k<K;k++){const a=k/(K-1)*TAU-Math.PI/2,q=R*(1.02+.018*(i-per*BLADES));p.push(rim?F.x+Math.cos(a)*q:F.x,rim?F.y+Math.sin(a)*q:F.y)}put(S,i,p,rim?BR:cool(.02+.95*j/per),rim?(i===per*BLADES?1.8:1):j?1:2,rim?(i<per*BLADES+4?.9-.2*(i-per*BLADES):0):j?.85:1)}
-  S.bg=[236,234,230];S.glow=[LB,SAND];S.at=F;S.pics=1;ST.push(S)}
+ /* 3 photos: every line gathers into one or two loose strokes */
+ {const S=mk();place();strays(S);S.bg=[243,240,232];S.glow=[LB,SAND];S.at=F;S.pics=1;ST.push(S)}
  /* 4 circle of fifths */
  {const S=mk(),R=F.r*.8;nodes=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'].map((n,i)=>{const a=i/12*TAU-Math.PI/2;return {n,a,x:F.x+Math.cos(a)*R,y:F.y+Math.sin(a)*R,s:(i*7)%12}});S.key=new Int8Array(L).fill(-1);const E=[];for(let i=0;i<12;i++){for(const [a,b,m] of [[0,1,1],[1,4,1],[0,4,1],[0,1,0],[1,-3,0],[0,-3,0],[0,2,0],[0,6,0],[0,5,0]])E.push([i,i+a,i+b,m])}
   let n=0;for(const [r,a,b,m] of E){if(n>=L-6)break;const j=(k,q)=>k/12*TAU-Math.PI/2+q,q=((n*5)%13-6)*.016,A=j(a,q),B=j(b,-q),p=[];for(let k=0;k<K;k++){const t=k/(K-1),u=1-t,c=.16;p.push(F.x+R*(u*u*Math.cos(A)+2*u*t*c*(Math.cos(A)+Math.cos(B))/2+t*t*Math.cos(B)),F.y+R*(u*u*Math.sin(A)+2*u*t*c*(Math.sin(A)+Math.sin(B))/2+t*t*Math.sin(B)))}put(S,n,p,ramp(.08+(r<6?r:12-r)/7),1,m?.85:.42);S.key[n]=m?r:-1;n++}
@@ -337,28 +366,11 @@ const build=()=>{const F=fig();ST=[];seed=7;
  CELL=ST[5];const at={top:0,about:1,life:6,projects:8,photo:2,keylab:4,photos:3,outbreak:5,other:9,contact:7};ST=secs.map(q=>ST[at[q.id]])
 };
 
-/* ---------- the name: it lifts off the page, bends onto one of the lines above it, and flattens until it is that line ---------- */
-let NAME=null,Q=null;const h1=document.querySelector('.hero h1');
-const nameUp=()=>{NAME=null;if(calm)return;const tn=h1.firstChild,box=h1.parentNode.getBoundingClientRect(),cs=getComputedStyle(h1),rg=document.createRange(),ctx=document.createElement('canvas').getContext('2d'),font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,fs=parseFloat(cs.fontSize),s=sm_?.4:.5,ps=[];ctx.font=font;const m=ctx.measureText('x');let x0=1e9,x1=0,y=0;
- for(let i=0;i<tn.length;i++){rg.setStart(tn,i);rg.setEnd(tn,i+1);const b=rg.getBoundingClientRect(),c=tn.data[i];if(c===' ')continue;const x=b.left-box.left;y=b.top-box.top+(b.height-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent;x0=Math.min(x0,x);x1=Math.max(x1,x+b.width);
-  const X=x-fs*.12,Y=y-fs*.95,w=Math.ceil((b.width+fs*.24)/s),h=Math.ceil(fs*1.35/s),k=document.createElement('canvas');k.width=w;k.height=h;const z=k.getContext('2d',{willReadFrequently:true});z.scale(1/s,1/s);z.font=font;z.fillText(c,x-X,y-Y);const a=z.getImageData(0,0,w,h).data,d=new Float32Array(w*h);for(let q=0;q<w*h;q++)d[q]=-a[4*q+3];
-  for(const p of contour({d,w,h,s,X,Y},-127))ps.push(resample(p,Math.max(24,Math.min(150,p.length/(sm_?5:7)|0))))}
- NAME={ps,x0,wd:x1-x0,y}};
-/* scrolling sends rings out from the red dot. The name bends onto one, travels with it and flattens until it is that ring */
-const drawName=f0=>{if(!NAME)return;const on=f0>.0015,{ps,x0,wd,y}=NAME;h1.style.opacity=on?0:1;if(!on||f0>.5)return;
- const M_=48,c=cam(cl(f0/.8)),a0=cam(0),at0=sm(cl((f0-.03)/.24)),flat=sm(cl((f0-.17)/.2)),cx=x0+wd/2,r0=Math.hypot(cx-a0.x,y-a0.y),R=r0*Math.pow(c.s/a0.s,.3),th=Math.atan2(y-a0.y,cx-a0.x),span=wd*.92/R,sx=[],sy=[],hh=[];
- for(let q=0;q<=M_;q++){const t=q/M_,u=sm(cl(at0*1.6-t*.6)),a=th+(t-.5)*span*(th>0&&th<2.4?-1:1),X=c.x+Math.cos(a)*R,Y=c.y+Math.sin(a)*R;sx.push(lp(x0+wd*t,X,u));sy.push(lp(y,Y,u));hh.push(1-flat*(.4+.6*cl(flat*1.6-t*.6)))}
- const P=new Path2D(),at=(v,z)=>{const q=Math.min(M_-1,Math.max(0,z|0));return lp(v[q],v[q+1],z-q)};
- for(const p of ps){for(let q=0;q<p.length;q+=2){const z=(p[q]-x0)/wd*M_,X=at(sx,z),Y=at(sy,z),dx=at(sx,z+.8)-at(sx,z-.8),dy=at(sy,z+.8)-at(sy,z-.8),l=Math.hypot(dx,dy)||1,h=(y-p[q+1])*at(hh,z);q?P.lineTo(X+dy/l*h,Y-dx/l*h):P.moveTo(X+dy/l*h,Y-dx/l*h)}P.closePath()}
- g.globalAlpha=1-cl((f0-.36)/.1);g.fillStyle=g.strokeStyle=`rgb(${BR.map((v,q)=>lp(v,PW[q],flat)|0)})`;g.fill(P,'evenodd');if(flat>.2){g.globalAlpha*=flat;g.lineWidth=1.1;g.lineJoin='round';g.stroke(P)}g.globalAlpha=1};
-/* where the camera is, 0 to 1: s is how large Maine is, x and y are where Portland sits on the page */
-const cam=u=>{const e=u*u*(3-2*u),s0=sm_?.05:.042;return{s:Math.pow(s0,1-e),s0,x:lp(sm_?W*.68:W*.69,mpin[0],sm(cl(u*1.15))),y:lp(sm_?H*.3:H*.36,mpin[1],sm(cl(u*1.15)))}};
-
 /* ---------- drawing ---------- */
 const cv=$('c'),g=cv.getContext('2d');let tops=[],wind=8,mx=-999,my=-999,t0=performance.now(),active=2025,lit=0,litAt=0,dirty=true;
 let secs=[...document.querySelectorAll('[data-s]:not([hidden])')];const ents=[...document.querySelectorAll('[data-y]')];
 const stick=()=>{for(const d of document.querySelectorAll('.s>div'))d.style.top=Math.min(0,innerHeight-d.offsetHeight)+'px'};
-const layout=()=>{stick();const w=document.documentElement.clientWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<(sm_?130:1)){tops=secs.map(s=>s.offsetTop);return}W=w;H=h;sm_=W<=760;L=sm_?84:120;K=sm_?90:112;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);build();Q=new Float32Array(L*K*2);nameUp();tops=secs.map(s=>s.offsetTop);dirty=true};
+const layout=()=>{stick();const w=document.documentElement.clientWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<(sm_?130:1)){tops=secs.map(s=>s.offsetTop);return}W=w;H=h;sm_=W<=760;L=sm_?84:120;K=sm_?90:112;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);build();SEA&&SEA.coast();SOUND.length=0;tops=secs.map(s=>s.offsetTop);dirty=true};
 const label=(s,x,y,al,sz=14,c=BR)=>{g.globalAlpha=al;g.fillStyle=`rgb(${c})`;g.font=`500 ${sz}px Jost,sans-serif`;g.fillText(s,x,y);g.globalAlpha=1};
 /* Ocean swell. Deep-water waves: speed depends on length (w = sqrt(g*k)), and each point travels in a small circle.
    The first two trains are close in length, so they drift in and out of step and arrive in sets. [length px, height px, heading] */
@@ -380,7 +392,7 @@ const mod=(S,i,k,x,y,T,o)=>{ /* what each arrangement does while it sits there *
 
  else if(S.cell){const c=cells[i],v=inf[i],j=1+v*.13+v*.05*Math.sin(T*7+k*.9+i);x=c.x+(x-c.x)*j;y=c.y+(y-c.y)*j}
  else if(S.rings&&S.yr[i]>3000&&grow<2026){const a=Math.atan2(y-S.at.y,x-S.at.x),q=ringR(grow,a)/ringR(2026,a);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
- else if(S.pics){const b=i/S.per|0;if(b<BLADES){const R=S.R,r=irisR(R),j=(i%S.per)/S.per,d=r+(R-r)*Math.pow(j,1.12),th=TAU/BLADES,a=b*th+IR.o*1.05+T*.02,s0=(d*Math.cos(th)-r)/Math.sin(th),s1=Math.sqrt(Math.max(0,R*R-d*d)),q=k/(K-1),z=lp(Math.max(-s1,s0),s1,q),n=d+Math.sin(q*Math.PI)*(R-r)*.035*(1-j);x=S.at.x+Math.cos(a)*n-Math.sin(a)*z;y=S.at.y+Math.sin(a)*n+Math.cos(a)*z}}
+ else if(S.pics){const q=k*.07-T*.35+S.o[i]*2.4;x+=Math.cos(q*.8)*9;y+=Math.sin(q)*11}
  else{if(S.map&&S.rip[i]>=0){const q=ripT(T),j=S.rip[i]?i-1:0,o=2*(j*K+k);x=lp(S.p[o],x,q);y=lp(S.p[o+1],y,q)}const near=S.map?(S.o[i]?.34*Math.min(1,S.o[i]/3)*NK:0):S.rings?.3:0;let dx=0,dy=0;if(near){swell(x,y,T,near);dx=SX;dy=SY}if(S.map&&S.o[i]){const q=Math.min(1,S.o[i]/6)*(sm_?.4:.6),ox=x,oy=y;if(M[0]>.01){const an=M[0]*q*.16*Math.sin(T*.5+S.o[i]*.16),dx=x-S.at.x,dy=y-S.at.y;x+=-dy*an;y+=dx*an*.4}if(M[1]>.01){x=lp(x,Math.round(ox/GR)*GR,M[1]*Math.min(1,S.o[i]));y=lp(y,Math.round(oy/GR)*GR,M[1]*Math.min(1,S.o[i]))}if(M[4]>.01)y+=M[4]*q*(Math.sin(ox*.03+T*1.9)*17+Math.sin(ox*.012-T*1.1)*9);if(M[3]>.01){const e=Math.exp(-(T%.62)*5);y+=M[3]*q*(oy>S.at.y?1:-1)*e*(10+18*Math.abs(Math.sin(ox*.03+S.o[i])))}}x+=dx;y+=dy}
  o[0]=x;o[1]=y};
 const ENDS=[2018,2024,2026],STARTS=[2001,2019,2025],TAGS=['york','lewiston','portland'];let grow=2018,chap=0,inLife=true;const chs=[...$('ch').children],lifeS=$('life');
@@ -388,7 +400,7 @@ const ringA=(S,i)=>{const y=S.yr[i];if(y>3000)return 1;let a=sm(cl((grow-y)/.7+1
 let GR=16,NK=1;const M=[0,0,0,0,0];let mode=-1;const rip=[];
 const inf=new Float32Array(200),A=[0,0],B=[0,0];
 const frame=now=>{const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y===undefined||Math.abs(scrollY-frame.y)<.5?scrollY:frame.y+(scrollY-frame.y)*.2;let P=0;for(let j=1;j<tops.length;j++)P+=j===1?cl(sy/(tops[1]-H*.06)):cl((H*1.02-(tops[j]-sy))/(H*.82));{const u=cl((sy-lifeS.offsetTop)/(lifeS.offsetHeight-H)),c=Math.min(2,u*3.2|0);if(c!==chap||!frame.c){chap=c;frame.c=1;chs.forEach((q,i)=>q.classList.toggle('on',i<=c))}const to=inLife?ENDS[c]:2026;grow=calm?to:grow+(to-grow)*.045}
- const i0=Math.min(ST.length-1,P|0),f0=P-i0,ti=i0===0&&!!ST[0].name,wet=ti&&SEA&&SEA.ok,f=ti?cl((f0-.5)/.5):f0,S=ST[i0],N=ST[Math.min(ST.length-1,i0+1)],zo=!!S.name,mo=f>0&&N!==S,e0=sm(f);
+ const i0=Math.min(ST.length-1,P|0),f0=P-i0,ti=i0===0&&!!ST[0].name,wet=ti&&SEA&&SEA.ok,f=ti?cl((f0-.4)/.6):f0,S=ST[i0],N=ST[Math.min(ST.length-1,i0+1)],zo=!!S.name,mo=f>0&&N!==S,e0=sm(f);
  const bg=S.bg.map((v,i)=>Math.round(lp(v,N.bg[i],e0)));g.fillStyle=`rgb(${bg})`;g.fillRect(0,0,W,H);const hb=`rgb(${bg})`;if(hb!==frame.b){document.documentElement.style.setProperty('--bg',hb);frame.b=hb}
  for(let q=0;q<2;q++){const c=S.glow[q].map((v,i)=>Math.round(lp(v,N.glow[q][i],e0))),x=lp(S.at.x,N.at.x,e0)+(q?-1:1)*S.at.r*(.45+.1*Math.sin(T*.3+q)),y=lp(S.at.y,N.at.y,e0)+(q?1:-1)*S.at.r*.4,r=lp(S.at.r,N.at.r,e0)*1.15,G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,`rgba(${c},.6)`);G.addColorStop(.5,`rgba(${c},.26)`);G.addColorStop(1,`rgba(${c},0)`);g.fillStyle=G;g.fillRect(0,0,W,H)}
  /* while a drawing rests, scrolling still brings it slowly closer */
@@ -396,19 +408,18 @@ const frame=now=>{const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y===und
  if(S.cell||N.cell)for(let i=0;i<L;i++){const cy=(T%11)/11*1.7;inf[i]=calm?(cells[i].t<.4?1:0):sm(cl((cy-cells[i].t)/.12))*(1-sm(cl((cy-1.5)/.2)))}
  const beatKey=lit&&now-litAt<4200?lit-1:((T/1.4)|0)*7%12;
  GR=sm_?10:16;for(let q=0;q<5;q++)M[q]+=((mode===q?1:0)-M[q])*(calm?1:.06);while(rip.length&&now-rip[0][2]>1500)rip.shift();
- g.lineJoin='round';g.lineCap='round';let swap=ti?sm(cl((f0-(wet?.8:.3))/(wet?.05:.4))):1;if(ti&&!wet)swap=lp(.4,1,swap);NK=ti?sm(cl((f0-.86)/.14)):1;
- if(wet&&swap<1){g.restore();{const u=cl(f0/.8),C=cam(u),k=C.s/C.s0,v=(1-swap)*sm(cl((k-2.2)/3));SEA.draw(calm?6:T,u,(1-swap)*(calm?1:sm(cl(T/1.6))));if(v>0){const p=ST[1].p;g.save();g.beginPath();for(let q=0;q<K;q++)g[q?'lineTo':'moveTo'](C.x+(p[2*q]-mpin[0])*C.s,C.y+(p[2*q+1]-mpin[1])*C.s);g.globalAlpha=v;g.strokeStyle=`rgb(${BR})`;g.lineWidth=lp(1,2.2,sm(cl(C.s*1.2)));g.lineJoin='round';g.stroke();g.restore()}}g.save();g.translate(zx,zy);g.scale(zm,zm);g.translate(-zx,-zy)}
- {const v=S.pics?1-cl(f*2.4):N.pics?cl((f-.55)/.45):0;if(v>0){iris(now);const im=shots[IR.n%(pics.length||1)];if(im&&im.complete&&im.naturalWidth){const Z=S.pics?S:N,R=Z.R,r=irisR(R),F=Z.at,th=TAU/BLADES,rr=r/Math.cos(th/2);g.save();g.beginPath();for(let b=0;b<BLADES;b++){const a=b*th+IR.o*1.05+T*.02-th/2;g[b?'lineTo':'moveTo'](F.x+Math.cos(a)*rr,F.y+Math.sin(a)*rr)}g.closePath();g.clip();
-  const w=im.naturalWidth,h=im.naturalHeight,q=R*.78/Math.cos(th/2)*2/Math.min(w,h)*(1.03+(calm?0:.05*cl((now-IR.at)/7400)));g.globalAlpha=sm(v);g.drawImage(im,F.x-w*q/2,F.y-h*q/2,w*q,h*q);g.restore()}}}
+ g.lineJoin='round';g.lineCap='round';const m=ti?sm(cl((f0-.1)/.68)):1,dt=Math.min(.1,Math.max(0,T-(frame.T??T)));frame.T=T;let swap=ti?sm(cl((f0-(wet?.78:.3))/(wet?.08:.4))):1;NK=ti?sm(cl((f0-.86)/.14)):1;
+ if(!calm){PH=(PH+dt*lp(1/SWELL.p,.22,m))%70;PH2=(PH2+dt/(SWELL.p2||9))%70}
+ if(wet&&swap<1){g.restore();SEA.draw(T,m,(1-swap)*(calm?1:sm(cl(T/1.4))),sy);if(!calm||1)soundings(sy,m,dt);const v=(1-swap)*sm(cl((m-.4)/.45));if(v>0){const p=ST[1].p;g.beginPath();for(let q=0;q<K;q++)g[q?'lineTo':'moveTo'](p[2*q],p[2*q+1]);g.globalAlpha=v;g.strokeStyle=`rgb(${BR})`;g.lineWidth=2.2;g.lineJoin='round';g.stroke();g.globalAlpha=1}g.save();g.translate(zx,zy);g.scale(zm,zm);g.translate(-zx,-zy)}
  for(let i=0;i<L;i++){const e=zo?1:mo?sm(cl(f*1.55-(i/L)*.55)):0;let a=Math.min(1,lp(S.a[i]*(S.rings?ringA(S,i):1),N.a[i]*(N.rings?ringA(N,i):1),e)),w=lp(S.w[i],N.w[i],e),c1=S.c[i],c2=N.c[i];
-  if(zo)a*=swap;{const R=zo?N:S;if(R.map&&R.rip[i]>=0&&(zo||e<1))a*=lp(Math.max(0,1-(R.rip[i]+ripT(T))/RIP),1,zo?0:e)}
+  if(zo)a*=wet?Math.max(swap,i&&!(N.rip[i]>=0)?sm(cl((m-.55)/.45)):0):swap;{const R=zo?N:S;if(R.map&&R.rip[i]>=0&&(zo||e<1))a*=lp(Math.max(0,1-(R.rip[i]+ripT(T))/RIP),1,zo?0:e)}
 
   if(S.map&&S.o[i]&&M[2]>.01){const q=S.o[i]%5;w=lp(w,q===0?(sm_?3.4:5):q===1||q===4?.4:1,M[2]*(1-e))}
   if(S.cell||N.cell){const m=c=>c.map((v,q)=>lp(v,PK[q],inf[i]));if(S.cell)c1=m(c1);else c2=m(c2)}
   const kk=S.fifth&&!mo?S.key[i]:-1;if(kk>=0&&kk===beatKey){w=2.6;a=1}
   if(S.rings&&inLife&&!mo&&S.yr[i]<3000&&S.yr[i]>STARTS[chap]-1&&S.yr[i]<=ENDS[chap]){w*=chap?2.3:1.5;if(chap)c1=c1.map((v,q)=>lp(v,PW[q],.85))}
   if(S.rings&&!inLife&&S.year[i]===active&&!mo){w=3.4;a=1;c1=PW}
-  if(a<.02)continue;const sf=S.surf?1-cl(e*4):N.surf&&mo?cl(e*4-3):0,D=sf>0?new Path2D():g;g.beginPath();let ux=0,uy=0;const hard=(S.pics&&e<.4&&i<S.per*BLADES&&0)||(S.beat&&e<.6)||(N.beat&&e>.4)||(S.map&&i===0)||(S.map&&M[1]>.3)||(N.map&&i===0&&e>.75),o=i*K*2,sw=mo&&!zo?Math.sin(Math.PI*e)*Math.min(60,W*.05):0;
+  if(a<.02)continue;const sf=S.surf?1-cl(e*4):N.surf&&mo?cl(e*4-3):0,D=sf>0?new Path2D():g;g.beginPath();let ux=0,uy=0;const hard=(S.beat&&e<.6)||(N.beat&&e>.4)||(S.map&&i===0)||(S.map&&M[1]>.3)||(N.map&&i===0&&e>.75),o=i*K*2,sw=mo&&!zo?Math.sin(Math.PI*e)*Math.min(60,W*.05):0;
   for(let k=0;k<K;k++){mod(S,i,k,S.p[o+2*k],S.p[o+2*k+1],T,A);let x=A[0],y=A[1];if(e>0){mod(N,i,k,N.p[o+2*k],N.p[o+2*k+1],T,B);x=lp(x,B[0],e);y=lp(y,B[1],e);if(sw){const n=k*.11+i*.21;x+=Math.sin(n+T*.6)*sw;y+=Math.cos(n*1.3)*sw}}
    for(const q of rip){const rx=x-q[0],ry=y-q[1],d=Math.hypot(rx,ry)||1,ag=(now-q[2])/1500,w=(d-ag*W*.75)/70;if(w>-3&&w<3){const am=Math.exp(-w*w)*30*(1-ag);x+=rx/d*am;y+=ry/d*am}}
    const dx=x-mx,dy=y-my,d2=dx*dx+dy*dy;if(d2<19600&&(!zo||NK>.99)){const d=Math.sqrt(d2)||1,q=1-d/140;x+=dx/d*q*q*34;y+=dy/d*q*q*34}
@@ -416,16 +427,14 @@ const frame=now=>{const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y===und
   if(sf>0){const q=new Path2D(D),R=S.surf?S:N,yb=R.p[o+1];q.lineTo(ux,yb);q.lineTo(R.p[o],yb);q.closePath();g.globalAlpha=sf*.97;g.fillStyle=`rgb(${bg.map((v,q)=>lp(v,(S.surf?c1:c2)[q],.06)|0)})`;g.fill(q)}
   if(a<.02)continue;g.globalAlpha=a;g.lineWidth=w;g.strokeStyle=`rgb(${c1.map((v,q)=>lp(v,c2[q],e)|0)})`;sf>0?g.stroke(D):g.stroke()}
  g.globalAlpha=1;
- const here=(k)=>S[k]?1-cl(f*3):N[k]?(ti&&k==='map'?wet?+(swap>0):cl(f*3-2):cl(f*3-2)):0;let h;
+ const here=(k)=>S[k]?1-cl(f*3):N[k]?(ti&&k==='map'?wet?sm(cl((m-.6)/.4)):0:cl(f*3-2)):0;let h;
  if((h=here('map'))>0){const [x,y]=mpin;for(let q=0;q<3;q++){const r=((T*.45+q/3)%1);g.globalAlpha=h*(1-r)*.9;g.strokeStyle=`rgb(${PK})`;g.lineWidth=2;g.beginPath();g.arc(x,y,6+r*34,0,TAU);g.stroke()}g.globalAlpha=h;g.fillStyle=`rgb(${PK})`;g.beginPath();g.arc(x,y,6,0,TAU);g.fill();g.globalAlpha=h*(ti?NK:1);g.strokeStyle=`rgb(${BR})`;g.lineWidth=1.2;const lx=x+(sm_?48:80),ly=y+(sm_?8:26);g.beginPath();g.moveTo(x+6,y+2);g.lineTo(lx-6,ly-5);g.stroke();label('portland',lx,ly,h*(ti?NK:1),sm_?16:21)}
- five.style.visibility=here('pics')>.5&&pics.length?'visible':'hidden';
+ h=here('pics');if(sm_&&N.pics&&!S.pics)h=cl((h-.6)/.4);five.style.visibility=h>0?'visible':'hidden';if(h>0){five.on=1;[...five.children].forEach((b,i)=>{const o=1-(1-cl(h*2-i*.32))**3;sway(i,T);b.style.opacity=cl(o*1.6);b.style.transform=`translate3d(${SX.toFixed(2)}px,${(SY+(1-o)*H*.32).toFixed(2)}px,0) scale(${(.9+.1*o).toFixed(3)})`})}else if(five.on&&!mo){five.on=0;fresh()}
  if((h=here('fifth'))>0){g.textAlign='center';for(const n of nodes){const on=nodes[beatKey]===n,r=S.at?fig().r:0;g.globalAlpha=h;g.fillStyle=on?`rgb(${PK})`:`rgb(${bg})`;g.strokeStyle=`rgb(${BR})`;g.lineWidth=1.4;g.beginPath();g.arc(n.x,n.y,on?9:5,0,TAU);g.fill();g.stroke();label(n.n,n.x+Math.cos(n.a)*r*.2,n.y+Math.sin(n.a)*r*.2+6,h,sm_?15:19)}g.textAlign='left'}
  if((h=here('cell'))>0){for(let i=0;i<L;i++){const c=cells[i],v=inf[i],r=CELL.g;g.globalAlpha=h*.9;g.fillStyle=`rgb(${BL.map((q,j)=>lp(q,PK[j],v)|0)})`;g.beginPath();g.arc(c.x+Math.cos(c.q)*r*.1,c.y+Math.sin(c.q)*r*.1,r*(.09+.05*v),0,TAU);g.fill();if(v>.5)for(let q=0;q<4;q++){const a=c.q+q*1.7+T*.9,s=r*.27;g.beginPath();g.arc(c.x+Math.cos(a)*s,c.y+Math.sin(a)*s,r*.04,0,TAU);g.fill()}}g.globalAlpha=1}
  if((h=here('rings'))>0){const F=fig(),a=-.62,yv=inLife?Math.min(grow,ENDS[chap]):active,r=ringR(yv,a),x=F.x+Math.cos(a)*r,y=F.y+Math.sin(a)*r,R=F.r*(sm_?1.1:1.1),ex=F.x+Math.cos(a)*R,ey=F.y+Math.sin(a)*R;g.globalAlpha=h;g.strokeStyle=`rgb(${PW})`;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();g.fillStyle=`rgb(${PW})`;g.beginPath();g.arc(x,y,5,0,TAU);g.fill();if(inLife){g.strokeStyle=`rgb(${BR})`;g.globalAlpha=h*.55;g.lineWidth=1;g.beginPath();g.moveTo(F.x,F.y);g.lineTo(x,y);g.stroke();g.globalAlpha=h;g.fillStyle=`rgb(${BR})`;for(let q=0;q<chap;q++){const rr=ringR(ENDS[q],a);g.beginPath();g.arc(F.x+Math.cos(a)*rr,F.y+Math.sin(a)*rr,3,0,TAU);g.fill()}}g.textAlign='right';label(TAGS[chap],Math.min(W-(sm_?12:52),ex+(sm_?20:46)),ey-9,h,sm_?17:24);g.textAlign='left'}
  g.restore();
- /* the lines go quiet behind the name */
- if(S.name&&f0<.3){const G=sm_?g.createLinearGradient(0,H*.3,0,H*.72):g.createLinearGradient(0,0,W*.62,0),q=.5*(1-cl(f0/.26)),z=`rgba(${bg},`;if(sm_){G.addColorStop(0,z+'0)');G.addColorStop(.5,z+q+')');G.addColorStop(1,z+'0)')}else{G.addColorStop(0,z+q+')');G.addColorStop(.6,z+q*.8+')');G.addColorStop(1,z+'0)')}g.fillStyle=G;g.fillRect(0,0,W,H)}
- if(zo)drawName(f0)};
+};
 
 let last=-1;const loop=n=>{requestAnimationFrame(loop);if(document.hidden)return;if(calm&&!dirty&&last===scrollY)return;last=scrollY;dirty=false;frame(n)};
 const pick=()=>{let b=1e9;for(const e of ents){const r=e.getBoundingClientRect(),d=Math.abs(r.top+Math.min(r.height,200)/2-H*.42);if(d<b){b=d;active=+e.dataset.y}}dirty=true};
@@ -473,18 +482,20 @@ const setRun=v=>{run=v&&pics.length>1;show.classList.toggle('run',run&&!calm);$(
 const openShow=(i,r)=>{show.showModal();setRun(r);go(i)};
 $('play').onclick=()=>openShow(0,true);$('hold').onclick=()=>setRun(!run);$('shut').onclick=()=>show.close();show.addEventListener('close',()=>{setRun(false);show.querySelectorAll('img').forEach(q=>q.classList.remove('on'))});
 show.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(cur+ +b.dataset.go));show.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1)});
-/* the iris shows five, different on every visit, taken from as many albums as it can. Everything lives at /photos/ */
-const SHOWN=5,mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* three photos, each from a different album, new ones every visit and every time you come back to them. Everything lives at /photos/ */
+const SHOWN=3,mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const draw5=list=>{const by=mix([...new Set(list.map(p=>p.album||''))]).map(n=>mix(list.filter(p=>(p.album||'')===n))),out=[];for(let i=0;out.length<Math.min(SHOWN,list.length);i++){const p=by[i%by.length].pop();if(p)out.push(p)}return mix(out)};
-const hang=list=>{if(!list.length)return;pics=draw5(list);$('play').hidden=$('albums').hidden=false;$('soon').hidden=true;
+let ALL=[],near_=false;const show3=()=>{pics=draw5(ALL);LOOK=LOOKS[Math.random()*LOOKS.length|0];five.innerHTML=pics.map((p,i)=>`<button aria-label="Open photo ${i+1} of ${pics.length}"><img ${near_?'src':'data-src'}="${p.src}" alt="${p.album||'Photo'}"></button>`).join('');[...five.children].forEach((b,i)=>b.onclick=()=>openShow(i,false));place()};
+const fresh=()=>{if(!ALL.length||show.open)return;show3();const S=ST.find(q=>q.pics);if(S)strays(S)};
+const hang=list=>{if(!list.length)return;ALL=list;$('play').hidden=$('albums').hidden=false;$('soon').hidden=true;
  $('albums').innerHTML=[...new Set(list.map(p=>p.album).filter(Boolean))].map(n=>`<a href="/photos/#${encodeURIComponent(n)}">${n}</a>`).concat('<a href="/photos/">all</a>').join(', ');
- five.innerHTML='<button aria-label="Open this photo"></button>';five.firstElementChild.onclick=()=>openShow(IR.n%pics.length,false);W=0;layout();
+ show3();W=0;layout();
  /* the pictures load once someone is a couple of sections away */
- const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();pics.forEach((p,i)=>{const q=new Image();q.onload=()=>{dirty=true};q.src=p.src;shots[i]=q})}},{rootMargin:'260% 0px'});io.observe($('photos'))};
+ const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();near_=true;five.querySelectorAll('img').forEach(q=>q.src=q.dataset.src)}},{rootMargin:'260% 0px'});io.observe($('photos'))};
 const standIns=()=>[[3,2],[4,5],[16,9],[1,1],[2,3],[3,2],[4,3],[4,5],[21,9],[3,4]].map(([a,b],i)=>{const w=a*400,h=b*400,c=k=>`rgb(${ramp(((i*.37+k)%1)).map(Math.round)})`;return {w,h,album:i<6?'One':'Two',src:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><linearGradient id="g" x2=".6" y2="1"><stop stop-color="${c(.1)}"/><stop offset="1" stop-color="${c(.5)}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`)}});
 if(new URLSearchParams(location.search).has('demo'))setTimeout(()=>hang(standIns()));else fetch('/photos/list.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(hang).catch(()=>{});
 
-layout();pick();document.fonts?.ready.then(()=>{nameUp();dirty=true});const ro=new ResizeObserver(layout);ro.observe(document.body);addEventListener('resize',layout);
+layout();pick();document.fonts?.ready.then(()=>{SEA&&SEA.coast();dirty=true});const ro=new ResizeObserver(layout);ro.observe(document.body);addEventListener('resize',layout);
 requestAnimationFrame(loop);
 }
 </script>
