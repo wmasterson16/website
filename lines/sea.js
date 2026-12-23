@@ -10,13 +10,10 @@ let BG=rgb('#f4ede5'),INK=rgb('#3b2219');
 export const paper=(bg,ink)=>{BG=rgb(bg);INK=rgb(ink)};
 // The front of a wave, crest to trough, at five moments. x runs toward the beach, both axes in wave heights.
 // Points 0-6 are the top of the lip out to its tip, 7-10 its underside, 11-13 the face and the trough ahead.
-const POSE=[
- [0,1, .2,.98, .4,.93, .58,.86, .75,.77, .9,.68, 1.05,.58, 1.18,.5, 1.32,.41, 1.47,.32, 1.65,.23, 1.9,.13, 2.25,.05, 2.7,0],
- [0,1, .12,.995, .23,.97, .32,.92, .39,.85, .44,.77, .48,.68, .5,.59, .53,.5, .58,.4, .66,.3, .8,.18, 1.1,.07, 1.6,0],
- [0,1, .16,1.03, .34,1.03, .52,.98, .68,.9, .8,.8, .87,.69, .74,.77, .55,.81, .38,.73, .3,.55, .36,.31, .62,.11, 1.2,0],
- [0,.97, .2,1.02, .45,1, .72,.89, .95,.69, 1.1,.41, 1.18,.05, 1.02,.38, .81,.63, .56,.74, .34,.62, .27,.36, .44,.13, 1.1,.01],
- [0,.9, .15,.97, .3,.88, .45,.93, .6,.8, .72,.83, .85,.66, .95,.6, 1.03,.48, 1.1,.42, 1.17,.28, 1.22,.2, 1.28,.08, 1.4,0]];
-const WIDE=[2.7,1.6,1.2,1.18,1.4];
+// Three families, the same ones the 3D ocean uses: throwing, pitching and spilling. How hollow the hour is picks between them.
+import {THROW,PITCH,SPILL} from './ocean.js?v=11';
+const lerpA=(a,b,t)=>t<=0?a:t>=1?b:a.map((v,i)=>v+(b[i]-v)*t);
+const poses=h=>[0,1,2,3,4].map(i=>h<.5?lerpA(SPILL[i],PITCH[i],sm(.22,.42,h)):lerpA(PITCH[i],THROW[i],sm(.5,.85,h)));
 // water depth over breaking depth, to how far through the break the wave is
 const STAGE=[[2.4,0],[1.18,1],[1,2],[.8,3],[.64,4]];
 const stage=r=>{if(r>=2.4)return 0;for(let i=1;i<5;i++)if(r>=STAGE[i][0])return i-(r-STAGE[i][0])/(STAGE[i-1][0]-STAGE[i][0]);return 4};
@@ -26,11 +23,11 @@ export class Sea{
     // pixels per foot: fixed by the window, never by the surf
     this.px=this.o.big?Math.min(r.height*.045,r.width*.062):r.height*.05;this.span=r.width/Math.max(this.px*.4,3.6)}
   // ft surf height, T seconds, wind mph, off 1 offshore … -1 onshore, tide ft, color of the lines
-  set(s){this.to={...s,col:rgb(s.color)};if(!this.cur)this.cur={...this.to}}
+  set(s){this.to={hol:.5,...s,col:rgb(s.color)};if(!this.cur)this.cur={...this.to}}
   // Normal: real time, every wave settles to the chosen hour. Timelapse (ahead is set): waves run FAST times quicker
   // and each keeps the size it was born with at the back, read from the hour at which it will reach the break.
   step(dt){
-    const c=this.cur,t=this.to,k=1-Math.exp(-dt*(this.ahead?3:5));for(const p of['ft','T','wind','off','tide'])c[p]+=(t[p]-c[p])*k;c.col=mix(c.col,t.col,k);
+    const c=this.cur,t=this.to,k=1-Math.exp(-dt*(this.ahead?3:5));for(const p of['ft','T','wind','off','tide','hol'])c[p]+=(t[p]-c[p])*k;c.col=mix(c.col,t.col,k);
     this.sp=(this.sp||1)+((this.ahead?FAST:1)-(this.sp||1))*(1-Math.exp(-dt*2.5));this.phase+=dt*TAU/Math.max(3,c.T||8)*this.sp;
     // wind reaches the whole sea at once, so every wave changes color together
     for(const w of this.waves.values())w.col=c.col;
@@ -50,6 +47,7 @@ export class Sea{
   // where along the bottom (0 to 1) the swell has turned through a given phase
   at(ph){const P=this.P,n=P.length-1;if(ph<=0)return ph/(P[1]*n);if(ph>=P[n])return 1+(ph-P[n])/((P[n]-P[n-1])*n);let a=0,b=n;while(b-a>1){const m=a+b>>1;P[m]<=ph?a=m:b=m}return(a+(ph-P[a])/(P[b]-P[a]))/n}
   draw(time){
+    if(this.cur&&(!this.ps||Math.abs(this.ph0-this.cur.hol)>.01)){this.ph0=this.cur.hol;this.ps=poses(this.ph0)}const POSE=this.ps,WIDE=POSE?.map(p=>p[26]);
     const {g,W,H:HH,o,px}=this,c=this.cur;if(!W||!c)return;this.tank();const R=o.rows,big=o.big,P=this.P,PN=P.at(-1);
     // worked out sea to beach, left to right, then mirrored: on this coast the ocean is to the east, on the right
     g.clearRect(0,0,W,HH);g.save();g.translate(W,0);g.scale(-1,1);g.lineJoin='round';
@@ -89,7 +87,7 @@ export class Sea{
     if(big)this.ruler(y0+yR,c);g.restore();
   }
   // drawn height of a wave: grows faster than its size, so a big day really looks big and a small one looks small
-  hpx(ft){return this.px*.56*Math.pow(cl(ft,0,16),1.25)}
+  hpx(ft){return this.px*.6*Math.pow(cl(ft,0,14),1.14)}
   // surf height, measured against the nearest line
   ruler(y,c){const {g,W}=this,F=this.hpx(c.ft),X=W-Math.max(18,W*.03);if(F<4)return;g.save();g.strokeStyle=css(INK);g.lineWidth=1.3;g.beginPath();g.moveTo(X-5,y);g.lineTo(X+5,y);g.moveTo(X,y);g.lineTo(X,y-F);g.moveTo(X-5,y-F);g.lineTo(X+5,y-F);g.stroke();
     const s=(c.ft<9.5?c.ft.toFixed(1):Math.round(c.ft))+' ft';g.font='500 17px Jost,sans-serif';g.textAlign='left';const tw=g.measureText(s).width,Y=y-F/2;g.scale(-1,1);g.fillStyle=css(BG,.9);g.fillRect(6-X,Y-11,tw+9,22);g.fillStyle=css(INK);g.fillText(s,10-X,Y+5);g.restore()}
