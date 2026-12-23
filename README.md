@@ -4,7 +4,7 @@ Edit a file here and the site updates itself in about a minute. The surf report 
 If the surf report stops updating (GitHub pauses scheduled jobs after 60 quiet days), open Actions, pick "refresh and publish" and enable it again.
 
 ## Photos
-Each folder inside `photos` is an album, and its folder name is the album name. To add to one, open it, then Add file, Upload files, Commit. For a new album, go to github.com/wmasterson16/website/upload/main/photos/NAME and upload there. Every album is also in "all". Use JPG, PNG or WebP. They show up under the photos section on the home page in about two minutes, shrunk for the web and with location data removed. They appear in file name order, so start a name with `01`, `02` and so on to choose the order. Delete a file to take it down. The originals stay visible in this public repo, location included, so turn location off before you upload.
+Each folder inside `photos` is an album, and its folder name is the album name. To add to one, open it, then Add file, Upload files, Commit. For a new album, go to github.com/wmasterson16/website/upload/main/photos/NAME and upload there. The home page shows five at random, new ones on each visit. Every album, and "all", is at wilmasterson.com/photos. Use JPG, PNG or WebP. They show up under the photos section on the home page in about two minutes, shrunk for the web and with location data removed. They appear in file name order, so start a name with `01`, `02` and so on to choose the order. Delete a file to take it down. The originals stay visible in this public repo, location included, so turn location off before you upload.
 To see the layout with stand-in photos, open wilmasterson.com/?demo
 
 ## Visitor stats

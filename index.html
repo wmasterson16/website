@@ -120,13 +120,13 @@ p{margin:0}a{color:inherit}
 <section class="s" id="photos" data-s="photos"><div>
   <h2>photos</h2>
   <p class="big" id="soon">On the way.</p>
-  <p class="big more" id="albums" role="group" aria-label="Albums" hidden></p>
+  <p class="big more" id="albums" hidden></p>
   <button class="go" id="play" hidden>Play</button>
 </div></section>
 
 <style>
-#albums button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;transition:color .25s}#albums button:hover,#albums button[aria-pressed=true]{color:var(--pink)}#photos,#gallery{scroll-margin-top:0}
-#gallery{padding:4svh 0 30svh}
+#photos,#gallery{scroll-margin-top:0}
+#gallery{padding:4svh 0 22svh}
 #play,#show .go{font-family:inherit;color:inherit;background:none;border-width:0 0 1.5px;cursor:pointer}
 #wall{position:relative}
 #wall button{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;will-change:transform}
@@ -427,19 +427,24 @@ const scatter=()=>{if(!pics.length)return;const w=document.documentElement.clien
   for(let q=0;q<9;q++){const x=pad+rn()*(in_-pw),y=spots.reduce((y,s)=>s.x<x+pw+gap*.6&&s.x+s.w+gap*.6>x?Math.max(y,s.y+s.h+gap):y,0)+rn()*h*.07;if(!best||y<best.y)best={x,y}}
   spots.push({x:best.x,y:best.y,w:pw,h:ph,v:(rn()-.5)*(m?.05:.1)});tall=Math.max(tall,best.y+ph)});
  wall.style.height=tall+'px';[...wall.children].forEach((b,i)=>{const s=spots[i];b.style.cssText=`left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px`});float()};
-/* each photo drifts at its own speed as you scroll */
-const float=()=>{if(!pics.length)return;const t=wall.getBoundingClientRect().top;[...wall.children].forEach((b,i)=>{const s=spots[i],c=t+s.y+s.h/2-H/2;if(Math.abs(c)<H*1.6&&!calm)b.style.transform=`translateY(${Math.max(-1,Math.min(1,c*s.v/34))*(sm_?11:34)}px)`})};
+/* each photo floats: a slow wander of its own that never stops, plus a glide that follows the scroll. It holds still under the mouse so it is easy to click */
+const float=n=>{if(!pics.length||calm||show.open)return;const T=(n||performance.now())/1000,t=wall.getBoundingClientRect().top,m=sm_?8:20,far=sm_?10:25;[...wall.children].forEach((b,i)=>{const s=spots[i];if(!s)return;const c=t+s.y+s.h/2-H/2;if(Math.abs(c)>H*1.7)return;
+ const f=i*2.399,held=b.matches(':hover,:focus-visible');s.k=(s.k??1)+((held?0:1)-(s.k??1))*.05;s.t=(s.t??f)+Math.min(.05,T-(s.l??T))*s.k*1.6;s.l=T;const u=s.t,to=Math.max(-1,Math.min(1,c*s.v/34))*far;s.g=s.g===undefined?to:s.g+(to-s.g)*.07;
+ b.style.transform=`translate3d(${(m*(.7*Math.sin(u*.43+f)+.3*Math.sin(u*.71+f*2))).toFixed(2)}px,${(s.g+m*(.7*Math.cos(u*.37+f*1.6)+.3*Math.sin(u*.83+f))).toFixed(2)}px,0) rotate(${(.55*Math.sin(u*.29+f*1.3)).toFixed(3)}deg)`})};
+const drift=n=>{requestAnimationFrame(drift);if(!document.hidden)float(n)};
 let cur=0,run=false,timer;const go=(i,first)=>{cur=(i+pics.length)%pics.length;const [a,b]=show.querySelectorAll('img'),on=a.classList.contains('on')?a:b,off=on===a?b:a,to=pics[cur];off.src=to.src;off.alt=`Photo ${cur+1} of ${pics.length}`;const n=cur;(off.decode?off.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(n!==cur)return;off.classList.add('on');on.classList.remove('on')});clearTimeout(timer);if(run)timer=setTimeout(()=>go(cur+1),5200);new Image().src=pics[(cur+1)%pics.length].src};
 const setRun=v=>{run=v&&pics.length>1;show.classList.toggle('run',run&&!calm);$('hold').textContent=run?'Pause':'Play';clearTimeout(timer);if(run)timer=setTimeout(()=>go(cur+1),5200)};
 const openShow=(i,r)=>{show.showModal();setRun(r);go(i)};
 $('play').onclick=()=>openShow(0,true);$('hold').onclick=()=>setRun(!run);$('shut').onclick=()=>show.close();show.addEventListener('close',()=>{setRun(false);show.querySelectorAll('img').forEach(q=>q.classList.remove('on'))});
 show.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(cur+ +b.dataset.go));show.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1)});
-let everything=[];const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
-/* fill the wall with one album, or with everything */
-const pickAlbum=name=>{pics=name?everything.filter(p=>p.album===name):everything;wall.innerHTML=pics.map((p,i)=>`<button aria-label="Open photo ${i+1} of ${pics.length}"><img src="${p.src}" width="${p.w}" height="${p.h}" loading="lazy" alt="${p.album||'Photo'}"></button>`).join('');[...wall.children].forEach((b,i)=>{b.onclick=()=>openShow(i,false);io.observe(b)});for(const b of $('albums').children)b.setAttribute('aria-pressed',String(b.dataset.a===name));scatter();tops=secs.map(q=>q.offsetTop);dirty=true};
-const hang=list=>{if(!list.length)return;everything=list;$('gallery').hidden=$('play').hidden=false;$('soon').hidden=true;
- const names=[...new Set(list.map(p=>p.album).filter(Boolean))],al=$('albums');if(names.length){al.hidden=false;[...names,''].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n||'all';b.dataset.a=n;b.onclick=()=>{pickAlbum(n);$('gallery').scrollIntoView()};if(i)al.append(', ');al.append(b)})}
- secs=[...document.querySelectorAll('[data-s]:not([hidden])')];dots();pickAlbum('');W=0;layout();mark();addEventListener('scroll',float,{passive:true});let ow=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ow){ow=innerWidth;scatter()}});if(location.hash==='#photos')$('photos').scrollIntoView()};
+/* the home page shows five, different on every visit, taken from as many albums as it can. Everything lives at /photos/ */
+const SHOWN=5,mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const five=list=>{const by=mix([...new Set(list.map(p=>p.album||''))]).map(n=>mix(list.filter(p=>(p.album||'')===n))),out=[];for(let i=0;out.length<Math.min(SHOWN,list.length);i++){const p=by[i%by.length].pop();if(p)out.push(p)}return mix(out)};
+const hang=list=>{if(!list.length)return;pics=five(list);$('gallery').hidden=$('play').hidden=$('albums').hidden=false;$('soon').hidden=true;
+ $('albums').innerHTML=[...new Set(list.map(p=>p.album).filter(Boolean))].map(n=>`<a href="/photos/#${encodeURIComponent(n)}">${n}</a>`).concat('<a href="/photos/">all</a>').join(', ');
+ wall.innerHTML=pics.map((p,i)=>`<button aria-label="Open photo ${i+1} of ${pics.length}"><img src="${p.src}" width="${p.w}" height="${p.h}" loading="lazy" alt="${p.album||'Photo'}"></button>`).join('');
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});[...wall.children].forEach((b,i)=>{b.onclick=()=>openShow(i,false);io.observe(b)});
+ secs=[...document.querySelectorAll('[data-s]:not([hidden])')];dots();scatter();W=0;layout();mark();if(!calm)requestAnimationFrame(drift);let ow=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ow){ow=innerWidth;scatter()}});if(location.hash==='#photos')$('photos').scrollIntoView()};
 const standIns=()=>[[3,2],[4,5],[16,9],[1,1],[2,3],[3,2],[4,3],[4,5],[21,9],[3,4]].map(([a,b],i)=>{const w=a*400,h=b*400,c=k=>`rgb(${ramp(((i*.37+k)%1)).map(Math.round)})`;return {w,h,album:i<6?'One':'Two',src:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><linearGradient id="g" x2=".6" y2="1"><stop stop-color="${c(.1)}"/><stop offset="1" stop-color="${c(.5)}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`)}});
 if(new URLSearchParams(location.search).has('demo'))setTimeout(()=>hang(standIns()));else fetch('/photos/list.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(hang).catch(()=>{});
 
