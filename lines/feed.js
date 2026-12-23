@@ -48,6 +48,6 @@ export async function buoysLive(){
 // Each part stands alone: if one source is down the rest still refresh.
 export async function pull(old={},withBuoys=false){
   const jobs={waves,wind,tides,alerts,buoys:withBuoys?async()=>{const o=await buoys();return o['44007']?.h!=null?o:buoysLive()}:buoysLive},k=Object.keys(jobs),r=await Promise.allSettled(k.map(x=>jobs[x]()));
-  const out={...old,at:{...old.at}};let ok=0;r.forEach((x,i)=>{if(x.status==='fulfilled'){out[k[i]]=k[i]==='buoys'?{...old.buoys,...x.value}:x.value;out.at[k[i]]=Math.round(Date.now()/1000);ok++}else console.warn(k[i],x.reason?.message)});
+  const out={...old,at:{...old.at}};let ok=0;r.forEach((x,i)=>{if(x.status==='fulfilled'){out[k[i]]=k[i]==='buoys'?Object.fromEntries([...new Set([...Object.keys(old.buoys||{}),...Object.keys(x.value)])].map(id=>{const a=old.buoys?.[id],b=x.value[id];return[id,!b||a?.t>b.t?a:b]})):x.value;out.at[k[i]]=Math.round(Date.now()/1000);ok++}else console.warn(k[i],x.reason?.message)});
   return ok?out:null;
 }

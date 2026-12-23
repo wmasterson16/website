@@ -25,7 +25,7 @@ export function stage(A){
   let O=null;try{O=new Ocean($('gl'))}catch(e){return null}
   const VIEW={barrel:{yaw:-1.16,pitch:.17},bird:{yaw:-Math.PI/2,pitch:1.5}};let flying=null,view='barrel',live=true,S={},sky=null;
   const heaven=()=>{const D=M.INK.dark;O.bg=hex(M.INK.bg);O.dark=D;sky=A.sky(A.spot(),live&&!A.mine()&&A.t()===A.nowI());if(still||!O.sky.set||O.wasDark!==D){O.sky=structuredClone(sky);O.sky.set=1;O.wasDark=D}$('stage').style.setProperty('--sky',`rgb(${sky.top.map(x=>x*255|0)})`)};
-  const frameCam=()=>{const a=O.W/O.H;if(!O.round)return{dist:a<1?2.2:1.85,ty:.07,sx:.2};return a<.8?{dist:3.5,ty:.05,sx:.34}:a<1.3?{dist:2.9,ty:.06,sx:.12}:{dist:Math.max(2.2,5.3/a),ty:-.05-.07*clamp((820-O.H)/130)}};
+  const frameCam=()=>{const a=O.W/O.H;if(!O.round)return{dist:a<1?2.2:1.85,ty:.07,sx:.2};return a<.8?{dist:3.5,ty:.05,sx:.34}:a<1.3?{dist:2.9,ty:.06,sx:.12}:{dist:Math.max(2.25,5.45/a),ty:-.075-.065*clamp((820-O.H)/130)}};
   function target(){const s=A.spot(),a=A.hour(s),b=BREAKS[s.id]||BREAKS.fortunes,p=a.h.sw[0],q=a.h.sw[1],w=a.w,wind=.7*w.s+.3*Math.max(w.g||0,w.s),o=a.off;
     return{a,c:{ft:a.h.ft,T:a.h.T||8,wind,windA:M.ang(w.d,s.facing)*rad,tide:tideQ(a.td.ft),swellA:p?clamp(M.ang(p.d,s.facing),-65,65)*rad:0,ft2:q?Math.min(q.ft,a.h.ft):0,T2:q?q.p:7,A2:q?M.ang(q.d,s.facing)*rad:0,bk:b,size:s.size,pk:b.peaks,bz:[b.shore,b.shift,b.wedge],col:M.INK.dark?(c=>[mx(c,[0,0,.1],.2),c,mx(c,[1,1,1],.14)])(hex(M.COLOR[a.word])):RAMP[a.word].map(hex)}}}
   function paint(){const s=A.spot(),{a,c}=target();O.set(c);heaven();S={a,c,s,sw:a.h.sw.filter((p,i)=>p.h>.15&&p.k>.15&&(!i||p.p>=4&&p.ft>a.h.ft*.16)).slice(0,3)};const sh=Ocean.shape(c),mine=!!A.mine(),miss=mine&&a.h.sw[0]&&a.h.sw[0].k<.3;
