@@ -2,7 +2,7 @@ import {SPOTS,FEED} from './spots.js?v=15';
 import * as M from './surf.js?v=32';
 import {Sea,rgb,mix,css,paper} from './sea.js?v=32';
 import {pull} from './feed.js?v=11';
-import {stage,skyAt,shapeOf} from './stage.js?v=32';
+import {stage,skyAt,shapeOf} from './stage.js?v=33';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
@@ -20,9 +20,14 @@ function parts(zone,at){const w=D.waves[zone],x=(at-w.t0)/w.step,n=w.hs.length-1
 function windAt(z,at){const w=D.wind[z],i=cl(Math.round((at-w.t0)/3600),0,w.s.length-1),v=k=>{if(!w[k])return null;for(let j=0;j<4;j++){if(w[k][i-j]!=null)return w[k][i-j]}return null};return{s:v('s')??0,g:w.g[i],d:v('d')??0,f:v('f'),c:v('c'),r:v('r')}}
 function tideAt(at){const L=D.tides,i=L.findIndex(x=>x[0]>at);if(i<1)return{ft:5,q:.5,next:null};const a=L[i-1],b=L[i],p=(1-Math.cos(Math.PI*(at-a[0])/(b[0]-a[0])))/2,ft=a[1]+(b[1]-a[1])*p;return{ft,q:cl((ft+.5)/10.5,0,1),next:b,up:b[2]==='H'}}
 function calc(){for(const s of SPOTS){const k=(tune[s.id]||1)*fx(s).h;F_[s.id]=Array.from({length:N},(_,i)=>{const at=T0+i*3600,q=parts(s.zone,at),a=M.surf(s,q.A,k),b=M.surf(s,q.B,k),h={ft:a.ft*(1-q.f)+b.ft*q.f,T:a.T*(1-q.f)+b.T*q.f,sw:M.surf(s,q.near,k).sw},w=windAt(s.zone,at),td=tideAt(at);h.sea=h.ft;h.ft=M.shore(s,h.ft,w,td.q);return{at,h,w,td,hs:q.hs,dl:fx(s),...M.rate(s,h,w,td.q,fx(s).s,fx(s).m)}})}
-  // the pick skips official surf warnings and hours that are heavy at that spot
-  const no=Array.from({length:N},(_,i)=>{const at=T0+i*3600;return(D.alerts||[]).some(a=>/surf|rip|hurricane|tropical/i.test(a.event)&&at>=a.from&&at<=a.to)});easy=null;
-  best=null;for(const s of spots()){const a=F_[s.id];for(let i=nowI();i<N-2;i++){if(no[i]||no[i+2]||a[i].heavy||a[i+2].heavy)continue;const [u,d]=M.sun(s.lat,s.lon,a[i].at);if(a[i].at<u-1200||a[i+2].at>d+1200)continue;const v=(a[i].score+a[i+1].score+a[i+2].score)/3*(1-.12*(i/N));if(!best||v>best.v)best={v,s,i:i+1};if(a[i].h.ft<4.5&&(!easy||v>easy.v))easy={v,s,i:i+1}}}}
+  best=easy=null;for(const s of spots()){const a=F_[s.id],w=pickBest(s);if(w.v<0)continue;if(!best||w.v>best.v)best={...w,s};const e=pickBest(s,i=>a[i].h.ft<4.5);if(e.v>=0&&(!easy||e.v>easy.v))easy={...e,s}}}
+// One rule for the best time at a beach, used by the sentence, the best button and the week list, so they always agree:
+// the best three daylight hours in a row, leaning a little toward sooner. Skips official surf warnings and heavy surf unless there is nothing else.
+const warned=at=>(D.alerts||[]).some(a=>/surf|rip|hurricane|tropical/i.test(a.event)&&at>=a.from&&at<=a.to);
+function pickBest(s,ok=()=>true,from=nowI(),to=N,any=false){const a=F_[s.id];let v=-1,at=from;
+  for(let i=Math.max(from,0);i<to;i++){const p=a[Math.max(0,i-1)],q=a[Math.min(N-1,i+1)];if(!any&&([p,a[i],q].some(x=>x.heavy)||warned(a[i].at)||warned(q.at))||!ok(i))continue;
+    const[u,d]=M.sun(s.lat,s.lon,a[i].at);if(p.at<u-1200||q.at>d+1200)continue;const k=(p.score+a[i].score+q.score)/3*(1-.12*i/N);if(k>v){v=k;at=i}}
+  return{v,i:at}}
 // one swell, wind and tide of your own, run through the same model for every beach
 const made=s=>{const y=mine,h=M.surf(s,[{h:y.h/3.28,p:y.T,d:y.sd}],(tune[s.id]||1)*fx(s).h),w={s:y.wind,g:null,d:y.wd,f:null};h.ft=M.shore(s,h.ft,w,y.tide);return{at:T0+t*3600,h:{...h,T:y.T},w,td:{ft:y.tide*10.5-.5,q:y.tide,next:null,up:null},hs:y.h/3.28,dl:fx(s),...M.rate(s,{...h,T:y.T},w,y.tide,fx(s).s,fx(s).m)}};
 const H_=s=>mine?made(s):F_[s.id][t];
@@ -33,9 +38,8 @@ const windWord=(o,s)=>s<4?'barely any wind':(s>24?'strong ':s<9?'light ':'')+(o>
 // ---------- top ----------
 let rows=[],top=null,flat=null;
 const lead=()=>open||pickd||spots()[0]||SPOTS[0];let pickd=null;
-// the best daylight hour still to come at one beach. Skips heavy surf when there is anything else
-const bestAt=s=>{const a=F_[s.id];let b=nowI(),v=-1;for(let i=nowI();i<N;i++){const [u,d]=M.sun(s.lat,s.lon,a[i].at);if(a[i].at<u-1200||a[i].at>d+1200)continue;const k=a[i].score-(a[i].heavy?200:0)+200;if(k>v){v=k;b=i}}return b};
-const best2=()=>best.v<25?'No daylight hours rate above poor this week. Check back as the forecast moves.':(b=>`Best bet this week: <a href="#${best.s.id}">${best.s.name}</a> ${dayWord(b.at)} ${part(b.at)}, ${M.range(b.h.ft)} ft at ${Math.round(b.h.T)} seconds with ${windWord(b.off,b.w.s)}.${b.h.ft>5.5&&easy?` That’s solid, experienced-surfer size. Mellower: <a href="#${easy.s.id}">${easy.s.name}</a>, ${dayWord(T0+easy.i*3600)} ${part(T0+easy.i*3600)}, ${M.range(F_[easy.s.id][easy.i].h.ft)} ft.`:''}`)(F_[best.s.id][best.i]);
+const bestAt=s=>{const w=pickBest(s);return(w.v<0?pickBest(s,undefined,undefined,undefined,true):w).i};
+const best2=()=>best.v<25?'No daylight hours rate above poor this week. Check back as the forecast moves.':(b=>`Best bet this week: <a href="#${best.s.id}" data-at="${best.i}">${best.s.name}</a> ${dayWord(b.at)} ${part(b.at)}, ${M.range(b.h.ft)} ft at ${Math.round(b.h.T)} seconds with ${windWord(b.off,b.w.s)}.${b.h.ft>5.5&&easy?` That’s solid, experienced-surfer size. Mellower: <a href="#${easy.s.id}" data-at="${easy.i}">${easy.s.name}</a>, ${dayWord(T0+easy.i*3600)} ${part(T0+easy.i*3600)}, ${M.range(F_[easy.s.id][easy.i].h.ft)} ft.`:''}`)(F_[best.s.id][best.i]);
 function warn(){
   const n=nowI();let top=0,ti=0;for(let i=n;i<N;i++){const h=Math.max(...Object.keys(D.waves).map(z=>parts(z,T0+i*3600).hs));if(h>top){top=h;ti=i}}
   const big=[];for(let i=n;i<N;i++)if(spots().some(s=>F_[s.id][i].heavy))big.push(i);
@@ -111,7 +115,7 @@ function chart(s){const c=fit($('chart'));if(!c)return;const{g,W,H}=c,a=F_[s.id]
   g.fillStyle=M.INK.soft;g.textAlign='left';if(W>640)for(const p of D.tides){const i=(p[0]-T0)/3600;if(p[2]==='H'&&i>2&&i<N-4){g.textAlign='center';g.fillText(h1(p[0]),x(i),tb-(p[1]+2)/14*th-5)}}
   g.textAlign='right';g.fillText('mph',L-5,b+48);g.fillText('tide',L-5,tb-18);
   g.strokeStyle=M.INK.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x(t),20);g.lineTo(x(t),H-14);g.stroke()}
-function days(s){const m=[0,...midnights(),N],a=F_[s.id];let o='';for(let k=0;k<m.length-1;k++){let b=null;for(let i=m[k];i<m[k+1];i++){const[u,d]=M.sun(s.lat,s.lon,a[i].at);if(a[i].at<u-1200||a[i].at>d+1200)continue;if(!b||a[i].score>a[b].score)b=i}if(b===null)continue;const p=a[b];o+=`<button data-i="${b}"><small>${low(wd(p.at))}</small><b>${M.range(p.h.ft)}</b><small><span class="rt" style="--c:${M.COLOR[p.word]};--k:${ink(p.word)};margin:0 0 3px">${p.word}</span> best near ${h1(p.at)}</small></button>`}$('days').innerHTML=o}
+function days(s){const m=[0,...midnights(),N],a=F_[s.id];let o='';for(let k=0;k<m.length-1;k++){let w=pickBest(s,undefined,Math.max(m[k],nowI()),m[k+1]);if(w.v<0)w=pickBest(s,undefined,m[k],m[k+1],true);const b=w.v<0?null:w.i;if(b===null)continue;const p=a[b];o+=`<button data-i="${b}"><small>${low(wd(p.at))}</small><b>${M.range(p.h.ft)}</b><small><span class="rt" style="--c:${M.COLOR[p.word]};--k:${ink(p.word)};margin:0 0 3px">${p.word}</span> best near ${h1(p.at)}</small></button>`}$('days').innerHTML=o}
 // ---------- buoy ----------
 function buoy(){const b=D.buoys?.['44007'];if(!b?.hist?.length){$('buoy').hidden=true;return}
   const ratio=nudge,j=D.buoys['44098'];$('bt').textContent=`Buoy 44007 measured ${(b.h*3.28).toFixed(1)} ft at ${b.p} seconds at ${low(hm(b.t))} ${wl(b.t)}. ${Math.abs(ratio-1)<.06?'The model agrees, so nothing is adjusted.':`The model is running ${ratio>1?'small':'big'}, so the next day is nudged ${ratio>1?'up':'down'} ${Math.round(Math.abs(ratio-1)*100)}%.`}`;
@@ -145,7 +149,7 @@ $('sort').onclick=()=>{sort=sort==='north'?'best':'north';store.set('sort',sort)
 $('choose').onclick=()=>{const h=$('pick').hidden=!$('pick').hidden;$('choose').setAttribute('aria-expanded',!h)};
 $('pick').onchange=()=>{hidden=[...$('pick').querySelectorAll('input')].filter(i=>!i.checked).map(i=>i.value);store.set('hidden',hidden);calc();$('sub').innerHTML=best2();if(top)top.build();build();warn();paint()};
 $('days').onclick=e=>{const b=e.target.closest('[data-i]');if(b)setT(+b.dataset.i)};
-document.querySelector('.tune').onclick=e=>{const k=e.target.dataset?.k;if(!k&&e.target.id!=='treset')return;if(k)tune[open.id]=cl((tune[open.id]||1)*+k,.5,1.8);else delete tune[open.id];store.set('tune',tune);calc();build();warn();paint();if(k==='1')$('tq').textContent='Good, leaving it alone:'};
+document.querySelector('.tune').onclick=e=>{const k=e.target.dataset?.k;if(!k&&e.target.id!=='treset')return;if(k)tune[open.id]=cl((tune[open.id]||1)*+k,.5,1.8);else delete tune[open.id];store.set('tune',tune);calc();$('sub').innerHTML=best2();build();warn();paint();if(k==='1')$('tq').textContent='Good, leaving it alone:'};
 // ---------- how close is it? An email to Wil: what someone saw, next to everything the model used for that hour ----------
 // One "name: value" per line, so it reads easily and a script can pull it apart. MODEL.md explains every line. Change the version if the lines change
 const say=$('tell'),REPORT=2;
@@ -165,6 +169,8 @@ say.onsubmit=async e=>{e.preventDefault();const s=SPOTS.find(x=>x.id===$('ts').v
   catch{const q=x=>encodeURIComponent(x).replace(/%(2C|3A|2F|3B|40)/g,decodeURIComponent),now=Date.now()/1e3; // no service: their own email app does the job
     location.href=`mailto:hello@wilmasterson.com?subject=${q(`lines report: ${s.name}, ${low(wd(now))} ${low(hm(now)).replace(' ','')}`)}&body=${q(report(s,note))}`;tell('Your email should be open and filled in. Just hit send.')}b.disabled=false};
 drag($('chart'),34);addEventListener('hashchange',()=>D&&route());
+// a beach named in the best bet opens at that hour, not at now
+$('sub').addEventListener('click',e=>{const l=e.target.closest('[data-at]');if(!l||!D)return;const i=+l.dataset.at;if(top?.at)top.at(i);else setT(i);if(l.getAttribute('href')===location.hash)scrollTo(0,0)});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{flat?.size();rows.forEach(r=>r.sea.size());if(D){buoy();paint()}},120)});
 addEventListener('claude:export',e=>D&&e.detail.setRows('#rows',SPOTS.map(s=>{const a=H_(s);return{spot:s.name,time:wd(a.at)+' '+h1(a.at),surf:M.range(a.h.ft)+' ft',rating:a.word,wind:`${a.w.s} mph ${M.card(a.w.d)}`}})));
 let last=0,vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe($('stage'));
