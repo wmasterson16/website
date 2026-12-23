@@ -36,7 +36,7 @@ h1,h2{font-family:Newsreader,Georgia,serif;font-weight:300;letter-spacing:-.035e
 #spots{display:flex;gap:4px 24px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 #spots .q{flex:none;position:relative;font-size:16.5px;min-height:42px}#spots svg{position:absolute;left:0;bottom:3px;width:30px;height:6px;overflow:visible;opacity:.6}
 #row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 30px;align-items:center}#mode{display:flex;gap:20px}
-#slidew{position:relative;height:74px;display:block}#strip{position:absolute;inset:0;width:100%;height:100%}#slide{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}#slidew:focus-within{outline:2px solid #2c469f;outline-offset:3px}#slidew:not(:has(:focus-visible)){outline:0}
+#slidew{position:relative;height:84px;display:block}#strip{position:absolute;inset:0;width:100%;height:100%}#slide{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}#slidew:focus-within{outline:2px solid #2c469f;outline-offset:3px}#slidew:not(:has(:focus-visible)){outline:0}
 #ctl{display:flex;gap:18px;align-items:baseline;pointer-events:auto}#when{font-size:20px;min-width:4.1em}#ds{text-align:right;font-size:17px;line-height:1.32;min-width:12.5em}.l2{display:block}.ic{min-height:36px;min-width:34px;display:grid;place-items:center}.ic svg{width:25px;height:19px;fill:none;stroke:var(--ink);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}#side{gap:10px!important;align-items:center!important}#spots i{position:absolute;left:0;bottom:5px;width:15px;height:2px;background:var(--c);opacity:.85}
 input[type=range]{appearance:none;-webkit-appearance:none;background:none;width:100%;height:32px;margin:0;cursor:ew-resize}
 input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--ink)}input[type=range]::-moz-range-track{height:1px;background:var(--ink)}
@@ -47,7 +47,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 /* full screen: no circle, just water. The words step back when the mouse rests */
 #side,#foot,#say{transition:opacity .8s}.full.idle #side,.full.idle #foot,.full.idle #ctl .q{opacity:0;pointer-events:none}.full.idle #say{opacity:.55}#ctl .q{transition:opacity .8s}.full.idle{cursor:none}#stage:not(.full) .fs{display:none}
 
-@media(max-width:800px){#stage{min-height:640px}#say{max-width:none;right:var(--pad)}#say p{font-size:17px}#side{top:14px;right:10px}#ds{min-width:0;grid-column:1/-1;text-align:left;font-size:16px;grid-row:1}.l2{display:inline}.l2::before{content:', '}#row{grid-template-columns:minmax(0,1fr);gap:2px}#slidew{height:66px}#mode .sf{font-size:23px}#try{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr;gap:4px 16px}#try label{flex-direction:column;gap:0;font-size:15px}}
+@media(max-width:800px){#stage{min-height:640px}#say{max-width:none;right:var(--pad)}#say p{font-size:17px}#side{top:14px;right:10px}#ds{min-width:0;grid-column:1/-1;text-align:left;font-size:16px;grid-row:1}.l2{display:inline}.l2::before{content:', '}#row{grid-template-columns:minmax(0,1fr);gap:2px}#slidew{height:78px}#mode .sf{font-size:23px}#try{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr;gap:4px 16px}#try label{flex-direction:column;gap:0;font-size:15px}}
 /* the clock keeps its width, so nothing moves when the hour does */
 #say{max-width:min(27em,58%)}#ics .q{text-align:center}#ds{text-align:left!important}
 #side{display:grid!important;justify-items:end;gap:4px!important}#ctl{gap:20px}#when{text-align:right;min-width:5.6em;white-space:nowrap}#play{min-width:2.9em;text-align:right}#ics{display:flex;gap:6px;justify-content:flex-end;margin-right:-6px}
@@ -66,7 +66,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 <p id="sub"></p>
 <style>@media(max-width:800px){#ctl .q,#when{font-size:16px!important}#when{min-width:4.3em!important}#play{min-width:2.7em!important}#ics{margin:0 0 0 -10px}#ics .ic{min-width:44px;min-height:44px}}</style>
 <style>
-#warn{padding:0 var(--pad);font-size:16px;line-height:1.42;color:var(--soft)}#warn p{max-width:50em;margin-bottom:8px}#warn b{font-weight:400;color:var(--pink)}
+#warn{padding:26px var(--pad) 0;font-size:16px;line-height:1.42;color:var(--soft)}#warn p{max-width:50em;margin-bottom:8px}#warn b{font-weight:400;color:var(--pink)}
 main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:16px}.key b{font-weight:500}.sw::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--c)}.key span::before{content:"";display:inline-block;width:20px;height:9px;margin-right:7px;background:var(--c)}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 30px;margin-bottom:14px}
@@ -82,7 +82,6 @@ main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
 @media(max-width:1000px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 18px;padding:14px 0}.row .s{grid-column:1/-1}.row .w{grid-row:1/3;grid-column:2}.row canvas.w{height:122px}}
 </style>
 <main>
-<div id="warn" hidden></div>
 
 
 <style>
@@ -113,10 +112,7 @@ main>section{padding:clamp(34px,4.4vw,64px) var(--pad) 0}
   <div id="rows"></div>
 </section>
 
-<form id="tell"><h3>are you at the ocean?</h3><p>How close is this to what you see? It goes straight to Wil and helps make the forecast better.</p>
-<div class="tl"><select id="ts" aria-label="Which beach"></select><span id="tw" role="group" aria-label="The size is"><button type="button" class="q" aria-pressed="false">smaller</button><button type="button" class="q" aria-pressed="false">spot on</button><button type="button" class="q" aria-pressed="false">bigger</button></span></div>
-<textarea id="tt" rows="2" aria-label="Your notes" placeholder="what does it really look like?"></textarea>
-<div class="tl"><button class="t">email it to Wil</button><span id="td" class="soft" hidden>Your email should be open and filled in. Just hit send. Nothing opened? Write to hello@wilmasterson.com.</span></div></form>
+<div id="warn" hidden></div>
 <style>
 #buoy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:26px clamp(28px,5vw,80px);align-items:start}
 #buoy p{margin-top:12px;max-width:32em}#bc{width:100%;height:270px}
@@ -125,6 +121,10 @@ footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:
 @media(max-width:860px){#buoy{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
 </style>
 <section id="buoy"><div><h2>is the forecast right?</h2><p id="bt"></p><p class="soft" id="bn"></p></div><canvas id="bc" role="img" aria-label="Measured wave height at buoy 44007 against the forecast"></canvas></section>
+<form id="tell"><h3>are you at the ocean?</h3><p>Say what you see. It helps make the forecast better.</p>
+<div class="tl"><select id="ts" aria-label="Which beach"></select><span id="tw" role="group" aria-label="Compared to the forecast it is"><button type="button" class="q" aria-pressed="false">better</button><button type="button" class="q" aria-pressed="false">accurate</button><button type="button" class="q" aria-pressed="false">worse</button></span></div>
+<textarea id="tt" rows="2" aria-label="Your notes" placeholder="what does it really look like?"></textarea>
+<div class="tl"><button class="t">enhance modeling</button><span id="td" class="soft" hidden>Your email should be open and filled in. Just hit send.</span></div></form>
 <section id="how"><h2>how a number gets made</h2><div class="how">
   <div><h3>the open ocean</h3><p>NOAA’s wave model says how tall, how long and from where each swell is, offshore, every three hours. Wind waves count too.</p></div>
   <div><h3>the buoy check</h3><p>If the Portland buoy reads bigger or smaller than the model right now, the next day is nudged toward the buoy, fading out over 24 hours.</p></div>
@@ -133,5 +133,5 @@ footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:
 </div></section>
 </main>
 <footer><p id="fresh"></p><p>Waves: NOAA GFS-Wave, served by <a href="https://open-meteo.com/">Open-Meteo</a>. Wind and warnings: <a href="https://www.weather.gov/gyx/">National Weather Service, Gray</a>. Tide: <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8418150">NOAA, Portland</a>, a few minutes off at the other beaches. Buoys: <a href="https://www.ndbc.noaa.gov/station_page.php?station=44007">NOAA NDBC</a>.</p><p>Made by <a href="../">Wil Masterson</a>.</p><p>A model, not a lifeguard. Look at the water before you paddle out, and don’t go alone in winter.</p></footer>
-<script type="module" src="app.js?v=12"></script>
+<script type="module" src="app.js?v=13"></script>
 </body></html>
