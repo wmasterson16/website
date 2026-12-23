@@ -1,4 +1,4 @@
-// Draws working surf in lines. The camera never moves and the surfer never changes size,
+// Draws working surf in lines. The camera never moves,
 // so only the waves grow. Swell slows and bunches as the bottom comes up (linear dispersion). When a wave
 // reaches 0.78 of the water depth it pitches, throws a lip, barrels and collapses into whitewater.
 const G=9.81,TAU=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)},lp=(a,b,t)=>a+(b-a)*t;
@@ -24,12 +24,12 @@ export class Sea{
   size(){const r=this.cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);this.W=r.width;this.H=r.height;this.cv.width=r.width*d;this.cv.height=r.height*d;this.g.setTransform(d,0,0,d,0,0);this.sig='';
     // pixels per foot: fixed by the window, never by the surf
     this.px=this.o.big?Math.min(r.height*.045,r.width*.062):r.height*.05;this.span=r.width/Math.max(this.px*.4,3.6)}
-  // ft surf height, T seconds, wind mph, off 1 offshore … -1 onshore, tide ft, color of the lines, board color
-  set(s){this.to={...s,col:rgb(s.color),bd:rgb(s.board||s.color)};if(!this.cur)this.cur={...this.to}}
+  // ft surf height, T seconds, wind mph, off 1 offshore … -1 onshore, tide ft, color of the lines
+  set(s){this.to={...s,col:rgb(s.color)};if(!this.cur)this.cur={...this.to}}
   // Normal: real time, every wave settles to the chosen hour. Timelapse (ahead is set): waves run FAST times quicker
   // and each keeps the size it was born with at the back, read from the hour at which it will reach the break.
   step(dt){
-    const c=this.cur,t=this.to,k=1-Math.exp(-dt*(this.ahead?3:5));for(const p of['ft','T','wind','off','tide'])c[p]+=(t[p]-c[p])*k;c.col=mix(c.col,t.col,k);c.bd=mix(c.bd,t.bd,k);
+    const c=this.cur,t=this.to,k=1-Math.exp(-dt*(this.ahead?3:5));for(const p of['ft','T','wind','off','tide'])c[p]+=(t[p]-c[p])*k;c.col=mix(c.col,t.col,k);
     this.sp=(this.sp||1)+((this.ahead?FAST:1)-(this.sp||1))*(1-Math.exp(-dt*2.5));this.phase+=dt*TAU/Math.max(3,c.T||8)*this.sp;
     // wind reaches the whole sea at once, so every wave changes color together
     for(const w of this.waves.values())w.col=c.col;
@@ -82,8 +82,6 @@ export class Sea{
       if(tint.some(q=>q[1].some((z,m)=>Math.abs(z-tint[0][1][m])>6))){const a=pts[0],b=Math.max(a+1,pts.at(-2)),G2=g.createLinearGradient(a,0,b,0);for(const [x,q] of tint)G2.addColorStop(cl((x-a)/(b-a)),ton(q));g.strokeStyle=G2}
       line();g.stroke();
       if(dots.length)for(const k of[0,1]){g.fillStyle=css(k?fleck:foam,.95);g.beginPath();for(let e=k*3;e<dots.length;e+=k?9:3){const s=dots[e+2]*(big?(k?1:2):(k?.6:.8)),X=dots[e],Y=yb-dots[e+1];g.moveTo(X+s,Y);g.arc(X,Y,s,0,TAU)}g.fill()}
-      // the surfer stands a few lines back, so nearer water passes in front
-      if(j===(big?Math.round(R*.42):1))this.person(yb+1,c);
       // offshore wind blows the tops back out to sea
       if(sp.length){g.strokeStyle=css(mix(c.col,BG,.3),.6);g.lineWidth=.8;g.beginPath();const L=cl(c.wind/20)*(big?52:14);for(let i=0;i<sp.length;i+=2)for(let m=0;m<(big?3:1);m++){const r=hash(m*9+j*5+flick),X=sp[i]+(m-1)*6,Y=yb-sp[i+1];g.moveTo(X,Y);g.quadraticCurveTo(X-L*.5,Y-3-r*6,X-L*(.5+r),Y-2-r*(big?15:5))}g.stroke()}
     }
@@ -91,13 +89,6 @@ export class Sea{
   }
   // drawn height of a wave: grows faster than its size, so a big day really looks big and a small one looks small
   hpx(ft){return this.px*.56*Math.pow(cl(ft,0,16),1.25)}
-  // a 5'10" surfer at the far end of the beach, as tall as a head-high wave looks from here
-  person(y,c){const {g,W,o}=this,h=this.hpx(5.83)*.62*(o.big?.92:1),x=W-(o.big?Math.max(96,W*.105):13);
-    g.save();g.strokeStyle=g.fillStyle=css(mix(INK,BG,.2));g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(1,h*.065);
-    const L=(...a)=>{g.beginPath();a.forEach(([u,v],i)=>g[i?'lineTo':'moveTo'](x+u*h,y-v*h));g.stroke()};
-    L([-.09,0],[-.045,.25],[0,.48],[.05,.25],[.08,0]);g.lineWidth*=1.5;L([0,.5],[0,.76]);g.lineWidth/=1.7;L([-.02,.77],[-.11,.6],[-.1,.45]);L([.02,.77],[.12,.62],[.17,.5]);
-    g.beginPath();g.arc(x,y-h*.91,h*.075,0,TAU);g.fill();
-    g.lineWidth=Math.max(.8,h*.028);g.beginPath();g.ellipse(x+h*.2,y-h*.5,h*.075,h*.5,.05,0,TAU);g.fillStyle=css(mix(BG,c.bd,.82));g.fill();g.stroke();g.restore()}
   // surf height, measured against the nearest line
   ruler(y,c){const {g,W}=this,F=this.hpx(c.ft),X=W-Math.max(18,W*.03);if(F<4)return;g.save();g.strokeStyle=css(INK);g.lineWidth=1.3;g.beginPath();g.moveTo(X-5,y);g.lineTo(X+5,y);g.moveTo(X,y);g.lineTo(X,y-F);g.moveTo(X-5,y-F);g.lineTo(X+5,y-F);g.stroke();
     const s=(c.ft<9.5?c.ft.toFixed(1):Math.round(c.ft))+' ft';g.font='500 17px Jost,sans-serif';g.textAlign='left';const tw=g.measureText(s).width,Y=y-F/2;g.scale(-1,1);g.fillStyle=css(BG,.9);g.fillRect(6-X,Y-11,tw+9,22);g.fillStyle=css(INK);g.fillText(s,10-X,Y+5);g.restore()}

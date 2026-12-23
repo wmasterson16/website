@@ -65,12 +65,17 @@ const blow=(d,c,z=15)=>`<svg width="${z}" height="${z}" viewBox="-10 -10 20 20" 
 // wind on the same scale as the ratings: onshore poor, side-shore fair, side-offshore or calm good, offshore great
 const windK=(o,s)=>s<4?'good':o>.6?'great':o>.2?'good':o>=-.2?'fair':'poor',windC=(o,s=9)=>M.COLOR[windK(o,s)];
 function windDial(s,a){const f=s.facing,o=Math.max(0,a.w.s);$('wind').innerHTML=`<svg viewBox="-50 -50 100 100" aria-hidden="true"><g transform="rotate(${f})"><path d="M-38 0A38 38 0 0 0 38 0Z" fill="#93604a" opacity=".2"/><path d="M-38 0H38" stroke="#93604a" stroke-width="2"/></g><circle r="38" fill="none" stroke="#3b2219" stroke-opacity=".35"/><path d="M0-38V-44" stroke="#3b2219" stroke-width="2"/>${o?`<g transform="rotate(${a.w.d})" stroke="${windC(a.off,o)}" fill="${windC(a.off,o)}"><path d="M0-31V12" stroke-width="${(2+Math.min(5,o/6)).toFixed(1)}"/><path d="M0 32L-10 10H10Z" stroke="none"/></g>`:''}</svg><p><b>${o?`${M.card(a.w.d)} ${a.w.s} mph`:'no wind'}</b>${a.w.g?`gusts ${a.w.g}<br>`:''}<span class="sw" style="--c:${windC(a.off,o)}">${o?windWord(a.off,o).replace(' wind','').replace('barely any','barely any wind'):'calm'}</span></p>`}
-const state=a=>({ft:a.h.ft,T:a.h.T||8,wind:a.w.s,off:a.off,tide:a.td.ft,color:windC(a.off,a.w.s),board:M.COLOR[a.word]});
+// a swell that builds across six waves, inked in as far as the stoke goes
+const BUILD=Array.from({length:6},(_,i)=>{const x=i*15.3,h=3.5+i*3.7;return `C${x+7} 25 ${x+4.5} ${25-h} ${x+8.4} ${25-h}S${x+9} 25 ${x+15.3} 25`}).join('');
+function stokeMeter(s,a){const k=M.stoke(s,a),p=o=>`<path d="M0 25${BUILD}" fill="none" stroke="#3b2219" ${o}/>`;
+  $('stoke').innerHTML=`<svg viewBox="0 0 92 27" role="img" aria-label="Stoke meter: ${k.n+1} of 6"><clipPath id="sk"><rect width="${(k.n+1)*15.3}" height="27"/></clipPath>${p('stroke-opacity=".28"')}${p('stroke-width="1.7" clip-path="url(#sk)"')}</svg><p><b>${k.word}</b><span class="soft">${k.why}</span></p>`;
+  $('stoke').title=`Stoke, from size, wind, period and tide: ${M.STOKE.join(', ')}`}
+const state=a=>({ft:a.h.ft,T:a.h.T||8,wind:a.w.s,off:a.off,tide:a.td.ft,color:windC(a.off,a.w.s)});
 function paint(){
   const at=T0+t*3600;$('when').textContent=`${wd(at)} ${h1(at)}`+(t===nowI()?', now':'');$('slide').value=t;$('slide').setAttribute('aria-valuetext',`${wl(at)} ${hr(at)}`);
   for(const r of rows){const a=F_[r.s.id][t],m=a.h.sw[0];r.sea.set(state(a));r.rt.textContent=a.word;r.rt.style.setProperty('--c',M.COLOR[a.word]);r.rt.style.setProperty('--k',ink(a.word));r.hv.hidden=!a.heavy;
     r.ft.innerHTML=a.h.ft<.5?'flat':`${M.range(a.h.ft)} <small>ft</small>`;r.dt.innerHTML=`${m?`${Math.round(m.p)}s from ${M.card(m.d)}`:'no swell'}<br>${blow(a.w.d,windC(a.off,a.w.s))} ${M.card(a.w.d)} ${a.w.s}${a.w.g?'–'+a.w.g:''} mph<br>tide ${a.td.ft.toFixed(1)} ft ${a.td.up?'rising':'falling'}`;strip(r)}
-  const s=open||best?.s||spots()[0];if(s){const a=F_[s.id][t];hero.set(state(a));windDial(s,a);$('who').innerHTML=`${s.name}, ${wd(at)} ${h1(at)}: ${a.word}.<span> Lines show the wind, the board shows the rating. ${playing?'The week in about a minute':'Moving in real time'}.</span>`}
+  const s=open||best?.s||spots()[0];if(s){const a=F_[s.id][t];hero.set(state(a));windDial(s,a);stokeMeter(s,a);$('who').innerHTML=`${s.name}, ${wd(at)} ${h1(at)}: ${a.word}.<span> Line color shows the wind. ${playing?'The week in about a minute':'Moving in real time'}.</span>`}
   head();if(open)spot();if(still)frame(0)}
 // ---------- timelapse: one hour of forecast every HOUR seconds ----------
 const HOUR=.42;

@@ -39,3 +39,12 @@ export function sun(lat,lon,t){
   const u=j=>(j+10957.5)*86400;return[u(tr-w/360),u(tr+w/360)];
 }
 export const rubber=f=>f<43?'6/5 hooded suit, 7 mm boots and mitts':f<50?'5/4 hooded suit, 7 mm boots, 5 mm gloves':f<56?'4/3 with boots and gloves':f<62?'3/2 or 4/3, boots if you run cold':f<68?'3/2':'spring suit or trunks';
+// Stoke: the same score as the rating (size, wind, period and tide multiplied together), said the way surfers say it.
+// The cuts at 25, 50 and 78 match poor, fair, good and great, so the two never disagree.
+export const STOKE=['skunked','bummed','keen','psyched','stoked','firing'];
+export function stoke(s,a){
+  const n=a.word==='flat'?0:a.score<25?1:a.score<50?2:a.score<64?3:a.score<78?4:5;
+  const [k,v]=[['size',a.size],['wind',a.wind],['period',.35+.65*a.period],['tide',a.tide]].sort((x,y)=>x[1]-y[1])[0];
+  const why=n===0?'nothing to ride':a.heavy?'but heavy':v>.86?'it all lines up':k==='size'?(a.h.ft<s.size[1]?'could be bigger':'a bit much'):k==='wind'?(a.off<-.2?'blown out':'wind’s on it'):k==='period'?'short period':a.td.q>s.tide[1]?'tide’s too high':'tide’s too low';
+  return {n,word:STOKE[n],why};
+}
