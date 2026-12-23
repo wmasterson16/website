@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 h1,h2{font-family:Newsreader,Georgia,serif;font-weight:300;letter-spacing:-.035em}
 </style>
-</head>
+<style>.ver{display:flex;gap:12px;align-items:center;min-height:36px;font-size:15px}.ver a{display:inline-flex!important;align-items:center;min-height:36px;color:var(--ink);font-size:15px!important;text-decoration:none;opacity:.6}.ver a:hover{opacity:1}.ver a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}</style></head>
 <body>
 <style>
 #hero{position:relative;height:min(80svh,760px);min-height:610px}
@@ -39,7 +39,7 @@ h1{font-size:clamp(38px,5.6vw,80px)}
 @media(max-width:700px){#hero{height:640px}.say{padding-top:58px}.top .soft{font-size:15px}#who span{display:none}#hero{height:720px}.say h1,.say p{max-width:none}#wind{top:auto;bottom:356px}#wind svg{width:74px;height:74px}#wind p{background:#f4ede5cc}#stoke{top:auto;bottom:312px}#stoke svg{width:74px}#stoke p{background:#f4ede5cc}}
 </style>
 <header id="hero"><canvas id="sea" aria-hidden="true"></canvas>
-  <div class="top"><a href="#top">lines</a><span class="soft" id="fresh"></span><a class="tg" href="../lines/" role="switch" aria-checked="true">classic<i></i></a></div>
+  <div class="top"><a href="#top">lines</a><span class="soft" id="fresh"></span><span class="ver" role="group" aria-label="Version"><a href="../lines-classic/" aria-current="page">v1</a><a href="../lines/">v2</a></span></div>
   <style>.top #fresh{margin-left:auto}.top .tg{font-size:15px;gap:7px;margin-left:6px}.tg i{width:24px;height:13px;border-radius:7px;border:1px solid var(--ink);background:var(--ink);position:relative}.tg i::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--bg);top:2px;right:2px}</style>
   <div class="say"><h1 id="h1">reading the ocean</h1><p id="sub"></p><button class="t" id="jump" hidden></button></div>
   <div id="wind"></div><div id="stoke"></div><p id="who"></p>
