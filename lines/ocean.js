@@ -95,7 +95,7 @@ float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec3 sky(){float y=gl_FragCoord.y/uHt;return y>.55?mix(uMid,uTop,smoothstep(.55,1.,y)):mix(uBg,uMid,smoothstep(.16,.55,y));}
 void main(){float r=length(vP.xz);
  // no rim: every line runs out at its own length
- float ln=floor(vZ*uLines),R=1.-.26*(1.-.75*vZ*vZ)*pow(h2(vec2(ln,vP.x>0.?3.:8.)),1.6)-.05*sin(ln*.9+(vP.x>0.?0.:2.));if(uM.y>.5?r>R:(vP.x<uM.z))discard;vec3 sk=sky();
+ float ln=floor(vZ*uLines),sd=smoothstep(-.35,.35,vP.x),R=1.-.26*(1.-.75*vZ*vZ)*pow(mix(h2(vec2(ln,8.)),h2(vec2(ln,3.)),sd),1.6)-.05*sin(ln*.9+2.-2.*sd);if(uM.y>.5?r>R:(vP.x<uM.z))discard;vec3 sk=sky();
  float g=vZ*.5+.5;vec3 c=g<.5?mix(uC1,uC2,g*2.):mix(uC2,uC3,g*2.-1.);
  float hh=clamp(vP.y/max(uH,.03),0.,1.);
  float wash=clamp(vFoam*(.55+.6*h2(floor(vec2(vP.x+vP.y*.7,vP.z)*60.))),0.,1.);float cap=uCaps*smoothstep(.75,1.3,vCap);

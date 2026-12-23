@@ -1,5 +1,5 @@
 // The top of the page: the 3D ocean and everything you touch around it. app.js owns the forecast and the clock.
-import {Ocean,BREAKS,clamp} from './ocean.js?v=7';
+import {Ocean,BREAKS,clamp} from './ocean.js?v=8';
 import * as M from './surf.js?v=4';
 const $=i=>document.getElementById(i),low=s=>s.toLowerCase(),rad=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // the water wears the rating: the same five colours as the week, the spot names and the list below
