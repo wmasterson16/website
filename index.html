@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wil Masterson</title>
 <meta name="description" content="Wil Masterson works with data and makes things in Portland, Maine: a surf report, a photo visualizer, an ear trainer and more.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4ede5'/%3E%3Cg fill='none' stroke-width='2.2'%3E%3Ccircle cx='16' cy='16' r='12' stroke='%236b80c2'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%23dc7d93'/%3E%3Ccircle cx='16' cy='16' r='4' stroke='%233b2219'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:title" content="wil masterson"><meta property="og:description" content="Marketing analyst and maker in Portland, Maine."><meta property="og:type" content="website"><meta property="og:url" content="https://wilmasterson.com/"><meta property="og:image" content="https://wilmasterson.com/share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,7 +86,7 @@ p{margin:0}a{color:inherit}
 </style>
 <section class="s" id="about" data-s="about"><div>
   <h2>hi, i’m wil.</h2>
-  <p class="big words" id="words">Raised in York, Maine, on surf and lacrosse. Still hooked on <span class="nb"><button data-m="0" aria-pressed="false">people</button>,</span> <span class="nb"><button data-m="3" aria-pressed="false">music</button>,</span> <span class="nb"><button data-m="2" aria-pressed="false">design</button>,</span> <span class="nb"><button data-m="1" aria-pressed="false">data</button></span> and the <span class="nb"><button data-m="4" aria-pressed="false">ocean</button>.</span></p>
+  <p class="big words" id="words">I’m from York, Maine. I love <span class="nb"><button data-m="0" aria-pressed="false">people</button>,</span> <span class="nb"><button data-m="1" aria-pressed="false">data</button>,</span> <span class="nb"><button data-m="2" aria-pressed="false">design</button>,</span> <span class="nb"><button data-m="3" aria-pressed="false">music</button>,</span> and the <span class="nb"><button data-m="4" aria-pressed="false">ocean</button>.</span></p>
 </div></section>
 
 <style>
@@ -95,13 +97,13 @@ p{margin:0}a{color:inherit}
 </style>
 <section class="s" id="life" data-s="my story"><div>
   <h2 class="vh">My story</h2>
-  <p id="ch"><span>I like knowing why people do what they do.</span> <span>Psychology got me closer to an answer. Analytics helps me back it up.</span> <span>Now I’m in Portland, working with data and making things.</span></p>
+  <p id="ch"><span>I’ve always been interested in understanding why people do what they do.</span> <span>I studied psychology and analytics to help me do that.</span> <span>Now I use data to understand people better... and make fun stuff in my free time.</span></p>
   <a class="go" href="#resume" data-resume>Resume</a>
 </div></section>
 
 <section class="s" id="projects" data-s="lines"><div>
   <h2>lines</h2>
-  <p class="big">I thought Surfline was boring, so I made my own.</p>
+  <p class="big">I thought Surfline was boring, so I made it way better.</p>
   <p class="two"><a class="go" href="/lines/">Open lines v2</a><a class="go" href="/lines-classic/">v1</a></p>
 </div></section>
 
@@ -133,7 +135,7 @@ p{margin:0}a{color:inherit}
 </div></section>
 <style>
 #five{position:fixed;inset:0;z-index:1;pointer-events:none;visibility:hidden}
-#five button{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;pointer-events:auto;will-change:transform,opacity;outline:5px solid var(--bg)}
+#five button{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;pointer-events:auto;will-change:transform,opacity}
 #five button:focus-visible{outline:3px solid var(--blue)}
 #five img{display:block;width:100%;height:100%;object-fit:cover}
 #play,#show .go{font-family:inherit;color:inherit;background:none;border-width:0 0 1.5px;cursor:pointer}
@@ -232,10 +234,14 @@ const contour=(F,l)=>{const {d,w,h,s,X,Y}=F,adj=new Map(),add=(a,b)=>{(adj.get(a
 
 /* ---------- the five photos: centre and height of each, inside the space the drawing gets ---------- */
 let pics=[],SPOT=[];const five=$('five');
-const place=()=>{const X=sm_?W*.04:W*.41,Y=sm_?H*.135:H*.1,w=sm_?W*.92:W*.53,h=sm_?H*.5:H*.83,u=Math.min(h,w*(sm_?1:.98));
- SPOT=[[.37,.4,.76],[.8,.27,.5],[.84,.76,.44],[.1,.74,.42],[.55,.86,.31]].map(([cx,cy,q],i)=>{const ar=pics[i]?pics[i].w/pics[i].h:2/3,a=q*q*u*u*2/3,pw=Math.sqrt(a*ar),ph=pw/ar,lo=sm_?8:W*.39;return {w:pw,h:ph,x:Math.min(W-pw-(sm_?8:58),Math.max(lo,X+cx*w-pw/2)),y:Math.min(Y+h-ph+(sm_?0:H*.03),Math.max(Y-H*.02,Y+cy*h-ph/2))}});
+const place=()=>{const X=sm_?14:W*.4,Y=sm_?H*.14:H*.12,X1=sm_?W-14:W-70,Y1=sm_?H*.63:H*.93,w=X1-X,h=Y1-Y,g=sm_?12:26,cl2=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
+ for(let k=1;k>.4;k-=.03){const u=Math.min(h,w)*k;
+  SPOT=[[.4,.37,.72],[.8,.2,.44],[.84,.74,.5],[.1,.62,.4],[.5,.9,.32]].map(([cx,cy,q],i)=>{const ar=pics[i]?pics[i].w/pics[i].h:2/3,a=q*q*u*u*2/3,pw=Math.sqrt(a*ar),ph=pw/ar;return {w:pw,h:ph,x:cl2(X+cx*w-pw/2,X,X1-pw),y:cl2(Y+cy*h-ph/2,Y,Y1-ph)}});
+  /* nudge apart anything that touches; if there is no room, try again a little smaller */
+  let bad=1;for(let t=0;t<160&&bad;t++){bad=0;for(let i=0;i<5;i++)for(let j=0;j<i;j++){const a=SPOT[i],b=SPOT[j],dx=a.x+a.w/2-b.x-b.w/2,dy=a.y+a.h/2-b.y-b.h/2,ox=(a.w+b.w)/2+g-Math.abs(dx),oy=(a.h+b.h)/2+g-Math.abs(dy);if(ox<=.5||oy<=.5)continue;bad=1;if(ox<oy){const m=ox*.5*(dx<0?-1:1);a.x+=m;b.x-=m}else{const m=oy*.5*(dy<0?-1:1);a.y+=m;b.y-=m}for(const q of [a,b]){q.x=cl2(q.x,X,X1-q.w);q.y=cl2(q.y,Y,Y1-q.h)}}}
+  if(!bad)break}
  [...five.children].forEach((b,i)=>{const s=SPOT[i];b.style.left=s.x+'px';b.style.top=s.y+'px';b.style.width=s.w+'px';b.style.height=s.h+'px'})};
-/* a slow float, the same for a photo and the rings around it */
+/* a slow float for each photo */
 const sway=(a,T)=>{const m=calm?0:sm_?2.5:5,f=a*2.4;SX=m*Math.sin(T*.42+f);SY=m*Math.cos(T*.35+f*1.6)};
 
 /* ---------- stages: each one is a different arrangement of the same lines ---------- */
@@ -265,15 +271,9 @@ const build=()=>{const F=fig();ST=[];seed=7;
  /* 2 photo visualizer: a beat */
  {const S=mk(),env=Array.from({length:40},()=>.12+Math.pow(rnd(),2.6));S.ex=new Float32Array(L*K);for(let i=0;i<L;i++){const p=[],hot=i%30===7,off=rnd()*TAU/K,base=F.r*(.3+.05*rnd());for(let k=0;k<K;k++){const th=k/(K-1)*TAU-Math.PI/2,q=(k%(K-1))/(K-1)*40,e=lp(env[q|0],env[(q|0)+1&&((q|0)+1)%40],q%1),sp=hot?e*(.45+.25*Math.sin(k*1.9)):Math.pow(rnd(),7)*e*1.5,s=k===K-1?0:sp,r=base+F.r*.92*s;S.ex[i*K+k]=s;p.push(F.x+Math.cos(th+off)*r,F.y+Math.sin(th+off)*r)}p[2*K-2]=p[0];p[2*K-1]=p[1];put(S,i,p,hot?PK:i%3?CN:i%2?PW:BR,hot?2.4:.7,hot?1:i%3?.3:.6)}
   S.bg=[243,228,225];S.glow=[LP,PK];S.at=F;S.beat=1;ST.push(S)}
- /* 3 photos: rings grow around three of the pictures, and one ribbon of lines runs behind all five and off both ends of the page */
- {const S=mk(),R=F.r;place();S.fr=new Int8Array(L).fill(-1);let n=0;const m=sm_?11:16;
-  for(const a of [0,2,3]){const b=SPOT[a],cx=b.x+b.w/2,cy=b.y+b.h/2;for(let j=1;j<=m;j++){const d=(sm_?7:11)+j*R*.017*(1+j*.045),p=[],arc=(x,y,q)=>{for(let z=0;z<=6;z++){const t=q+z/6*Math.PI/2;p.push(x+Math.cos(t)*d,y+Math.sin(t)*d)}};
-    p.push(cx,b.y-d);arc(b.x+b.w,b.y,-Math.PI/2);arc(b.x+b.w,b.y+b.h,0);arc(b.x,b.y+b.h,Math.PI/2);arc(b.x,b.y,Math.PI);p.push(cx,b.y-d);
-    const o=resample(p,K);for(let k=0;k<K;k++){const dx=o[2*k]-cx,dy=o[2*k+1]-cy,t=Math.atan2(dy,dx),l=Math.hypot(dx,dy)||1,e=j*R*.0062*(Math.sin(t*3+a*2)+.6*Math.sin(t*5-a+j*.12));o[2*k]+=dx/l*e;o[2*k+1]+=dy/l*e}
-    S.fr[n]=a;put(S,n++,o,ramp(cl(.05+a*.12+j/m*.72)),1.05,.92-.6*j/m)}}
-  const c=a=>[SPOT[a].x+SPOT[a].w/2,SPOT[a].y+SPOT[a].h/2],A=c(3),Z=c(1),way=[[A[0]-R*.55,H+R*.75],[A[0]-R*.12,H+R*.12],A,[SPOT[0].x-R*(sm_?.12:.42),SPOT[0].y+SPOT[0].h*.36],c(0),c(4),c(2),Z,[Z[0]+R*.42,Z[1]-SPOT[1].h*.62],[Z[0]+R*.2,-R*.5],[Z[0]-R*.3,-R*1.2]],sg=way.length-3,nr=L-n;
-  const at=t=>{const i=Math.min(sg-1,t|0),u=t-i,[a,b,c,d]=way.slice(i,i+4),h=q=>.5*(2*b[q]+(c[q]-a[q])*u+(2*a[q]-5*b[q]+4*c[q]-d[q])*u*u+(3*b[q]-a[q]-3*c[q]+d[q])*u*u*u);return [h(0),h(1)]};
-  for(let i=0;n<L;i++,n++){const o=i/(nr-1)-.5,p=[];for(let k=0;k<K;k++){const t=k/(K-1)*sg,[x,y]=at(t),[x1,y1]=at(Math.min(sg,t+.02)),[x2,y2]=at(Math.max(0,t-.02)),l=Math.hypot(x1-x2,y1-y2)||1,end=Math.max(0,1-t,t-sg+1),wd=R*(.1+.34*Math.pow(Math.sin(Math.PI*t),2)+.5*end*end)*Math.cos(t*1.9+.5+o*.9);p.push(x-(y1-y2)/l*o*wd,y+(x1-x2)/l*o*wd)}S.o[n]=o;put(S,n,p,ramp(cl(o+.5)),1.05,.8)}
+ /* 3 photos: a few strands make one loose loop across the page and leave. They take no notice of the pictures */
+ {const S=mk(),R=F.r*(sm_?1.05:1.12);place();const way=[[-3,2.6],[-1.75,1.5],[-1.2,.2],[-.35,-.82],[.75,-.62],[.8,.42],[-.1,.78],[-.55,.05],[.35,-.3],[1.5,.1],[2.7,-1.5],[3.6,-3]],sg=way.length-3,at=t=>{const i=Math.min(sg-1,t|0),u=t-i,[a,b,c,d]=way.slice(i,i+4),h=q=>.5*(2*b[q]+(c[q]-a[q])*u+(2*a[q]-5*b[q]+4*c[q]-d[q])*u*u+(3*b[q]-a[q]-3*c[q]+d[q])*u*u*u);return [F.x+h(0)*R,F.y+h(1)*R]},step=sm_?13:10;
+  for(let i=0;i<L;i++){const o=i/(L-1)-.5,p=[];for(let k=0;k<K;k++){const t=k/(K-1)*sg,[x,y]=at(t),[x1,y1]=at(Math.min(sg,t+.03)),[x2,y2]=at(Math.max(0,t-.03)),l=Math.hypot(x1-x2,y1-y2)||1,wd=R*(.16+.3*Math.pow(Math.sin(t*.9+.4),2))*Math.cos(t*.95+o*1.4);p.push(x-(y1-y2)/l*o*wd,y+(x1-x2)/l*o*wd)}S.o[i]=o;put(S,i,p,ramp(.08+.84*(o+.5)),1.15,i%step?0:.85)}
   S.bg=[240,232,226];S.glow=[LP,LB];S.at=F;S.pics=1;ST.push(S)}
  /* 4 circle of fifths */
  {const S=mk(),R=F.r*.8;nodes=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'].map((n,i)=>{const a=i/12*TAU-Math.PI/2;return {n,a,x:F.x+Math.cos(a)*R,y:F.y+Math.sin(a)*R,s:(i*7)%12}});S.key=new Int8Array(L).fill(-1);const E=[];for(let i=0;i<12;i++){for(const [a,b,m] of [[0,1,1],[1,4,1],[0,4,1],[0,1,0],[1,-3,0],[0,-3,0],[0,2,0],[0,6,0],[0,5,0]])E.push([i,i+a,i+b,m])}
@@ -335,14 +335,14 @@ const surfRow=(S,i,T)=>{const z=S.o[i],w=Math.sqrt(1-z*z),R=S.R,o=i*K*2;
    lean=-Math.sin(ph)*c*lp(.02,.075,shoal)*rim*R;
   S.row[2*k]=S.p[o+2*k]-lean*.8;S.row[2*k+1]=S.p[o+2*k+1]-h-chop}};
 const mod=(S,i,k,x,y,T,o)=>{ /* what each arrangement does while it sits there */
- if(S.beat){const pl=.7+.2*Math.sin(T*(.45+(i*7%11)*.06)+k*.55+i)+.17*Math.sin(T*1.13+k*1.7-i*.6)+.12*Math.sin(T*2.3-k*.31+i*2.1),e=S.ex[i*K+k],q=(.42+.95*e*pl*1.1)/(.42+.95*e);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
+ if(S.beat){const b=T/.6,n=b|0,ph=b-n,hit=[1.15,.55,.85,.6,1.05,.7,.95,.5][n%8],off=[0,.4,0,.25,0,.5,.3,.45][n%8],pl=calm?.8:.34+hit*Math.min(1,ph*14)*Math.exp(-ph*4.4)+(ph>.5?off*Math.min(1,(ph-.5)*14)*Math.exp(-(ph-.5)*6):0),e=S.ex[i*K+k],q=(.42+.95*e*pl*1.1)/(.42+.95*e);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
  else if(S.surf){if(!k)surfRow(S,i,T);x=S.row[2*k];y=S.row[2*k+1]}
  else if(S.sea){const u=S.o[i],a=(4+u*26)*(.7+wind/22);y+=Math.sin(x*.0062/(.5+u)+T*(.5+wind*.02)+u*7)*a+Math.sin(x*.0137/(.5+u)-T*.7+u*13)*a*.35}
  else if(S.old){const R=S.at.r*.98,u=(x-S.at.x)/R,z=S.o[i],rim=sm(cl((1-u*u-z*z)*2.2));y-=rim*R*.085*(.55+.45*Math.sin(u*2.3-T*.28+z*2.4))*(Math.sin(u*9.5-T*1.15+z*5)+.35*Math.sin(u*17-T*1.7-z*8))}
 
  else if(S.cell){const c=cells[i],v=inf[i],j=1+v*.13+v*.05*Math.sin(T*7+k*.9+i);x=c.x+(x-c.x)*j;y=c.y+(y-c.y)*j}
  else if(S.rings&&S.yr[i]>3000&&grow<2026){const a=Math.atan2(y-S.at.y,x-S.at.x),q=ringR(grow,a)/ringR(2026,a);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
- else if(S.pics){const a=S.fr[i];if(a>=0){sway(a,T);x+=SX;y+=SY}else{const q=k*.13-T*.55+S.o[i]*4;x+=Math.cos(q*.8)*S.at.r*.008;y+=Math.sin(q)*S.at.r*.014}}
+ else if(S.pics){const q=k*.1-T*.5+S.o[i]*3;x+=Math.cos(q*.8)*S.at.r*.012;y+=Math.sin(q)*S.at.r*.02}
  else{const near=S.name?Math.min(1,S.o[i]/9):S.map?(S.o[i]?.34*Math.min(1,S.o[i]/3):0):S.rings?.3:0;let dx=0,dy=0;if(near){swell(x,y,T,near);dx=SX;dy=SY}if(S.map&&S.o[i]){const q=Math.min(1,S.o[i]/6)*(sm_?.4:.6),ox=x,oy=y;if(M[0]>.01){const an=M[0]*q*.16*Math.sin(T*.5+S.o[i]*.16),dx=x-S.at.x,dy=y-S.at.y;x+=-dy*an;y+=dx*an*.4}if(M[1]>.01){x=lp(x,Math.round(ox/GR)*GR,M[1]*Math.min(1,S.o[i]));y=lp(y,Math.round(oy/GR)*GR,M[1]*Math.min(1,S.o[i]))}if(M[4]>.01)y+=M[4]*q*(Math.sin(ox*.03+T*1.9)*17+Math.sin(ox*.012-T*1.1)*9);if(M[3]>.01){const e=Math.exp(-(T%.62)*5);y+=M[3]*q*(oy>S.at.y?1:-1)*e*(10+18*Math.abs(Math.sin(ox*.03+S.o[i])))}}x+=dx;y+=dy}
  o[0]=x;o[1]=y};
 const ENDS=[2018,2024,2026],STARTS=[2001,2019,2025],TAGS=['york','lewiston','portland'];let grow=2018,chap=0,inLife=true;const chs=[...$('ch').children],lifeS=$('life');
