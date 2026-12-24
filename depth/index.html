@@ -85,9 +85,12 @@ const hills=()=>{const W=480,H=300,d=new Float32Array(W*H),N=8,f=(x,l)=>Math.sin
 
 /* ---------- measuring: Depth Anything V2 (small) runs in this browser. The photo never leaves it ---------- */
 const say=t=>$('note').textContent=t,REST='Warm is close. Cool is far.';
-const CODE=`import {pipeline,env,RawImage} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';env.allowLocalModels=false;let P;
-onmessage=async e=>{const {id,data,w,h}=e.data;try{P??=pipeline('depth-estimation','onnx-community/depth-anything-v2-small',{dtype:'q8',device:'wasm',progress_callback:p=>{if(p.status==='progress'&&/onnx/.test(p.file))postMessage({id,got:p.progress})}});
- const f=await P.catch(x=>{P=null;throw x});postMessage({id,go:1});const o=(await f(new RawImage(new Uint8ClampedArray(data),w,h,4).rgb())).predicted_depth,[H,W]=o.dims.slice(-2);const d=Float32Array.from(o.data);postMessage({id,d,W,H},[d.buffer])}catch(x){postMessage({id,err:String(x&&x.message||x)})}}`;
+const CODE=`import {pipeline,env,RawImage} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';env.allowLocalModels=false;let P,slow=false;
+/* the graphics chip when there is one, the processor when there is not (or when the chip gets it wrong) */
+const make=async id=>{const note=p=>{if(p.status==='progress'&&/onnx/.test(p.file))postMessage({id,got:p.progress})};if(!slow){const a=await navigator.gpu?.requestAdapter().catch(()=>null);if(!a?.features.has('shader-f16'))slow=true}
+ const f=await pipeline('depth-estimation','onnx-community/depth-anything-v2-small',slow?{dtype:'q8',device:'wasm',progress_callback:note}:{dtype:'fp16',device:'webgpu',progress_callback:note});if(slow)try{f.processor.image_processor.size={width:392,height:392}}catch{}return f};
+const run=async(id,im)=>{P??=make(id);const f=await P;postMessage({id,go:1});const o=(await f(im)).predicted_depth,d=Float32Array.from(o.data);let lo=1/0,hi=-1/0;for(const v of d){if(v!==v){lo=hi;break}if(v<lo)lo=v;if(v>hi)hi=v}if(!(hi>lo)||!isFinite(hi))throw Error('empty');const [H,W]=o.dims.slice(-2);postMessage({id,d,W,H},[d.buffer])};
+onmessage=async e=>{const {id,data,w,h}=e.data;try{const im=new RawImage(new Uint8ClampedArray(data),w,h,4).rgb();try{await run(id,im)}catch(x){P=null;if(slow)throw x;slow=true;await run(id,im)}}catch(x){P=null;postMessage({id,err:String(x&&x.message||x)})}}`;
 let wk=null,job=0;
 const measure=bmp=>new Promise((ok,no)=>{const id=++job,k=Math.min(1,1024/Math.max(bmp.width,bmp.height)),W=Math.max(1,bmp.width*k|0),H=Math.max(1,bmp.height*k|0),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(bmp,0,0,W,H);const data=g.getImageData(0,0,W,H).data.buffer;
  wk??=new Worker(URL.createObjectURL(new Blob([CODE],{type:'text/javascript'})),{type:'module'});
