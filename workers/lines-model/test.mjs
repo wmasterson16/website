@@ -1,4 +1,4 @@
-import W,{read,want,suggest}from'./index.js';import assert from'assert';
+import W,{read,want,suggest}from'./src/index.js';import assert from'assert';
 const R=[['waist high and clean',3,'good'],['3-4 ft, barreling!',3.5,'great'],['head high, blown out',5.5,'poor'],['2 to 3 foot mush, meh',2.5,'fair'],['totally flat',.3,'flat'],['way smaller than it says',1.2,null],['not good at all',null,null],['looks right to me',2,null],['chest to head high and firing',4.75,'great'],['Three foot and fun',3,'good'],['overhead sets',6.5,null],['asdf',null,null]];
 let bad=0;for(const[t,f,r]of R){const o=read(t,2);const ok=(f==null?o.ft==null:Math.abs((o.ft??-9)-f)<.01)&&o.rating===r;if(!ok){bad++;console.log('READ',t,o,'wanted',f,r)}}
 const C=[['yes','yes'],['yes push this change','yes'],['Yep apply it\n\nOn Wed, Dec 23, 2026 at 2pm lines <x> wrote:\n> Reply "no" to skip','yes'],['no','no'],["don't apply this",'no'],['undo','undo'],['height +10%','set'],['make the height down 5%','set'],['hmm what?','ask'],['yes 2','yes'],['no wait yes','ask'],['nah skip it','no'],['Yes apply.\r\n\r\nSent from my iPhone\r\n\r\n> no','yes']];
@@ -22,3 +22,8 @@ await post({beach:'goochs',note:'way mushier than it shows, all over the place',
 for(const [x,d] of [['yeah prob a 22/100 but it gives false hope','talk'],['make it mushier','talk'],['hollow +20','set'],['yes but not the rating','ask'],['yes push it, looks good','yes']])assert.equal(want(x).do,d,x);
 let c=0;for(let i=0;i<8;i++)c+=(await post({beach:'oob',note:'knee high',ft:1,score:10},{ip:'9'})).status===200;assert.equal(c,5);
 console.log('one report',suggest({h:1,s:0},[{t:0,base:2,seen:3,raw:20}])[0],'\ntwenty sessions',suggest({h:1,s:0},Array.from({length:20},(_,i)=>({t:i*9e7,base:2,seen:3,raw:20})))[0]);console.log(bad?bad+' BAD':'all passed')
+// tapped words, and what the page gets back to draw
+{const r=await post({beach:'fortunes',note:'',pick:{size:'waist',face:'choppy',lip:'barreling',bad:'x',sect:'nope'},ft:1.5,score:20,own:1,model:2,shape:{b:.1,m:.2,c:.3},facts:''},{ip:'21'}),j=await r.json();console.log(j,sent.at(-1).subject);assert.equal(j.saw.ft,3);assert.equal(j.saw.d.m,.45);assert.equal(j.saw.d.b,.75);assert.ok(!('c'in j.saw.d));assert.equal((await tun()).beaches.fortunes,undefined);assert.match(sent.at(-1).subject,/waist high, choppy, barreling/);
+ const k=await(await post({beach:'fortunes',note:'more like 2 ft',pick:{size:'chest'},ft:1.5,score:20,shape:{}},{ip:'22'})).json();assert.equal(k.saw.ft,2);
+ const o=await(await post({beach:'fortunes',note:'',pick:{right:true},ft:1.5,score:20,shape:{b:0,m:0,c:0}},{ip:'23'})).json();assert.deepEqual([o.saw.ft,o.saw.sc,Object.keys(o.saw.d).length],[1.5,20,0]);console.log(sent.at(-1).text.split('\n').slice(0,8).join('\n'));
+ assert.equal((await post({beach:'fortunes',note:'',pick:{size:'__proto__'},ft:1,score:1},{ip:'24'})).status,400);console.log('taps ok')}

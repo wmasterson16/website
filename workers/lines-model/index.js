@@ -22,6 +22,7 @@ const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10
 export function read(text,said){
   const t=' '+text.toLowerCase().replace(/[’']/g,'').replace(/([a-z])(\d)/g,'$1 $2').replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g,m=>NUM[m])+' ',o={ft:null,rating:null};let m;
   if((m=t.match(/(\d{1,3})\s*(?:\/|out of)\s*100\b/))&&+m[1]<=100){o.score=+m[1];o.rating=word(+m[1])}else if((m=t.match(/(\d{1,2}(?:\.\d)?)\s*(?:\/|out of)\s*10\b/))&&+m[1]<=10){o.score=m[1]*10;o.rating=word(m[1]*10)}
+  if(/^\W*spot on\b/.test(t)&&t.trim().length<12){o.ft=said;return o}
   if(/\bflat\b|no waves|nothing (out there|to ride|breaking)|\blake\b/.test(t)&&!/not flat/.test(t)){o.ft=.3;o.rating='flat'}
   else if(m=t.match(/(\d+(?:\.\d+)?)\s*(?:-|–|to|or)\s*(\d+(?:\.\d+)?)\s*(?:\+\s*)?(?:ft|foot|feet|footers?|footer|\)|$|\s*(?:and|sets|waves|faces))/))o.ft=(+m[1]+ +m[2])/2;
   else if(m=t.match(/(\d+(?:\.\d+)?)\s*\+?\s*-?(?:ft|foot|feet|footers?)\b/))o.ft=+m[1];
@@ -46,7 +47,7 @@ export function shape(text){const t=' '+text.toLowerCase().replace(/[’']/g,'')
   if(/\bless (mush|mess|chop|bump|disorg)/.test(t))o.m={by:-.35};if(/\bless (clean|glassy|organi)/.test(t))o.m={by:.35};if(/\bless (close|closed|closing|walled)/.test(t))o.c={by:-.35};
   return o}
 // how far each dial would have to move, from where it was, for the page to match what they saw
-const turn=(see,was,cur)=>{const o={};for(const k in see){const v=see[k],w=k==='p'?.5:was?.[k];if(v.by==null&&w==null)continue;const d=v.by??cl(v.at-w,-1,1);o[k]=Math.abs(d)<.12&&v.by==null?+cur[k].toFixed(3):+cl(cur[k]+d,-1,1).toFixed(3)}return o};
+export const turn=(see,was,cur)=>{const o={};for(const k in see){const v=see[k],w=k==='p'?.5:was?.[k];if(v.by==null&&w==null)continue;const d=v.by??cl(v.at-w,-1,1);o[k]=Math.abs(d)<.12&&v.by==null?+cur[k].toFixed(3):+cl(cur[k]+d,-1,1).toFixed(3)}return o};
 // when the plain reading finds nothing, ask a small language model. Its answer is only ever a number and a word from a list
 const AT={surface:['m',{glassy:0,clean:.08,bumpy:.4,choppy:.65,'blown out':.9}],lip:['b',{soft:.05,steep:.5,barreling:.85}],sections:['c',{peeling:.08,'closing out':.85}]};
 async function readMore(env,text,said){const o={...read(text,said),shape:shape(text)};if(!env.AI||!text||(o.ft!=null&&o.rating&&Object.keys(o.shape).length))return{...o,by:'words'};
@@ -75,27 +76,35 @@ const history=async(env,f)=>{if(!env.DB)return;try{await setup(env);await f();aw
 // once an hour: save what the page says. The first time, bring over the reports from before there was a database
 export async function hourly(env){await history(env,async()=>{const s=await fetch('https://wilmasterson.com/lines/now.json',{cf:{cacheTtl:0}}).then(r=>r.ok?r.json():null);console.log('saved',s?await keep(env,s,b=>Object.hasOwn(NAMES,b)):'nothing, no now.json');
     if(!await get(env,'moved',0)){for(const b in NAMES)for(const r of await get(env,'b:'+b,[]))if(r.id&&!r.no)await remember(env,{...r,beach:b,ft:r.base,score:r.raw});await put(env,'moved',1)}})}
+// words tapped on the page are exact, so they win over a reading of the sentence. A number of feet someone typed wins over the size they tapped
+const TAP={size:{flat:.3,ankle:.7,knee:1.8,waist:3,chest:4,head:5.5,overhead:6.5},face:{glassy:0,clean:.08,bumpy:.4,choppy:.65,'blown out':.9},lip:{soft:.05,steep:.5,barreling:.85},sect:{peeling:.08,'closing out':.85}},DIALS={face:'m',lip:'b',sect:'c'};
+const taps=p=>{const o={};if(p&&typeof p==='object')for(const k in TAP)if(typeof p[k]==='string'&&Object.hasOwn(TAP[k],p[k]))o[k]=p[k];return o};
+// nobody calls it great when it is choppy, so a surface they described puts a ceiling on their own rating
+export const CAP=m=>m>=.85?20:m>=.6?44:m>=.35?70:null;
+export function tapped(see,p,text,ft,score){const o={...see,shape:{...see.shape}};if(p.size&&!(/\d/.test(text)&&see.ft!=null)){o.ft=TAP.size[p.size];if(p.size==='flat')o.rating='flat'}for(const k in DIALS)if(p[k])o.shape[DIALS[k]]={at:TAP[k][p[k]]};if(p.right){o.ft??=ft;if(o.score==null&&!o.rating)o.score=score}return o}
 async function report(req,env){
   if(!SITES.includes(req.headers.get('origin')))return json({error:'origin'},403);
   const raw=await req.text();if(raw.length>6000)return json({error:'too long'},413);let q;try{q=JSON.parse(raw)}catch{return json({error:'json'},400)}
   if(q.site)return json({ok:true}); // a hidden box only robots fill in
   const b=String(q.beach||''),note=String(q.note||'').replace(/[\u0000-\u0008\u000b-\u001f]/g,' ').trim().slice(0,1000),n=(v,a,z)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=z?v:null,ft=n(q.ft,0,60),score=n(q.score,0,100),own1=n(q.own,.4,2)??1;
-  if(!Object.hasOwn(NAMES,b)||ft==null||score==null)return json({error:'beach'},400);if(!note)return json({error:'note'},400);
+  const pk=taps(q.pick);if(q.pick?.right===true||/^\W*spot on\W*$/i.test(note))pk.right=true;const line=[pk.right&&!note?'spot on':'',...Object.keys(TAP).map(k=>pk[k]?(k==='size'&&!/flat|overhead/.test(pk[k])?pk[k]+' high':pk[k]):''),note].filter(Boolean).join(', ');
+  if(!Object.hasOwn(NAMES,b)||ft==null||score==null)return json({error:'beach'},400);if(!line)return json({error:'note'},400);
   // five an hour from one connection, sixty a day in all. The address itself is never kept
   const day=new Date().toISOString().slice(0,10),ip=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(day+env.OWNER+(req.headers.get('cf-connecting-ip')||''))))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
   const a=await get(env,'c:'+ip,0),d=await get(env,'d:'+day,0);if(a>=5||d>=60)return json({error:'busy'},429);
   await put(env,'c:'+ip,a+1,{expirationTtl:3600});await put(env,'d:'+day,d+1,{expirationTtl:172800});
-  const {cur}=await spot(env,b),said=ft,see=await readMore(env,note,said),tok=hex(8),L=await get(env,'b:'+b,[]);
+  const {cur}=await spot(env,b),said=ft,see=tapped(await readMore(env,note,said),pk,note,ft,score),tok=hex(8),L=await get(env,'b:'+b,[]);
   // what the plain model said before any of our corrections, so old and new reports compare fairly
   const z={};for(const k of 'bmc'){const v=n(q.shape?.[k],0,1);if(v!=null)z[k]=v}const dl=turn(see.shape,z,cur);
-  const v=n(q.model,1,999)??1;L.push({t:Date.now(),v,id:tok,base:ft/(cur.h*own1),raw:cl(score-cur.s,0,100),seen:see.ft,sr:see.rating,...(see.score!=null?{sc:see.score}:{}),...(Object.keys(dl).length?{d:dl}:{}),note});await history(env,()=>remember(env,{...L.at(-1),beach:b,ft,score,shape:Object.keys(see.shape).length?see.shape:null}));while(L.length>300)L.shift();
+  const v=n(q.model,1,999)??1;L.push({t:Date.now(),v,id:tok,base:ft/(cur.h*own1),raw:cl(score-cur.s,0,100),seen:see.ft,sr:see.rating,...(see.score!=null?{sc:see.score}:{}),...(Object.keys(dl).length?{d:dl}:{}),note:line});await history(env,()=>remember(env,{...L.at(-1),beach:b,ft,score,shape:Object.keys(see.shape).length?see.shape:null}));while(L.length>300)L.shift();
   const none=see.ft==null&&!see.rating&&!Object.keys(dl).length,S=none?[]:suggest(cur,L.filter(r=>(r.v||1)===v));await put(env,'b:'+b,L);await put(env,'p:'+tok,{b,S,st:'open',t:Date.now(),ft,score,z},{expirationTtl:15552000});
   const facts=String(q.facts||'').replace(/[^\x09\x0a\x20-\x7e–’°]/g,'').slice(0,2600);
-  await mail(env,`${NAMES[b]}: ${note.slice(0,60)}${note.length>60?'...':''} [${tok}]`,[`Someone at ${NAMES[b]} wrote:`,'',...note.split('\n').map(x=>'  '+x),'',
+  await mail(env,`${NAMES[b]}: ${line.slice(0,60)}${line.length>60?'...':''} [${tok}]`,[`Someone at ${NAMES[b]} wrote:`,'',...line.split('\n').map(x=>'  '+x),'',
     `I read that as: ${see.ft==null?'no height given':`about ${+see.ft.toFixed(1)} ft`}, ${see.score!=null?`${see.score} of 100`:see.rating||'no rating given'}${Object.keys(see.shape).length?`, ${saw(see.shape)}`:''}.`,`The forecast said: ${ft.toFixed(1)} ft, ${word(score)} (${Math.round(score)} of 100).`,'',
     ...(S.length?['SUGGESTED CHANGE',...S.map(say),'','Reply "yes" to apply '+(S.length>1?'all of it, "yes 1" or "yes 2" for just one':'it')+', or "no" to skip it and leave this report out.',HOW,'Nothing changes until you reply.']:['No change suggested. '+(none?'I could not get a height, a rating or a shape out of the words.':'The forecast is already close, or there is too little to go on.'),'Reply "no" to leave this report out.',HOW]),'',
     '--- everything the model knew ---',facts].join('\n'));
-  return json({ok:true})}
+  // what we made of it, so their own page can show it straight away. Nobody else's page changes
+  return json({ok:true,saw:{ft:see.ft,sc:see.score??(see.rating&&see.rating!==word(score)?MID[see.rating]:null),d:dl,cap:see.score==null&&!see.rating?CAP(see.shape.m?.at):null}})}
 
 // ---------- replies ----------
 export const top=t=>{const o=[];for(const l of t.replace(/\r/g,'').split('\n')){if(/^\s*>|^On .{5,200}(wrote:)?\s*$|^-{2,}\s*(original|forwarded)|^_{5,}|^From: |^Sent from /i.test(l))break;o.push(l)}return o.join('\n').trim()};
