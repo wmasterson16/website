@@ -486,7 +486,10 @@ const dots=()=>$('dots').innerHTML=secs.map(q=>`<a href="#${q.id}" aria-label="$
 const mark=()=>{let j=0;secs.forEach((q,i)=>{if(q.getBoundingClientRect().top<H*.5)j=i});[...$('dots').children].forEach((a,i)=>a.classList.toggle('on',i===j))};addEventListener('scroll',mark,{passive:true});mark();
 addEventListener('pointerdown',e=>{if(calm||e.target.closest('a,button'))return;rip.push([e.clientX,e.clientY,performance.now()]);if(rip.length>4)rip.shift()});
 
-$('ways').innerHTML=`<li><a href="mailto:${ME.email}" title="${ME.email}">email</a></li>`+['LinkedIn','Instagram','Spotify','YouTube','Substack'].filter(k=>ME[k]).map(k=>`<li><a href="${ME[k]}">${k.toLowerCase()}</a></li>`).join('');
+$('ways').innerHTML=`<li><a id="mail" href="mailto:${ME.email}" title="${ME.email}">email</a><span class="vh" id="said" role="status"></span></li>`+['LinkedIn','Instagram','Spotify','YouTube','Substack'].filter(k=>ME[k]).map(k=>`<li><a href="${ME[k]}">${k.toLowerCase()}</a></li>`).join('');
+
+/* email opens a message and copies the address too, for anyone without a mail app. The link keeps its width so nothing beside it moves */
+{const m=$('mail');let t;m.addEventListener('click',()=>{navigator.clipboard?.writeText(ME.email).then(()=>{if(m.textContent==='email')m.w=m.getBoundingClientRect().width;m.textContent='copied';m.style.whiteSpace='nowrap';m.style.width=m.w+'px';$('said').textContent='Email address copied';clearTimeout(t);t=setTimeout(()=>{m.textContent='email';m.style.width='';$('said').textContent=''},1800)}).catch(()=>{})})}
 
 /* ---------- photos: whatever is in the photos folder, scattered down the page. Add ?demo to the address to see it with stand-ins ---------- */
 const show=$('show');
