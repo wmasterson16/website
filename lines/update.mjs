@@ -6,3 +6,5 @@ import {readFile,writeFile} from 'node:fs/promises';import {pull} from './feed.j
 const old=JSON.parse(await readFile('data.json','utf8').catch(()=>'{}')),d=await pull(old,true);
 if(!d){console.error('every source failed, keeping the old data');process.exit(1)}
 await writeFile('data.json',JSON.stringify(d));console.log('updated',d.at);
+/* a small copy of what the page says right now, for the history. Never lets a problem here stop the forecast */
+try{const n=await (await import('./snap.mjs')).run(d);await writeFile('now.json',JSON.stringify(n));console.log('now.json',n.rows.length,'rows')}catch(e){console.log('snapshot:',e.message)}
