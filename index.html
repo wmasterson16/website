@@ -477,7 +477,7 @@ const dots=()=>$('dots').innerHTML=secs.map(q=>`<a href="#${q.id}" aria-label="$
 const mark=()=>{let j=0;secs.forEach((q,i)=>{if(q.getBoundingClientRect().top<H*.5)j=i});[...$('dots').children].forEach((a,i)=>a.classList.toggle('on',i===j))};addEventListener('scroll',mark,{passive:true});mark();
 addEventListener('pointerdown',e=>{if(calm||e.target.closest('a,button'))return;rip.push([e.clientX,e.clientY,performance.now()]);if(rip.length>4)rip.shift()});
 
-$('ways').innerHTML=`<li><a href="mailto:${ME.email}">${ME.email}</a></li>`+['LinkedIn','Instagram','Spotify','YouTube','Substack'].filter(k=>ME[k]).map(k=>`<li><a href="${ME[k]}">${k.toLowerCase()}</a></li>`).join('');
+$('ways').innerHTML=`<li><a href="mailto:${ME.email}" title="${ME.email}">email</a></li>`+['LinkedIn','Instagram','Spotify','YouTube','Substack'].filter(k=>ME[k]).map(k=>`<li><a href="${ME[k]}">${k.toLowerCase()}</a></li>`).join('');
 
 /* ---------- photos: whatever is in the photos folder, scattered down the page. Add ?demo to the address to see it with stand-ins ---------- */
 const show=$('show');
