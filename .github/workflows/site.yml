@@ -26,6 +26,9 @@ jobs:
       - name: get fresh NOAA data
         run: node update.mjs || echo "NOAA did not answer, keeping the last data"
         working-directory: lines
+      - name: get fresh ski reports and mountain weather
+        run: node update.mjs || echo "the mountains did not answer, keeping the last data"
+        working-directory: powder
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
