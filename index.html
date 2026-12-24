@@ -284,14 +284,14 @@ const fig=()=>sm_?{x:W*.5,y:H*.345,r:Math.min(W*.44,H*.22)}:{x:W*.71,y:H*.52,r:M
 let CELL,ST=[],mpin=[0,0],cells=[],nodes=[],ringR=()=>0;
 /* ---------- kelp. x: where it is rooted, h: how tall, w: how wide, d: how near (0 far, 1 close), l: which way it leans, t: how it is turned ---------- */
 const mixc=(a,b,t)=>a.map((v,i)=>lp(v,b[i],t)),WATER=[241,239,231];
-const forest=F=>{const S=mk(),n=sm_?21:24;S.n=n;
+const forest=F=>{const S=mk(),n=sm_?21:24,free=sm_?0:Math.min(.7,words(h1).right/W+.115);S.n=n; /* the forest starts well clear of the name */
  S.b=(sm_?[[.18,.5,.12,.1,.06,2.2],[.95,.62,.14,.22,-.1,.4],[.52,.55,.17,.5,.02,3.6],[.84,.45,.21,1,-.14,1.2]]
   :[[.56,.66,.046,.04,.08,2.4],[.915,.88,.05,.12,-.05,.6],[.7,.95,.064,.34,.02,3.7],[.86,.76,.076,.62,-.12,1.6],[.63,.74,.086,1,.12,5.1]])
- .map(([x,h,w,d,l,t],i)=>({x:x*W,h:h*H,w:w*W*.5,d,l,t,s:i*1.7,c:Array.from({length:6},(_,j)=>mixc(ramp(lp(.86,.2,j/5)),WATER,(1-d)*.62))}));
+ .map(([x,h,w,d,l,t],i)=>({x:(sm_?x:lp(free,.915,(x-.56)/.355))*W,h:h*H,w:w*W*.5,d,l,t,s:i*1.7,c:Array.from({length:6},(_,j)=>mixc(ramp(lp(.86,.2,j/5)),WATER,(1-d)*.62))}));
  for(let i=0;i<L;i++){const b=S.b[i/n|0];S.c[i]=b?b.c[3]:TN;S.a[i]=b?lp(.6,.95,b.d):0;S.w[i]=b?lp(.65,1,b.d):.5}
  S.q=new Float32Array(L*K*2);S.bg=[243,240,232];S.glow=[[205,222,232],[240,228,204]];S.at=F;S.kelp=1;kelp(S,2);S.p.set(S.q);return S};
-const kelp=(S,T)=>{const {n,q}=S,tk=T*.6,amp=(calm?.8:1)*Math.min(.34,.13+SWELL.h*.09);
- for(let j=0;j<S.b.length;j++){const b=S.b[j],wv=b.x/(W*1.5);let x=b.x,y=H+36;const ds=(b.h+36)/(K-1),nr=lp(17,25,b.d)*(sm_?.8:1);
+const kelp=(S,T)=>{const {n,q}=S,tk=T*.6,reach=(calm?.8:1)*Math.min(.34,.13+SWELL.h*.09);
+ for(let j=0;j<S.b.length;j++){const b=S.b[j],wv=b.x/(W*1.5);const amp=reach*(sm_?1:Math.min(1,W/H/1.8)*(j?1:.62));let x=b.x,y=H+36;const ds=(b.h+36)/(K-1),nr=lp(17,25,b.d)*(sm_?.8:1);
   for(let k=0;k<K;k++){const s=k/(K-1),
     /* the surge runs up the blade; the loose end trails behind and swings the furthest */
     a=b.l+amp*Math.pow(s,.8)*(1+.7*s)*Math.sin(TAU*(PH-wv-s*.42))+amp*.4*s*Math.sin(TAU*(PH2-wv*1.6-s*.7)+b.s)+.42*Math.sin(s*4.2+b.t+T*.07)*Math.pow(s,.8),
@@ -498,7 +498,7 @@ const hang=list=>{if(!list.length)return;ALL=list;$('play').hidden=$('albums').h
 const standIns=()=>[[3,2],[4,5],[16,9],[1,1],[2,3],[3,2],[4,3],[4,5],[21,9],[3,4]].map(([a,b],i)=>{const w=a*400,h=b*400,c=k=>`rgb(${ramp(((i*.37+k)%1)).map(Math.round)})`;return {w,h,album:i<6?'One':'Two',src:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><linearGradient id="g" x2=".6" y2="1"><stop stop-color="${c(.1)}"/><stop offset="1" stop-color="${c(.5)}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`)}});
 if(new URLSearchParams(location.search).has('demo'))setTimeout(()=>hang(standIns()));else fetch('/photos/list.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(hang).catch(()=>{});
 
-layout();pick();document.fonts?.ready.then(()=>{rocks();dirty=true});const ro=new ResizeObserver(layout);ro.observe(document.body);addEventListener('resize',layout);
+layout();pick();document.fonts?.ready.then(()=>{W=0;layout()});const ro=new ResizeObserver(layout);ro.observe(document.body);addEventListener('resize',layout);
 requestAnimationFrame(loop);
 }
 </script>
