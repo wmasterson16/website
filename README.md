@@ -1,5 +1,5 @@
 # wilmasterson.com
-`index.html` is the portfolio. Each project is a folder: `lines`, `photo-visualizer`, `key-lab`, `family-tree`, `outbreak`. `surf` and `luh-viz` only forward to the new names.
+`index.html` is the portfolio. Each project is a folder: `lines`, `beat-fingerprint`, `depth`, `photo-visualizer`, `key-lab`, `family-tree`, `outbreak`. `surf` and `luh-viz` only forward to the new names.
 Edit a file here and the site updates itself in about a minute. The surf report refreshes every hour.
 If the surf report stops updating (GitHub pauses scheduled jobs after 60 quiet days), open Actions, pick "refresh and publish" and enable it again.
 
@@ -11,5 +11,7 @@ To see the layout with stand-in photos, open wilmasterson.com/?demo
 Counted by Cloudflare Web Analytics (Cloudflare dashboard, Analytics, Web analytics). `stats.mjs` adds the counter to every page each time the site publishes, new projects included. The family tree is left out.
 
 ## Credits
+
+depth: [Depth Anything V2 Small](https://huggingface.co/onnx-community/depth-anything-v2-small), Apache 2.0, run in the browser with transformers.js. Photos stay on the visitor's device.
 
 key lab piano: [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, CC BY 3.0. Shortened and compressed.

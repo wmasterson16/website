@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wil Masterson</title>
-<meta name="description" content="Wil Masterson works with data and makes things in Portland, Maine: a surf report, a photo visualizer, an ear trainer and more.">
+<meta name="description" content="Wil Masterson works with data and makes things in Portland, Maine: a surf report, visualizers, an ear trainer and more.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/tab.js" defer></script>
@@ -75,7 +75,7 @@ p{margin:0}a{color:inherit}
 .s .big{font-size:clamp(22px,2vw,30px);line-height:1.32}
 .meta{color:var(--soft);font-size:16px}
 .go{align-self:flex-start;font-size:21px;padding:8px 0 3px;text-decoration:none;border-bottom:1.5px solid var(--ink);transition:color .25s,border-color .25s}
-.two{display:flex;gap:30px}
+.two{display:flex;flex-wrap:wrap;gap:8px 30px}
 .more a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;transition:color .25s}.more a:hover{color:var(--pink)}
 .go:hover{color:var(--pink);border-color:var(--pink)}
 @media(max-width:760px){
@@ -109,10 +109,10 @@ p{margin:0}a{color:inherit}
   <p class="two"><a class="go" href="/lines/">Open lines v2</a><a class="go" href="/lines-classic/">v1</a></p>
 </div></section>
 
-<section class="s" id="photo" data-s="photo visualizer"><div>
-  <h2>photo visualizer</h2>
+<section class="s" id="visualizers" data-s="visualizers"><div>
+  <h2>visualizers</h2>
   <p class="big">My music needed something to look at.</p>
-  <a class="go" href="/photo-visualizer/">Open photo visualizer</a>
+  <p class="two"><a class="go" href="/beat-fingerprint/">Beat fingerprint</a><a class="go" href="/depth/">Depth</a><a class="go" href="/photo-visualizer/">Photo visualizer</a></p>
 </div></section>
 
 <section class="s" id="keylab" data-s="key lab"><div>
@@ -342,9 +342,14 @@ const build=()=>{const F=fig();ST=[];seed=7;
  ST.push(forest(F));
  /* 1 Maine */
  ST.push(maine(F));
- /* 2 photo visualizer: a beat */
- {const S=mk(),env=Array.from({length:40},()=>.12+Math.pow(rnd(),2.6));S.ex=new Float32Array(L*K);for(let i=0;i<L;i++){const p=[],hot=i%30===7,off=rnd()*TAU/K,base=F.r*(.3+.05*rnd());for(let k=0;k<K;k++){const th=k/(K-1)*TAU-Math.PI/2,q=(k%(K-1))/(K-1)*40,e=lp(env[q|0],env[(q|0)+1&&((q|0)+1)%40],q%1),sp=hot?e*(.45+.25*Math.sin(k*1.9)):Math.pow(rnd(),7)*e*1.5,s=k===K-1?0:sp,r=base+F.r*.92*s;S.ex[i*K+k]=s;p.push(F.x+Math.cos(th+off)*r,F.y+Math.sin(th+off)*r)}p[2*K-2]=p[0];p[2*K-1]=p[1];put(S,i,p,hot?PK:i%3?CN:i%2?PW:BR,hot?2.4:.7,hot?1:i%3?.3:.6)}
-  S.bg=[240,235,224];S.glow=[SAND,LP];S.at=F;S.beat=1;ST.push(S)}
+ /* 2 visualizers: something alive. Each line leaves one of a few hearts, crosses the body and opens into a petal past the skin.
+    pulse() is the beat; it starts in the middle and reaches the petals a moment later. The other drawings keep their own random numbers. */
+ {const s0=seed,S=mk(),R=F.r*(sm_?.67:.80),IN=K*.56|0;S.R=R;S.tip=[];S.hub=Array.from({length:13},(_,i)=>{const a=i*2.39996+.6,r=i?Math.sqrt(i/13)*.80:.06;return [Math.cos(a)*r,Math.sin(a)*r,i?.022+.030*Math.pow(rnd(),1.6):.062]});
+  for(let i=0;i<L;i++){const th=(i+.5*rnd())/L*TAU,ex=Math.cos(th)*.93,ey=Math.sin(th)*.93,h=S.hub[(i*5+(rnd()*4|0))%13],bd=(rnd()<.5?-1:1)*(.16+.30*rnd()),cx=(h[0]+ex)/2-(ey-h[1])*bd,cy=(h[1]+ey)/2+(ex-h[0])*bd,p=[],
+    len=.10+.34*Math.pow(rnd(),2.1),wd=len*(.16+.16*rnd()),ta=th+(rnd()-.5)*.5,tc=Math.cos(ta),ts=Math.sin(ta);
+   for(let k=0;k<K;k++){let x,y;if(k<IN){const t=k/(IN-1),u=1-t;x=u*u*h[0]+2*u*t*cx+t*t*ex;y=u*u*h[1]+2*u*t*cy+t*t*ey}else{const t=(k-IN+1)/(K-IN),o=Math.sin(Math.PI*t),l=len*(1-Math.abs(2*t-1)**1.7),q=wd*Math.sin(TAU*t);x=ex+tc*l-ts*q;y=ey+ts*l+tc*q}p.push(F.x+x*R,F.y+y*R)}
+   S.tip.push(IN+((K-IN)>>1)-1);const c=ramp(.5-.46*Math.cos(th+.6));put(S,i,p,i%17===5?PK:c,i%17===5?1.35:.95,i%17===5?.95:.72)}
+  S.bg=[240,235,224];S.glow=[SAND,LP];S.at=F;S.alive=1;ST.push(S);seed=s0;for(let n=40+L*2+(L-Math.ceil((L-7)/30))*K;n--;)rnd()}
  /* 3 photos: every line gathers into one or two loose strokes */
  {const S=mk();place();strays(S);S.bg=[243,240,232];S.glow=[LB,SAND];S.at=F;S.pics=1;ST.push(S)}
  /* 4 circle of fifths */
@@ -364,7 +369,7 @@ const build=()=>{const F=fig();ST=[];seed=7;
   S.row=new Float32Array(K*2);S.bg=[228,234,236];S.glow=[LB,LP];S.at=F;S.surf=1;ST.push(S)}
  /* 9 lines classic: swell seen straight on, through a round window */
  {const S=mk(),R=F.r*.98;for(let i=0;i<L;i++){const z=lp(-.99,.99,i/(L-1)),w=Math.sqrt(1-z*z)*R,p=[];for(let k=0;k<K;k++)p.push(F.x+lp(-w,w,k/(K-1)),F.y+z*R);S.o[i]=z;put(S,i,p,ramp(.5+z*.5),1,.8)}S.bg=[236,234,226];S.glow=[LP,LB];S.at=F;S.old=1;ST.push(S)}
- CELL=ST[5];const at={top:0,about:1,life:6,projects:8,photo:2,keylab:4,photos:3,outbreak:5,other:9,contact:7};ST=secs.map(q=>ST[at[q.id]])
+ CELL=ST[5];const at={top:0,about:1,life:6,projects:8,visualizers:2,keylab:4,photos:3,outbreak:5,other:9,contact:7};ST=secs.map(q=>ST[at[q.id]])
 };
 
 /* ---------- drawing ---------- */
@@ -385,8 +390,10 @@ const surfRow=(S,i,T)=>{const z=S.o[i],w=Math.sqrt(1-z*z),R=S.R,o=i*K*2;
    c=.5+.5*Math.cos(ph),pk=lp(1.25,3.1,shoal),h=Math.pow(c,pk)*lp(.09,.36,shoal)*set*rim*R,chop=(Math.sin(x*19+z*7-T*1.7)+Math.sin(z*23-x*9+T*1.3))*.0035*R*rim,
    lean=-Math.sin(ph)*c*lp(.02,.075,shoal)*rim*R;
   S.row[2*k]=S.p[o+2*k]-lean*.8;S.row[2*k+1]=S.p[o+2*k+1]-h-chop}};
+/* a slow kick pattern: 92 a minute, some hits softer, one missing */
+const pulse=t=>{if(calm)return .3;const b=t/.652,n=Math.floor(b),f=b-n,v=[1,.35,.75,0,.9,.55,.7,.25][((n%8)+8)%8];return v*sm(cl(f*9))*Math.exp(-f*3.6)};
 const mod=(S,i,k,x,y,T,o)=>{ /* what each arrangement does while it sits there */
- if(S.beat){const b=T/.6,n=b|0,ph=b-n,hit=[1.15,.55,.85,.6,1.05,.7,.95,.5][n%8],off=[0,.4,0,.25,0,.5,.3,.45][n%8],pl=calm?.8:.34+hit*Math.min(1,ph*14)*Math.exp(-ph*4.4)+(ph>.5?off*Math.min(1,(ph-.5)*14)*Math.exp(-(ph-.5)*6):0),e=S.ex[i*K+k],q=(.42+.95*e*pl*1.1)/(.42+.95*e);x=S.at.x+(x-S.at.x)*q;y=S.at.y+(y-S.at.y)*q}
+ if(S.alive){const dx=x-S.at.x,dy=y-S.at.y,d=Math.hypot(dx,dy)/S.R,e=pulse(T-d*.30),out=cl((d-.86)/.3),q=.94+.018*Math.sin(T*.9-d*2)+e*(.105-.03*d+.10*out),a=.045*Math.sin(T*.34-d*2.6)+out*.07*Math.sin(T*1.1+i*.5-d*2),c=Math.cos(a)*q,n=Math.sin(a)*q;x=S.at.x+dx*c-dy*n;y=S.at.y+dx*n+dy*c}
  else if(S.surf){if(!k)surfRow(S,i,T);x=S.row[2*k];y=S.row[2*k+1]}
  else if(S.sea){const u=S.o[i],a=(4+u*26)*(.7+wind/22);y+=Math.sin(x*.0062/(.5+u)+T*(.5+wind*.02)+u*7)*a+Math.sin(x*.0137/(.5+u)-T*.7+u*13)*a*.35}
  else if(S.old){const R=S.at.r*.98,u=(x-S.at.x)/R,z=S.o[i],rim=sm(cl((1-u*u-z*z)*2.2));y-=rim*R*.085*(.55+.45*Math.sin(u*2.3-T*.28+z*2.4))*(Math.sin(u*9.5-T*1.15+z*5)+.35*Math.sin(u*17-T*1.7-z*8))}
@@ -422,7 +429,7 @@ const frame=now=>{dip();const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y
   const kk=S.fifth&&!mo?S.key[i]:-1;if(kk>=0&&kk===beatKey){w=2.6;a=1}
   if(S.rings&&!inLife&&S.year[i]===active&&!mo){w=3.4;a=1;c1=PW}
   if(S.kelp&&i%S.n===0&&i<S.n*S.b.length&&e<.5)blade(S,i/S.n|0,bg,1-cl(e*2.6));
-  if(a<.02)continue;const sf=S.surf||S.map?1-cl(e*4):(N.surf||N.map)&&mo?cl(e*4-3):0,D=sf>0?new Path2D():g;g.beginPath();let ux=0,uy=0;const hard=(S.beat&&e<.6)||(N.beat&&e>.4)||(S.map&&M[1]>.3),o=i*K*2,sw=mo&&!ti?Math.sin(Math.PI*e)*Math.min(60,W*.05):0;
+  if(a<.02)continue;const sf=S.surf||S.map?1-cl(e*4):(N.surf||N.map)&&mo?cl(e*4-3):0,D=sf>0?new Path2D():g;g.beginPath();let ux=0,uy=0;const hard=(S.map&&M[1]>.3),o=i*K*2,sw=mo&&!ti?Math.sin(Math.PI*e)*Math.min(60,W*.05):0;
   for(let k=0;k<K;k++){mod(S,i,k,S.p[o+2*k],S.p[o+2*k+1],T,A);let x=A[0],y=A[1];if(e>0){mod(N,i,k,N.p[o+2*k],N.p[o+2*k+1],T,B);x=lp(x,B[0],e);y=lp(y,B[1],e);if(sw){const n=k*.11+i*.21;x+=Math.sin(n+T*.6)*sw;y+=Math.cos(n*1.3)*sw}}
    for(const q of rip){const rx=x-q[0],ry=y-q[1],d=Math.hypot(rx,ry)||1,ag=(now-q[2])/1500,w=(d-ag*W*.75)/70;if(w>-3&&w<3){const am=Math.exp(-w*w)*30*(1-ag);x+=rx/d*am;y+=ry/d*am}}
    const dx=x-mx,dy=y-my,d2=dx*dx+dy*dy;if(d2<19600){const d=Math.sqrt(d2)||1,q=1-d/140;x+=dx/d*q*q*34;y+=dy/d*q*q*34}
@@ -435,6 +442,8 @@ const frame=now=>{dip();const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y
  if((h=here('map'))>0){const [x,y]=mpin;for(let q=0;q<3;q++){const r=((T*.45+q/3)%1);g.globalAlpha=h*(1-r)*.9;g.strokeStyle=`rgb(${PK})`;g.lineWidth=2;g.beginPath();g.arc(x,y,6+r*34,0,TAU);g.stroke()}g.globalAlpha=h;g.fillStyle=`rgb(${PK})`;g.beginPath();g.arc(x,y,6,0,TAU);g.fill();g.globalAlpha=h;g.strokeStyle=`rgb(${BR})`;g.lineWidth=1.2;const lx=x+(sm_?48:80),ly=y+(sm_?8:26);g.beginPath();g.moveTo(x+6,y+2);g.lineTo(lx-6,ly-5);g.stroke();label('portland',lx,ly,h,sm_?16:21)}
  h=here('pics');if(sm_&&N.pics&&!S.pics)h=cl((h-.6)/.4);five.style.visibility=h>0?'visible':'hidden';if(h>0){five.on=1;[...five.children].forEach((b,i)=>{const o=1-(1-cl(h*2-i*.32))**3;sway(i,T);b.style.opacity=cl(o*1.6);b.style.transform=`translate3d(${SX.toFixed(2)}px,${(SY+(1-o)*H*.32).toFixed(2)}px,0) scale(${(.9+.1*o).toFixed(3)})`})}else if(five.on&&!mo){five.on=0;fresh()}
  if((h=here('fifth'))>0){g.textAlign='center';for(const n of nodes){const on=nodes[beatKey]===n,r=S.at?fig().r:0;g.globalAlpha=h;g.fillStyle=on?`rgb(${PK})`:`rgb(${bg})`;g.strokeStyle=`rgb(${BR})`;g.lineWidth=1.4;g.beginPath();g.arc(n.x,n.y,on?9:5,0,TAU);g.fill();g.stroke();label(n.n,n.x+Math.cos(n.a)*r*.2,n.y+Math.sin(n.a)*r*.2+6,h,sm_?15:19)}g.textAlign='left'}
+ if((h=here('alive'))>0){const q=S.alive?S:N,R=q.R,o=[0,0];for(let i=0;i<L;i++){const j=2*(i*K+q.tip[i]);mod(q,i,q.tip[i],q.p[j],q.p[j+1],T,o);const e=pulse(T-.36);g.globalAlpha=h*.95;g.fillStyle=`rgb(${q.c[i].map(Math.round)})`;g.beginPath();g.arc(o[0],o[1],R*(.0075+.006*e)*(i%17===5?1.7:1),0,TAU);g.fill()}
+  q.hub.forEach((b,i)=>{mod(q,0,0,q.at.x+b[0]*R,q.at.y+b[1]*R,T,o);const e=pulse(T-Math.hypot(b[0],b[1])*.30);g.globalAlpha=h;g.fillStyle=`rgb(${i%4?BR:PK})`;g.beginPath();g.arc(o[0],o[1],R*b[2]*(1+.45*e),0,TAU);g.fill()});g.globalAlpha=1}
  if((h=here('cell'))>0){for(let i=0;i<L;i++){const c=cells[i],v=inf[i],r=CELL.g;g.globalAlpha=h*.9;g.fillStyle=`rgb(${BL.map((q,j)=>lp(q,PK[j],v)|0)})`;g.beginPath();g.arc(c.x+Math.cos(c.q)*r*.1,c.y+Math.sin(c.q)*r*.1,r*(.09+.05*v),0,TAU);g.fill();if(v>.5)for(let q=0;q<4;q++){const a=c.q+q*1.7+T*.9,s=r*.27;g.beginPath();g.arc(c.x+Math.cos(a)*s,c.y+Math.sin(a)*s,r*.04,0,TAU);g.fill()}}g.globalAlpha=1}
  if((h=here('rings'))>0){const F=fig(),a=-.62,yv=inLife?Math.min(grow,ENDS[chap]):active,r=ringR(yv,a),x=F.x+Math.cos(a)*r,y=F.y+Math.sin(a)*r,R=F.r*(sm_?1.03:1.08),ex=F.x+Math.cos(a)*R,ey=F.y+Math.sin(a)*R;g.globalAlpha=h;g.strokeStyle=`rgb(${PW})`;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();g.fillStyle=`rgb(${PW})`;g.beginPath();g.arc(x,y,5,0,TAU);g.fill();if(inLife){g.strokeStyle=`rgb(${BR})`;g.globalAlpha=h*.55;g.lineWidth=1;g.beginPath();g.moveTo(F.x,F.y);g.lineTo(x,y);g.stroke();g.globalAlpha=h;g.fillStyle=`rgb(${BR})`;for(let q=0;q<chap;q++){const rr=ringR(ENDS[q],a);g.beginPath();g.arc(F.x+Math.cos(a)*rr,F.y+Math.sin(a)*rr,3,0,TAU);g.fill()}}g.textAlign='right';label(TAGS[chap],Math.min(W-(sm_?12:52),ex+(sm_?20:46)),ey-9,h,sm_?17:24);g.textAlign='left'}
  g.restore();
