@@ -51,7 +51,7 @@ function text(w,B,t){const s=overall(B),R=m.rep,W=$('when');
   $('l1').textContent=l1;$('l2').textContent=l2;$('l3').textContent=l3;
   /* top right: the word, the temperature, then only what decides a ski day */
   const f=windChill(w.T,w.W);$('w0').textContent=`${rate(score)} ski day`;$('w1').innerHTML=`<small>summit</small> ${Math.round(w.T)}°`;let snow24=0;for(let j=Math.max(0,Math.floor(i)-23);j<=i;j++)snow24+=m.wx.S[j]||0;
-  $('w2').innerHTML=[['feels like',Math.round(f)+'°'],['base',Math.round(w.B)+'°'],[`gusts<span>, ${from(w.D)}</span>`,Math.round(w.G)+' mph'],['new snow',inch(isNow()?R.snow.d1:snow24)+' in'],...(R.base?[['base depth',R.base+' in']]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');$('wx').hidden=false;
+  $('w2').innerHTML=[['feels like',Math.round(f)+'°'],['base',Math.round(w.B)+'°'],[`gusts<span>, ${from(w.D)}</span>`,Math.round(w.G)+' mph'],['new snow',inch(isNow()?R.snow.d1:snow24)+' in'],...(+R.base>0?[['base depth',R.base+' in']]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');$('wx').hidden=false;
   const pow=m.trails.some(x=>x.o&&kind(trailSnow(m,x,B))==='powder');if(pow!==hasPow){hasPow=pow;if(!pow&&only.snow==='powder')only.snow=null;keys()}
   S.show(x=>(!only.level||x.d===only.level)&&(!only.snow||x.o&&kind(trailSnow(m,x,B))===only.snow));
   $('slide').value=i-now;$('slide').setAttribute('aria-valuetext',`${wd(t)} ${h1(t)}, ${rate(score)}`)}
