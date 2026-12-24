@@ -259,7 +259,7 @@ const sway=(a,T)=>{const m=calm?0:sm_?2.5:5,f=a*2.4;SX=m*Math.sin(T*.42+f);SY=m*
 
 /* ---------- the title: fine lines lying on the water, moved by the real swell off Portland. Each line drifts the way the swell is going.
    When a wave passes under them they crowd together at its crest and open up behind it, the way anything floating does.
-   A second swell crosses underneath. The name, the menu, the sun and the buoy reading are rocks: see round() ---------- */
+   A second swell crosses underneath. The name rests on open water and leaves the sea alone; the lines fade out before they reach it. The menu, the sun and the buoy reading are rocks: see round() ---------- */
 const h1=document.querySelector('.hero h1');let PH=.4,PH2=.1;const NAV=[...document.querySelectorAll('.top nav a')].slice(0,3);
 /* the rocks: centre x, centre y, half width, half height. Name and note sit on the page; menu and sun stay on the screen */
 const OFF=[-9999,-9999,1,1],ROCK={name:OFF,nav:OFF,sun:OFF,note:OFF,hv:0,y:0};
@@ -270,44 +270,48 @@ const rocks=()=>{h1.style.transform='';const b=words(h1),fs=parseFloat(getComput
  const q=words($('buoy'));ROCK.note=q.width>4?[q.left+q.width/2,q.top+scrollY+q.height/2,q.width/2+18,q.height/2+9]:OFF};
 /* the same thing for lines drawn point by point: move a point out so it goes around a rock */
 const AT=[0,0],around=(x,y,k)=>{const dx=x-k[0],dy=y-k[1],s=Math.pow(Math.pow(Math.abs(dx)/k[2],2.6)+Math.pow(Math.abs(dy)/k[3],2.6),1/2.6);if(s>4){AT[0]=x;AT[1]=y;return}const q=Math.max(s,.02);let v=Math.max(1.001,q);for(let i=0;i<5;i++)v-=(v-v**-3-q)/(1+3*v**-4);const z=v/q;AT[0]=k[0]+dx*z;AT[1]=k[1]+dy*z};const SWELL={h:.6,p:9,d:129,h2:0,p2:0,d2:0};
+/* the hand trails a little behind the pointer, and keeps some of its speed */
+const HAND={x:-999,y:-999,vx:0,vy:0,s:0,t:0},hand=()=>{const n=performance.now(),dt=Math.min(.05,(n-HAND.t)/1e3)||.016;HAND.t=n;if(mx<-900){HAND.x+=(-999-HAND.x)*.03;HAND.s*=.95;HAND.vx*=.93;HAND.vy*=.93;return}if(HAND.x<-900){HAND.x=mx;HAND.y=my}
+ const k=1-Math.exp(-dt*7),dx=(mx-HAND.x)*k,dy=(my-HAND.y)*k;HAND.x+=dx;HAND.y+=dy;const f=1-Math.exp(-dt*3.2),cap=v=>Math.max(-70,Math.min(70,v));HAND.vx+=(cap(dx/dt*.11)-HAND.vx)*f;HAND.vy+=(cap(dy/dt*.11)-HAND.vy)*f;HAND.s+=(Math.min(1,Math.hypot(dx,dy)/dt/500)-HAND.s)*(1-Math.exp(-dt*(Math.hypot(dx,dy)/dt>60?6:1.1)))};
 const SEA=(()=>{const c=document.createElement('canvas'),G=c.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});if(!G)return null;
  const FS=`#version 300 es
-precision highp float;out vec4 o;uniform vec2 res,dir,dir2,org,size,fo,fs,mouse;uniform float px,m,al,lam,lam2,ph,ph2,sy,st,rip,two,T,n,far;uniform vec4 rk[4];uniform float hv;uniform sampler2D land;uniform vec3 deep,tide,bark,wood,sage,rust;
+precision highp float;out vec4 o;uniform vec2 res,dir,dir2,org,size,fo,fs,mouse;uniform float px,m,al,lam,lam2,ph,ph2,sy,st,rip,two,T,n,far;uniform vec4 rk[4];uniform float hv,edge,stir,bend;uniform vec2 pull;uniform sampler2D land;uniform vec3 deep,tide,bark,wood,sage,rust;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float sn(vec2 p){return(vn(p)+vn(mat2(.8,.6,-.6,.8)*p*1.13+17.3)+vn(mat2(.28,.96,-.96,.28)*p*.91+41.7))/3.;}
 float coast(vec2 q){vec2 a=fo+fs*.02,b=fo+fs*.98,c=clamp(q,a,b);return texture(land,(c-fo)/fs).r+length(q-c);}
 /* a rock. The water is stretched so that its whole outline is one single point of the sea: a line can pass to either side, but none can cross it or run underneath */
 float ro(vec2 w,vec2 R){w=abs(w)/R;return pow(pow(w.x,2.6)+pow(w.y,2.6),1./2.6);}
 vec2 round_(vec2 p,vec4 k,float grow,float far_){vec2 w=p-k.xy;float q=max(ro(w,k.zw+grow),1.);return k.xy+w*(1.-pow(q,-far_));}
 void main(){vec2 s=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)*px,p=s+vec2(0.,sy),q=p,cr=vec2(-dir.y,dir.x);float calm=1.-m,clear=1.;
- for(int i=0;i<4;i++){float g=i==1?hv*5.:0.;clear*=smoothstep(1.,1.+3./rk[i].w,ro(p-rk[i].xy,rk[i].zw+g));q=round_(q,rk[i],g,i==0?2.:4.);}
+ for(int i=1;i<4;i++){float g=i==1?hv*5.:0.;clear*=smoothstep(1.,1.+3./rk[i].w,ro(p-rk[i].xy,rk[i].zw+g));q=round_(q,rk[i],g,4.);}
  vec2 s1=q-vec2(0.,sy),w0=p-rk[0].xy;
- /* what the rocks do to the water around them: rings go out from each as it bobs, and the name leaves calmer, slowly turning water behind it */
- float dd=(ro(w0,rk[0].zw)-1.)*rk[0].w,dn=(ro(p-rk[1].xy,rk[1].zw)-1.)*rk[1].w,L0=length(rk[0].zw*cr),down=dot(w0,dir);
- float near=exp(-max(dd,0.)/130.)*calm,lee=exp(-pow(dot(w0,cr)/L0,2.))*smoothstep(0.,60.,down)*exp(-max(down,0.)/330.)*calm;
- float ring=(sin(6.2832*(dd/74.-ph*2.))*7.*near*(1.-lee)+sin(6.2832*(dn/40.-ph*(2.+2.*hv)))*(2.4+6.*hv)*exp(-max(dn,0.)/70.))*calm;
- /* lines part around the pointer, like everywhere else on the site */
- vec2 e=s-mouse;float ed=length(e);if(ed<170.)q-=e/max(ed,1.)*pow(1.-ed/170.,2.)*38.*calm*smoothstep(0.,70.,dd)*smoothstep(0.,60.,dn);
+ /* open water under the name: nothing at all behind the letters, then the lines come up softly */
+ {float o=ro(w0,rk[0].zw);clear*=mix(pow(smoothstep(1.,1.+edge/rk[0].w,o),1.4),1.,smoothstep(.72,1.,m));}
+ float dn=(ro(p-rk[1].xy,rk[1].zw)-1.)*rk[1].w,ring=sin(6.2832*(dn/40.-ph*(2.+2.*hv)))*(2.4+6.*hv)*exp(-max(dn,0.)/70.)*calm;
+ /* the pointer is a hand in the water: lines part around it, get dragged along when it moves, and settle in rings when it stops */
+ vec2 e=s-mouse;float ed=length(e),near=exp(-ed*ed/42000.)*calm*smoothstep(0.,60.,dn);
+ q-=e/sqrt(ed*ed+3600.)*near*62.;q-=pull*exp(-ed*ed/52000.)*calm;q+=e/max(ed,1.)*sin(ed/17.-T*5.)*stir*7.*exp(-ed/150.)*smoothstep(0.,40.,ed)*calm;
  /* the crossing swell nudges everything sideways first */
- vec2 q0=q;if(two>0.)for(int i=0;i<3;i++){float a=6.2832*(dot(q,dir2)/lam2-ph2);q=q0-dir2*sin(a)*lam2*.062*two*(.35+.65*vn(vec2(dot(q0,vec2(-dir2.y,dir2.x))/210.,dot(q0,dir2)/420.-T*.05)));}
- {float u=T*.16;vec2 z=q/120.-dir*u*.6;float n0=vn(z),nx=vn(z+vec2(.06,0.)),ny=vn(z+vec2(0.,.06));q+=vec2(ny-n0,n0-nx)/.06*mix(5.,26.,lee)*calm;}
- vec4 v=vec4(ring,max(dd,0.),1.-.65*lee,0.);float along=dot(q,cr),f=(dot(q,dir)+v.r+26.*(vn(q/330.+7.)-.5))/lam-ph,id=mod(floor(f),70.);
+ vec2 q0=q;if(two>0.)for(int i=0;i<3;i++){float a=6.2832*(dot(q,dir2)/lam2-ph2);q=q0-dir2*sin(a)*lam2*.062*two*(.35+.65*sn(vec2(dot(q0,vec2(-dir2.y,dir2.x))/300.,dot(q0,dir2)/520.-T*.04)));}
+ float along=dot(q,cr),f=(dot(q,dir)+ring+bend*(sn(q/380.+vec2(7.,T*.012))-.5))/lam-ph,id=mod(floor(f),70.);
  /* how steep this wave is here: some are bigger, and each one swells and fades along its length */
- float set=.62+.38*sin(id*.8976+1.),a=clamp(.86*mix(.42,1.,vn(vec2(along/290.+id*5.7,id*1.3)))*set*mix(.35,1.,v.b)+.06,0.,.88),w=f;
+ float set=.62+.38*sin(id*.8976+1.),a=clamp(.74*mix(.45,1.,vn(vec2(along/420.+id*5.7,id*1.3)))*set+.05,0.,.78),w=f;
  
  float lo=floor(f),hi=lo+1.;for(int i=0;i<4;i++){w=(lo+hi)*.5;if(w+a*sin(6.2832*w)/6.2832>f)hi=w;else lo=w;}w=(lo+hi)*.5;for(int i=0;i<4;i++){float t=6.2832*w;w=clamp(w-(w+a*sin(t)/6.2832-f)/(1.+a*cos(t)),lo,hi);}
- float crest=.5-.5*cos(6.2832*w),bunch=crest*a/.86,N0=(w+ph)*n-ph*6.5;
+ float crest=.5-.5*cos(6.2832*w),bunch=crest*a/.78,N0=(w+ph)*n-ph*6.5;
  float D=coast(s1),N=mix(N0,D/(2.6*st)-ph,m),g=max(fwidth(N),1e-5);
  /* where lines crowd, every other one fades away, so they always read as lines */
  float lod=max(0.,log2(g/px*3.5))*calm,l0=exp2(floor(lod)),fr=smoothstep(.15,.85,fract(lod));N/=l0;g/=l0;float kk=floor(N+.5),k=kk*l0,dp=abs(N-kk)/g*px,den=g/px,odd=mod(kk,2.)>.5?1.-fr:1.;
- /* sand by the name, driftwood in the shallows, then lighter and lighter water with real blue in the crests. A warm line now and then */
- float t=clamp(v.g/far+.34*(vn(q/230.+T*.03)-.5),0.,1.);vec3 c=mix(bark,wood,smoothstep(.0,.2,t));c=mix(c,sage,smoothstep(.14,.36,t));c=mix(c,tide,smoothstep(.34,.8,t));
- c=mix(c,deep,bunch*.8*smoothstep(.04,.3,t));if(mod(k,11.)==4.)c=mix(c,rust,.8*calm*(1.-smoothstep(.2,.34,den)));
- float wd=mix(mix(.75,1.75,bunch),1.,m),ln=1.-smoothstep(wd*.5-.35*px,wd*.5+.75*px,dp),fade=max(0.,1.-D/(2.6*st)/mix(40.,rip,m));
- float A=clear*mix(.4+.6*bunch,.74*fade,m)*(1.-smoothstep(.3,.75,m)*step(D,0.));ln*=odd;{float de=abs(mod(N+1.,2.)-1.)/g*px;ln=max(ln,1.-smoothstep(wd*.5-.35*px,wd*.5+.75*px,de));}ln=mix(ln,wd*den,smoothstep(.28,.55,den)*m);
+ /* warm by the name, cooler and bluer the farther out you go, drifting slowly. A crest is the same colour, only deeper */
+ float t=clamp(max(ro(w0,rk[0].zw)-1.,0.)*rk[0].w/far*.82+.62*(sn(q/460.+vec2(3.,T*.014))-.5)+.05,0.,1.);
+ vec3 c=mix(bark,wood,smoothstep(.0,.2,t));c=mix(c,sage,smoothstep(.17,.42,t));c=mix(c,tide,smoothstep(.38,.7,t));c=mix(c,deep,smoothstep(.66,1.,t));
+ c=mix(c,mix(rust,deep,smoothstep(.16,.36,t)),bunch*.75);
+ float wd=mix(mix(.9,1.9,bunch)*mix(.45,1.,clear),1.,m),ln=1.-smoothstep(wd*.5-.35*px,wd*.5+.75*px,dp),fade=max(0.,1.-D/(2.6*st)/mix(40.,rip,m));
+ float A=clear*mix(.62+.38*bunch,.74*fade,m)*(1.-smoothstep(.3,.75,m)*step(D,0.));ln*=odd;{float de=abs(mod(N+1.,2.)-1.)/g*px;ln=max(ln,1.-smoothstep(wd*.5-.35*px,wd*.5+.75*px,de));}ln=mix(ln,wd*den,smoothstep(.28,.55,den)*m);
  vec4 col=vec4(mix(c,mix(deep,tide,.75),m),1.)*ln*A;
  /* and under each crest, a breath of colour */
- float wash=bunch*bunch*.15*calm*calm*smoothstep(0.,90.,v.g)*clear;col=col+vec4(mix(tide,sage,.18),1.)*wash*(1.-col.a);
+ float wash=bunch*bunch*.15*calm*calm*clear;col=col+vec4(mix(tide,sage,.18),1.)*wash*(1.-col.a);
  o=col*al;}`;
  const sh=(t,x)=>{const q=G.createShader(t);G.shaderSource(q,x);G.compileShader(q);if(!G.getShaderParameter(q,G.COMPILE_STATUS))throw G.getShaderInfoLog(q);return q},P=G.createProgram();
  try{G.attachShader(P,sh(G.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));G.attachShader(P,sh(G.FRAGMENT_SHADER,FS));G.linkProgram(P);if(!G.getProgramParameter(P,G.LINK_STATUS))throw G.getProgramInfoLog(P)}catch(e){console.warn('title sea off',e);return null}
@@ -316,10 +320,10 @@ void main(){vec2 s=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)*px,p=s+vec2(0.,sy),
  const blur=(d,w,h,n)=>{for(;n--;){const c=d.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;d[i]=(c[i]*4+(c[i-1]+c[i+1]+c[i-w]+c[i+w])*2+c[i-w-1]+c[i-w+1]+c[i+w-1]+c[i+w+1])/16}}return d},head=d=>{const a=(d+180)*Math.PI/180;return[Math.sin(a),-Math.cos(a)]};
  return{land(f,st){const d=new Float32Array(f.w*f.h);for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++)d[y*f.w+x]=f.d[Math.max(1,Math.min(f.h-2,y))*f.w+Math.max(1,Math.min(f.w-2,x))];load(1,f.w,f.h,G.R16F,G.RED,blur(d,f.w,f.h,3));LAND={x:f.X-f.s*.5,y:f.Y-f.s*.5,w:f.w*f.s,h:f.h*f.s,st}},get ok(){return !lost},get field(){return F_},
   coast(){const S=SWELL,D=head(S.d);F_={dir:D,lam:(36+6*S.p)*(sm_?.82:1),dir2:head(S.d2),lam2:(36+6*S.p2)*(sm_?.82:1)};rocks()},
-  draw(T,m,al,sy){if(!LAND||!F_)return;const dp=Math.min(2,devicePixelRatio||1)*q,w=Math.round(W*dp),h=Math.round(H*dp),f=F_;if(c.width!==w||c.height!==h){c.width=w;c.height=h}G.viewport(0,0,w,h);
+  draw(T,m,al,sy){if(!LAND||!F_)return;hand();const dp=Math.min(2,devicePixelRatio||1)*q,w=Math.round(W*dp),h=Math.round(H*dp),f=F_;if(c.width!==w||c.height!==h){c.width=w;c.height=h}G.viewport(0,0,w,h);
    for(const [k,v] of [['px',W/w],['m',m],['al',al],['lam',f.lam*(sm_?1.7:2.4)],['lam2',f.lam2*(sm_?1.5:2)],['ph',PH],['ph2',PH2],['sy',sy],['st',LAND.st],['rip',RIP],['two',SWELL.h2?Math.min(1,.45+SWELL.h2*.4):0],['T',T],['n',Math.round(f.lam*(sm_?1.7:2.4)/(sm_?10.5:13))],['far',Math.max(H*.62,W*.36)]])G.uniform1f(u(k),v);
-   for(const [k,a,b] of [['res',w,h],['dir',...f.dir],['dir2',...f.dir2],['fo',LAND.x,LAND.y],['fs',LAND.w,LAND.h],['mouse',mx,my]])G.uniform2f(u(k),a,b);
-   G.uniform4fv(u('rk[0]'),[...ROCK.name,ROCK.nav[0],ROCK.nav[1]+sy,ROCK.nav[2],ROCK.nav[3],ROCK.sun[0],ROCK.sun[1]+sy,ROCK.sun[2],ROCK.sun[3],...ROCK.note]);G.uniform1f(u('hv'),ROCK.hv);G.uniform1i(u('land'),1);G.uniform3fv(u('deep'),n3(rgb('#2b7fae')));G.uniform3fv(u('tide'),n3(rgb('#6fabc9')));for(const [k,v] of [['bark',rgb('#a8764c')],['wood',rgb('#cda679')],['sage',rgb('#8fbccd')],['rust',rgb('#b9814f')]])G.uniform3fv(u(k),n3(v));
+   for(const [k,a,b] of [['res',w,h],['dir',...f.dir],['dir2',...f.dir2],['fo',LAND.x,LAND.y],['fs',LAND.w,LAND.h],['mouse',HAND.x,HAND.y]])G.uniform2f(u(k),a,b);
+   G.uniform4fv(u('rk[0]'),[...ROCK.name,ROCK.nav[0],ROCK.nav[1]+sy,ROCK.nav[2],ROCK.nav[3],ROCK.sun[0],ROCK.sun[1]+sy,ROCK.sun[2],ROCK.sun[3],...ROCK.note]);G.uniform1f(u('hv'),ROCK.hv);G.uniform1f(u('edge'),sm_?70:130);G.uniform1f(u('bend'),sm_?90:190);G.uniform1f(u('stir'),HAND.s);G.uniform2f(u('pull'),HAND.vx,HAND.vy);G.uniform1i(u('land'),1);G.uniform3fv(u('deep'),n3(rgb('#2b7fae')));G.uniform3fv(u('tide'),n3(rgb('#6fabc9')));for(const [k,v] of [['bark',rgb('#a8764c')],['wood',rgb('#cda679')],['sage',rgb('#8fbccd')],['rust',rgb('#a06a3e')]])G.uniform3fv(u(k),n3(v));
    G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT);G.drawArrays(G.TRIANGLES,0,3);g.drawImage(c,0,0,W,H);
    /* if a device can't keep up, draw a little softer */
    const now=performance.now(),dt=now-seen;seen=now;if(dt<400&&!calm){slow=slow*.95+dt*.05;if(slow>27&&q>.55){q=Math.max(.55,q*.85);slow=16}}}}})();
@@ -420,7 +424,7 @@ const frame=now=>{dip();const T=calm?2.05:(now-t0)/1000,sy=frame.y=calm||frame.y
  document.documentElement.classList.toggle('atsea',!!wet&&m<.45);
  ROCK.hv+=((NAV.some(e=>e.matches(':hover,:focus-visible'))?1:0)-ROCK.hv)*.07;
  /* the name floats: it rises and tips a little as each wave goes by */
- if(wet&&!calm&&sy<H*1.1&&ROCK.y){const b=Math.min(5,2.2+SWELL.h*1.1)*Math.sin(TAU*PH),t=.28*Math.sin(TAU*PH-1.1);h1.style.transform=`translate3d(0,${b.toFixed(2)}px,0) rotate(${t.toFixed(3)}deg)`;ROCK.name[1]=ROCK.y+b}
+
  if(wet&&swap<1){g.restore();SEA.draw(T,m,(1-swap)*(calm?1:sm(cl(T/1.4))),sy);const v=(1-swap)*sm(cl((m-.4)/.45));if(v>0){const p=ST[1].p;g.beginPath();for(let q=0;q<K;q++)g[q?'lineTo':'moveTo'](p[2*q],p[2*q+1]);g.globalAlpha=v;g.strokeStyle=`rgb(${BR})`;g.lineWidth=2.2;g.lineJoin='round';g.stroke();g.globalAlpha=1}g.save();g.translate(zx,zy);g.scale(zm,zm);g.translate(-zx,-zy)}
  for(let i=0;i<L;i++){const e=zo?1:mo?sm(cl(f*1.55-(i/L)*.55)):0;let a=Math.min(1,lp(S.a[i]*(S.rings?ringA(S,i):1),N.a[i]*(N.rings?ringA(N,i):1),e)),w=lp(S.w[i],N.w[i],e),c1=S.c[i],c2=N.c[i];
   if(zo)a*=wet?Math.max(swap,i&&!(N.rip[i]>=0)?sm(cl((m-.55)/.45)):0):swap;{const R=zo?N:S;if(R.map&&R.rip[i]>=0&&(zo||e<1))a*=lp(Math.max(0,1-(R.rip[i]+ripT(T))/RIP),1,zo?0:e)}
