@@ -2,7 +2,7 @@ import {SPOTS,FEED} from './spots.js?v=15';
 import * as M from './surf.js?v=32';
 import {Sea,rgb,mix,css,paper} from './sea.js?v=32';
 import {pull} from './feed.js?v=11';
-import {stage,skyAt,shapeOf} from './stage.js?v=34';
+import {stage,skyAt,shapeOf} from './stage.js?v=35';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
@@ -81,7 +81,7 @@ function paint(){
 const HOUR=1.35;
 const aheadOf=s=>sec=>{const a=F_[s.id],x=cl(t+(acc+sec)/HOUR,0,N-1),i=Math.floor(x),f=x-i,p=a[i],q=a[Math.min(N-1,i+1)];return{ft:p.h.ft*(1-f)+q.h.ft*f,color:M.COLOR[a[t].word]}};
 let slow;
-function setPlay(on){playing=on;acc=0;for(const b of document.querySelectorAll('.pl')){b.setAttribute('aria-label',on?'Pause':'Play');b.title=on?'Pause':'Play';b.classList.toggle('on',on)}if(on&&t>=N-1)t=nowI();
+function setPlay(on){playing=on;acc=0;document.documentElement.toggleAttribute('data-roll',on);for(const b of document.querySelectorAll('.pl')){b.setAttribute('aria-label',on?'Pause':'Play');b.title=on?'Pause':'Play';b.classList.toggle('on',on)}if(on&&t>=N-1)t=nowI();
   aim();clearInterval(slow);if(on&&still)slow=setInterval(tickPlay,HOUR*1e3);paint()}
 function aim(){for(const r of rows)r.sea.ahead=playing?aheadOf(r.s):null}
 function tickPlay(){setT(t>=N-1?nowI():t+1)} // at the end of the week it starts over, until someone stops it
@@ -140,8 +140,8 @@ const key=()=>{$('key').innerHTML='<b>rating</b>'+Object.entries(M.COLOR).map(([
 const MODES=['light','dark','auto'];let mode=store.get('mode','auto'),dark=null;if(!MODES.includes(mode))mode='auto';
 const FACE={light:'<circle cx="13" cy="10" r="3.6"/><path d="M13 2.200V4M13 16V17.800M5.200 10H7M19 10H20.800M7.500 4.500L8.800 5.800M17.200 14.200L18.500 15.500M7.500 15.500L8.800 14.200M17.200 5.800L18.500 4.500"/>',dark:'<path d="M14.500 2.600A7.600 7.600 0 1 0 20.600 13.200 8 8 0 0 1 14.500 2.600Z"/>',auto:'<circle cx="13" cy="10" r="7"/><path d="M13 3A7 7 0 0 1 13 17Z" style="fill:var(--ink)"/>'},SAY={light:'Light',dark:'Dark',auto:'Dynamic, follows the sun'};
 function night(){if(mode!=='auto')return mode==='dark';if(!D)return document.documentElement.hasAttribute('data-dark');const s=lead(),at=t===nowI()&&!mine?Date.now()/1e3:T0+t*3600,[u,d]=M.sun(s.lat,s.lon,at);return at<u-1800||at>d+1800}
-// a timelapse keeps the look it started with, so the page never flashes from night to day under the waves
-function dress(){const n=night();if(n===dark||playing&&mode==='auto'&&dark!=null)return;dark=n;M.theme(dark);paper(M.INK.bg,M.INK.ink);document.documentElement.toggleAttribute('data-dark',dark);key();if(D)buoy()}
+// in a timelapse the sun comes up and goes down too. data-roll slows the change to about two hours of forecast, so it drifts like dawn instead of flashing
+function dress(){const n=night();if(n===dark)return;dark=n;M.theme(dark);paper(M.INK.bg,M.INK.ink);document.documentElement.toggleAttribute('data-dark',dark);key();if(D)buoy()}
 const face=()=>{$('dark').innerHTML=`<svg viewBox="0 0 26 20">${FACE[mode]}</svg>`;$('dark').title=SAY[mode];$('dark').setAttribute('aria-label',`Theme: ${SAY[mode]}`)};
 face();dress();$('dark').onclick=()=>{mode=MODES[(MODES.indexOf(mode)+1)%3];store.set('mode',mode);face();if(D)paint();else dress()};setInterval(()=>D&&mode==='auto'&&paint(),6e4);
 $('back').onclick=()=>{location.hash='top'};
@@ -173,7 +173,7 @@ drag($('chart'),34);addEventListener('hashchange',()=>D&&route());
 $('sub').addEventListener('click',e=>{const l=e.target.closest('[data-at]');if(!l||!D)return;const i=+l.dataset.at;if(top?.at)top.at(i);else setT(i);if(l.getAttribute('href')===location.hash)scrollTo(0,0)});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{flat?.size();rows.forEach(r=>r.sea.size());if(D){buoy();paint()}},120)});
 addEventListener('claude:export',e=>D&&e.detail.setRows('#rows',SPOTS.map(s=>{const a=H_(s);return{spot:s.name,time:wd(a.at)+' '+h1(a.at),surf:M.range(a.h.ft)+' ft',rating:a.word,wind:`${a.w.s} mph ${M.card(a.w.d)}`}})));
-let last=0,vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe($('stage'));
+let last=0,vis=true;new IntersectionObserver(e=>vis=e.at(-1).isIntersecting).observe($('stage'));
 function frame(n){const dt=still?9:Math.min(.05,(n-last)/1e3||.016);last=n;if(D){if(playing){acc+=dt;if(acc>HOUR){acc-=HOUR;tickPlay()}}const T=still?1:n/1e3;if(vis&&flat?.cur){flat.step(dt);flat.draw(T)}for(const r of rows)if(r.s!==open&&r.sea.seen&&r.sea.cur){r.sea.step(dt);r.sea.draw(T)}}if(!still)requestAnimationFrame(frame)}
 const learned=fetch(API+'tuning',{signal:AbortSignal.timeout?.(2500)}).then(r=>r.ok?r.json():null).catch(()=>null),data=await(await fetch('data.json')).json();{const x=(await learned)?.beaches||{};for(const s of SPOTS){const v=x[s.id];if(v){fix[s.id]={h:cl(+v.h||1,.6,1.6),s:cl(+v.s||0,-20,20)};for(const k of 'bmcp')fix[s.id][k]=cl(+v[k]||0,-1,1)}}}await document.fonts?.load('16px Jost').catch(()=>{});
 top=stage({spots:()=>{const l=spots();return open&&!l.includes(open)?[...l,open]:l.length?l:[SPOTS[0]]},spot:lead,hour:H_,week:s=>F_[s.id],N:()=>N,T0:()=>T0,t:()=>t,setT,nowI,best:bestAt,pick:id=>{pickd=SPOTS.find(s=>s.id===id);if(open)location.hash=id;else paint()},play:setPlay,playing:()=>playing,part:()=>playing?cl(acc/HOUR,0,1):0,mine:()=>mine,setMine:m=>{mine=m;paint()},wind:windWord,source:()=>{const b=D.buoys?.['44007'];return `NOAA${b?.t?` buoy ${hm(b.t)}`:''}${D.at?.waves?`${b?.t?', ':' '}forecast ${hm(D.at.waves)}`:''}`},sky:(s,real)=>{const at=real?Date.now()/1e3:T0+t*3600,w=windAt(s.zone,at);return skyAt(at,M.sun(s.lat,s.lon,at),w.c,M.INK.dark)},wd:x=>low(wd(x)),h1,hN});
