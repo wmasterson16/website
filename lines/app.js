@@ -2,7 +2,7 @@ import {SPOTS,FEED} from './spots.js?v=15';
 import * as M from './surf.js?v=32';
 import {Sea,rgb,mix,css,paper} from './sea.js?v=32';
 import {pull} from './feed.js?v=11';
-import {stage,skyAt,shapeOf} from './stage.js?v=35';
+import {stage,skyAt,shapeOf} from './stage.js?v=36';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
@@ -10,16 +10,24 @@ const F=o=>{const f=new Intl.DateTimeFormat('en-US',{timeZone:TZ,...o});return t
 const wd=F({weekday:'short'}),wl=F({weekday:'long'}),hr=F({hour:'numeric'}),hm=F({hour:'numeric',minute:'2-digit'}),hN=F({hour:'numeric',hourCycle:'h23'}),low=s=>s.toLowerCase();
 const h1=t=>low(hr(t)).replace(' ',''),ink=w=>['good','fair','flat',M.INK.dark&&'great'].includes(w)?M.INK.chip:'#fff';
 // corrections that came out of reports from the beach, each one approved by hand: h scales the height, s shifts the score. MODEL.md has the whole story
-const API='https://lines-api.wilmasterson.com/';let fix={};const fx=s=>({h:1,s:0,b:0,m:0,c:0,p:0,...fix[s.id]}),MODEL=2; // bump MODEL when the math changes, so old reports stop counting
+const API='https://lines-api.wilmasterson.com/';let fix={};const base=s=>({h:1,s:0,b:0,m:0,c:0,p:0,...fix[s.id]}),MODEL=2; // bump MODEL when the math changes, so old reports stop counting
 let D,T0,N,t=0,easy=null,best=null,open=null,mine=null,F_={},hidden=store.get('hidden',[]),tune=store.get('tune',{}),sort=store.get('sort','north'),playing=false,acc=0,nudge=1,obsT=0;
 const spots=()=>SPOTS.filter(s=>!hidden.includes(s.id));
+// Someone at the beach said what they see. Their own page takes it on right away, and lets go of it over six hours.
+// Everyone else only gets it once it is approved. saw is what they said, my_ is how far that moves each dial
+let saw=store.get('saw',{}),my_={};const HOLD=21600;
+const fx=(s,at)=>{const f=base(s),m=my_[s.id],k=m&&at!=null?Math.max(0,1-Math.abs(at-m.t)/HOLD):0;if(!k)return f;f.h*=m.h**k;f.s+=m.s*k;for(const d in m.d)f[d]=cl(f[d]+m.d[d]*k,-1,1);return f};
+function lean(s){const v=saw[s.id];delete my_[s.id];if(!v)return;if(Date.now()/1e3-v.t>HOLD||v.t<T0-HOLD){delete saw[s.id];store.set('saw',saw);return}
+  const f=base(s),m=my_[s.id]={t:v.t,h:1,s:0,d:{}},i=cl(Math.round((v.t-T0)/3600),0,N-1);for(const k in v.d||{})m.d[k]=v.d[k]-f[k];
+  for(let n=0;n<5;n++){calc(s);const a=F_[s.id][i];if(v.ft!=null)m.h=cl(m.h*cl(Math.max(v.ft,.2)/Math.max(a.h.ft,.1),.3,3),.15,6);const to=v.sc??(v.cap!=null&&a.score>v.cap?v.cap:null);if(to!=null&&n>2)m.s=cl(m.s+to-a.score,-70,70)}calc(s)}
 // ---------- one spot, one hour ----------
 function parts(zone,at){const w=D.waves[zone],x=(at-w.t0)/w.step,n=w.hs.length-1,i=cl(Math.floor(x),0,n-1),f=cl(x-i,0,1);
   const b=at<obsT?nudge:1+(nudge-1)*Math.max(0,1-(at-obsT)/86400),P=k=>w.parts.map(a=>({h:(a[0][k]||0)*b,p:a[1][k],d:a[2][k]})).filter(p=>p.h>0);
   return {A:P(i),B:P(i+1),f,near:P(f<.5?i:i+1),hs:(w.hs[i]*(1-f)+w.hs[i+1]*f)}}
 function windAt(z,at){const w=D.wind[z],i=cl(Math.round((at-w.t0)/3600),0,w.s.length-1),v=k=>{if(!w[k])return null;for(let j=0;j<4;j++){if(w[k][i-j]!=null)return w[k][i-j]}return null};return{s:v('s')??0,g:w.g[i],d:v('d')??0,f:v('f'),c:v('c'),r:v('r')}}
 function tideAt(at){const L=D.tides,i=L.findIndex(x=>x[0]>at);if(i<1)return{ft:5,q:.5,next:null};const a=L[i-1],b=L[i],p=(1-Math.cos(Math.PI*(at-a[0])/(b[0]-a[0])))/2,ft=a[1]+(b[1]-a[1])*p;return{ft,q:cl((ft+.5)/10.5,0,1),next:b,up:b[2]==='H'}}
-function calc(){for(const s of SPOTS){const k=(tune[s.id]||1)*fx(s).h;F_[s.id]=Array.from({length:N},(_,i)=>{const at=T0+i*3600,q=parts(s.zone,at),a=M.surf(s,q.A,k),b=M.surf(s,q.B,k),h={ft:a.ft*(1-q.f)+b.ft*q.f,T:a.T*(1-q.f)+b.T*q.f,sw:M.surf(s,q.near,k).sw},w=windAt(s.zone,at),td=tideAt(at);h.sea=h.ft;h.ft=M.shore(s,h.ft,w,td.q);return{at,h,w,td,hs:q.hs,dl:fx(s),...M.rate(s,h,w,td.q,fx(s).s,fx(s).m)}})}
+function calc(only){if(!only)my_={};for(const s of only?[only]:SPOTS){const own=tune[s.id]||1;F_[s.id]=Array.from({length:N},(_,i)=>{const at=T0+i*3600,f=fx(s,at),k=own*f.h,q=parts(s.zone,at),a=M.surf(s,q.A,k),b=M.surf(s,q.B,k),h={ft:a.ft*(1-q.f)+b.ft*q.f,T:a.T*(1-q.f)+b.T*q.f,sw:M.surf(s,q.near,k).sw},w=windAt(s.zone,at),td=tideAt(at);h.sea=h.ft;h.ft=M.shore(s,h.ft,w,td.q);return{at,h,w,td,hs:q.hs,dl:f,...M.rate(s,h,w,td.q,f.s,f.m)}})}
+  if(only)return;for(const s of SPOTS)if(saw[s.id])lean(s);
   best=easy=null;for(const s of spots()){const a=F_[s.id],w=pickBest(s);if(w.v<0)continue;if(!best||w.v>best.v)best={...w,s};const e=pickBest(s,i=>a[i].h.ft<4.5);if(e.v>=0&&(!easy||e.v>easy.v))easy={...e,s}}}
 // One rule for the best time at a beach, used by the sentence, the best button and the week list, so they always agree:
 // the best three daylight hours in a row, leaning a little toward sooner. Skips official surf warnings and heavy surf unless there is nothing else.
@@ -44,7 +52,7 @@ function warn(){
   const n=nowI();let top=0,ti=0;for(let i=n;i<N;i++){const h=Math.max(...Object.keys(D.waves).map(z=>parts(z,T0+i*3600).hs));if(h>top){top=h;ti=i}}
   const big=[];for(let i=n;i<N;i++)if(spots().some(s=>F_[s.id][i].heavy))big.push(i);
   const now=Date.now()/1e3,al=(D.alerts||[]).filter(a=>a.to>now&&/surf|rip|flood|wind|gale|storm|hurricane|tropical|marine|winter|chill|cold|beach/i.test(a.event)),out=[];
-  if(big.length)out.push(`Heavy surf ${low(wl(T0+big[0]*3600))}${wl(T0+big[0]*3600)===wl(T0+big.at(-1)*3600)?'':' into '+wl(T0+big.at(-1)*3600)}. NOAA has seas peaking near ${Math.round(top*3.28)} ft offshore around ${h1(T0+ti*3600)} ${wl(T0+ti*3600)}. Clean or not, that’s for people who already surf this size. Everyone else, watch from well back of the rocks.`.replace(/surf (\w)/,(m,c)=>'surf '+c.toUpperCase()));
+  if(big.length)out.push(`Heavy surf ${low(wl(T0+big[0]*3600))}${wl(T0+big[0]*3600)===wl(T0+big.at(-1)*3600)?'':' into '+wl(T0+big.at(-1)*3600)}. NOAA has seas peaking near ${Math.round(top*3.28)} ft offshore around ${h1(T0+ti*3600)} ${wl(T0+ti*3600)}.`.replace(/surf (\w)/,(m,c)=>'surf '+c.toUpperCase()));
   if(al.length)out.push(`In effect or coming, from the National Weather Service: ${al.map(a=>`${esc(a.event.toLowerCase())} ${wd(a.from)} ${h1(a.from)} to ${wd(a.to)} ${h1(a.to)}`).join('; ')}.${al.some(a=>/flood/i.test(a.event))?' Heavy rain flushes runoff into the surf, so give river mouths a couple of days after.':''}`);
   $('warn').hidden=!out.length;$('warn').innerHTML=out.map(x=>`<p>${x.replace(/^[^.:]*/,'<b>$&</b>')}</p>`).join('');
 }
@@ -63,10 +71,16 @@ function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRati
 function drag(cv,padL){let on=false;const go=e=>{const r=cv.getBoundingClientRect();setT(Math.round((e.clientX-r.left-padL)/(r.width-padL)*(N-1)))};cv.style.touchAction='pan-y';cv.addEventListener('pointerdown',e=>{on=true;try{cv.setPointerCapture(e.pointerId)}catch{}go(e)});cv.addEventListener('pointermove',e=>on&&go(e));for(const x of['pointerup','pointercancel'])cv.addEventListener(x,()=>on=false)}
 const nights=s=>{const o=[];for(let d=-1;d<9;d++){const a=M.sun(s.lat,s.lon,T0+d*86400),b=M.sun(s.lat,s.lon,T0+(d+1)*86400);o.push(M.INK.dark?a:[a[1],b[0]])}return o};
 const midnights=()=>{const o=[];for(let i=0;i<N;i++)if(+hN(T0+i*3600)%24===0)o.push(i);return o};
+// the green dots on each strip: this beach's best time, the same one the best button goes to, and the blue daylight hours around it.
+// Only ever over good or great. If the best this week is less than that, there is no green
+const blue=p=>p.word==='good'||p.word==='great';
+function zone(s){const w=pickBest(s),a=F_[s.id];if(w.v<0)return null;const ok=i=>{if(i<0||i>=N||!blue(a[i]))return false;const[u,d]=M.sun(s.lat,s.lon,a[i].at);return a[i].at>=u-1200&&a[i].at<=d+1200},m=[w.i,w.i-1,w.i+1].find(ok);if(m==null)return null;
+  let p=m,q=m;while(ok(p-1)&&a[p-1].score>=a[m].score*.85)p--;while(ok(q+1)&&a[q+1].score>=a[m].score*.85)q++;return[p,q]}
 function strip(r){const c=fit(r.strip);if(!c)return;const{g,W,H}=c,a=F_[r.s.id],b=H-20,x=i=>i/(N-1)*W,S=(b-2)/10;
   g.fillStyle=M.INK.ink+'0d';for(const [u,d] of nights(r.s)){const A=cl(x((u-T0)/3600),0,W),B=cl(x((d-T0)/3600),0,W);g.fillRect(A,0,B-A,b)}
-  const st=3,n=Math.floor(W/st);g.lineWidth=1.7;for(let k=0;k<=n;k++){const i=k/n*(N-1),j=Math.floor(i),f=i-j,p=a[j],q=a[Math.min(N-1,j+1)],h=p.h.ft*(1-f)+q.h.ft*f;g.strokeStyle=M.COLOR[p.word];g.beginPath();g.moveTo(k*st+.8,b);g.lineTo(k*st+.8,b-Math.max(1.5,Math.min(10,h)*S));g.stroke();if(p.heavy){g.fillStyle=M.INK.pink;g.fillRect(k*st,0,2,2.5)}}
-  g.fillStyle=M.INK.soft;g.font='14px Jost,sans-serif';g.textAlign='center';const m=midnights(),e=[0,...m,N-1];for(let k=0;k<e.length-1;k++){const w=x(e[k+1])-x(e[k]);if(w<34)continue;let hi=0;for(let i=e[k];i<e[k+1];i++)hi=Math.max(hi,a[i].h.ft);g.fillText(M.range(hi),(x(e[k])+x(e[k+1]))/2,H-4)}
+  const st=3,n=Math.floor(W/st);g.lineWidth=1.7;for(let k=0;k<=n;k++){const i=k/n*(N-1),j=Math.floor(i),f=i-j,p=a[j],q=a[Math.min(N-1,j+1)],h=p.h.ft*(1-f)+q.h.ft*f;g.strokeStyle=M.COLOR[p.word];g.beginPath();g.moveTo(k*st+.8,b);g.lineTo(k*st+.8,b-Math.max(1.5,Math.min(10,h)*S));g.stroke();}
+  const z=zone(r.s);if(z){g.fillStyle=M.INK.dark?'#74d08f':'#2f8f55';for(let k=0;k<=n;k++){const j=Math.floor(k/n*(N-1));if(j>=z[0]&&j<=z[1])g.fillRect(k*st,0,2,3)}}
+  g.fillStyle=M.INK.soft;g.font='14px Jost,sans-serif';g.textAlign='center';const m=midnights(),e=[0,...m,N-1];for(let k=0;k<e.length-1;k++){const w=x(e[k+1])-x(e[k]);if(w<34)continue;g.fillText(low(wd(T0+(e[k]+1)*3600)),(x(e[k])+x(e[k+1]))/2,H-4)}
   g.strokeStyle=M.INK.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(cl(x(t),1,W-1),0);g.lineTo(cl(x(t),1,W-1),b);g.stroke()}
 const blow=(d,c,z=15)=>`<svg width="${z}" height="${z}" viewBox="-10 -10 20 20" style="display:inline-block;vertical-align:-2px" aria-hidden="true"><g transform="rotate(${d})" stroke="${c}" fill="${c}" stroke-width="2"><path d="M0-9V3"/><path d="M0 9L-5 0H5Z" stroke="none"/></g></svg>`;
 const state=(a,s)=>({hol:shapeOf(s,a).hol,ft:a.h.ft,T:a.h.T||8,wind:a.w.s,off:a.off,tide:a.td.ft,color:M.COLOR[a.word]});
@@ -75,6 +89,7 @@ function paint(){
   heading();
   for(const r of rows){if(playing&&!r.sea.seen)continue;const a=H_(r.s),m=a.h.sw[0];r.sea.set(state(a,r.s));r.rt.textContent=a.word;r.rt.style.setProperty('--c',M.COLOR[a.word]);r.rt.style.setProperty('--k',ink(a.word));r.hv.hidden=!a.heavy;
     r.ft.innerHTML=a.h.ft<.5?'flat':`${M.range(a.h.ft)} <small>ft</small>`;r.dt.innerHTML=`${m?`${Math.round(m.p)}s from ${M.card(m.d)}`:'no swell'}<br>${blow(a.w.d,M.INK.soft)} ${M.card(a.w.d)} ${a.w.s}${a.w.g?'–'+a.w.g:''} mph<br>tide ${a.td.ft.toFixed(1)} ft${a.td.up==null?'':a.td.up?' rising':' falling'}`;strip(r)}
+  if(!playing&&!$('tt').value&&$('ts').value!==lead().id&&document.activeElement!==$('ts')){$('ts').value=lead().id;ask()}
   if(top)top.paint();else if(flat){flat.set(state(H_(lead()),lead()));$('nm').textContent=lead().name;$('ds').textContent=`${M.range(H_(lead()).h.ft)} ft`}
   if(open)spot();if(still)frame(0)}
 // ---------- timelapse: one hour of forecast every HOUR seconds ----------
@@ -135,7 +150,7 @@ function ready(d){D=d;const w=D.wind.north;T0=w.t0;N=Math.min(...Object.values(D
   $('sub').innerHTML=best2();picks();places();if(top)top.build();build();warn();buoy();route()}
 function picks(){$('pick').innerHTML=SPOTS.map(s=>`<label><input type="checkbox" id="p-${s.id}" value="${s.id}" ${hidden.includes(s.id)?'':'checked'}>${s.name}</label>`).join('')}
 function route(){const s=SPOTS.find(x=>'#'+x.id===location.hash)||null,ch=s!==open;open=s;if(s)pickd=s;$('one').hidden=!s;under();if(playing)aim();$('buoy').hidden=!D.buoys?.['44007']?.hist?.length;rows.forEach(r=>r.sea.size());paint();if(ch)scrollTo(0,0)}
-const key=()=>{$('key').innerHTML='<b>rating</b>'+Object.entries(M.COLOR).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join('')+'<span style="--c:var(--pink)" class="hk">heavy</span>';};
+const key=()=>{$('key').innerHTML='<b>rating</b>'+Object.entries(M.COLOR).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join('')+`<span style="--c:${M.INK.dark?'#74d08f':'#2f8f55'}" class="hk">best</span>`;};
 // light, dark, or dynamic: dark whenever it is dark out at the hour on screen
 const MODES=['light','dark','auto'];let mode=store.get('mode','auto'),dark=null;if(!MODES.includes(mode))mode='auto';
 const FACE={light:'<circle cx="13" cy="10" r="3.6"/><path d="M13 2.200V4M13 16V17.800M5.200 10H7M19 10H20.800M7.500 4.500L8.800 5.800M17.200 14.200L18.500 15.500M7.500 15.500L8.800 14.200M17.200 5.800L18.500 4.500"/>',dark:'<path d="M14.500 2.600A7.600 7.600 0 1 0 20.600 13.200 8 8 0 0 1 14.500 2.600Z"/>',auto:'<circle cx="13" cy="10" r="7"/><path d="M13 3A7 7 0 0 1 13 17Z" style="fill:var(--ink)"/>'},SAY={light:'Light',dark:'Dark',auto:'Dynamic, follows the sun'};
@@ -153,7 +168,7 @@ document.querySelector('.tune').onclick=e=>{const k=e.target.dataset?.k;if(!k&&e
 // ---------- how close is it? An email to Wil: what someone saw, next to everything the model used for that hour ----------
 // One "name: value" per line, so it reads easily and a script can pull it apart. MODEL.md explains every line. Change the version if the lines change
 const say=$('tell'),REPORT=2;
-const places=()=>{const k=$('ts').value||lead().id;$('ts').innerHTML=SPOTS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');$('ts').value=k};
+const places=()=>{const k=$('ts').value||lead().id;$('ts').innerHTML=SPOTS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');$('ts').value=k;ask()};
 function report(s,note){const now=Date.now()/1e3,i=nowI(),a=F_[s.id][i],z=shapeOf(s,a),n=(v,d=1)=>v==null||!isFinite(v)?'none':(+v).toFixed(d),ago=x=>x?Math.round((now-x)/60)+' min old':'none',wind=w=>`${w.s} gust ${w.g??'none'} from ${w.d}`,back=h=>i>=h?wind(F_[s.id][i-h].w):'none',[u,d]=M.sun(s.lat,s.lon,now);
   const buoy=k=>{const b=D.buoys?.[k];return b?`${n(b.h*3.28)} ft ${b.p??'none'}s from ${b.d??'none'}, water ${b.water==null?'none':n(b.water*1.8+32,0)}, ${ago(b.t)}`:'none'};
   return [...(note?[`they saw: ${note}`,'']:[]),`lines report: ${REPORT}`,`beach: ${s.id}`,`time: ${new Date(now*1e3).toISOString().slice(0,16)}Z`,`local: ${low(wd(now))} ${low(hm(now))}`,
@@ -162,10 +177,24 @@ function report(s,note){const now=Date.now()/1e3,i=nowI(),a=F_[s.id][i],z=shapeO
    `wind: ${wind(a.w)}`,`offshore: ${n(a.off,2)}`,`wind 3h ago: ${back(3)}`,`wind 6h ago: ${back(6)}`,`air: ${a.w.f??'none'}, cloud ${a.w.c??'none'}`,
    `tide: ${n(a.td.ft)} ft ${a.td.up?'rising':'falling'}, ${n(a.td.q,2)} of range`,`shape: hollow ${n(z.hol,2)}, closing ${n(z.shut,2)}, mess ${n(z.dirt,2)}, iribarren ${n(z.xi,2)}`,
    `buoy 44007: ${buoy('44007')}`,`buoy 44098: ${buoy('44098')}`,`buoy nudge: ${n(nudge,3)}`,`own setting: ${n(tune[s.id]||1,2)}`,`our changes: height x${n(fx(s).h,3)}, rating ${n(fx(s).s)}, hollow ${n(fx(s).b,2)}, mush ${n(fx(s).m,2)}, closeouts ${n(fx(s).c,2)}, shoulders ${n(fx(s).p,2)}`,`light: ${now>u&&now<d?'day':'dark'}`,`forecast: waves ${ago(D.at?.waves)}, wind ${ago(D.at?.wind)}`].join('\n')}
-say.onsubmit=async e=>{e.preventDefault();const s=SPOTS.find(x=>x.id===$('ts').value),a=F_[s.id][nowI()],note=$('tt').value.trim(),b=say.querySelector('button'),tell=x=>$('td').textContent=x;
-  if(!note){tell('Write a few words first.');$('tt').focus();return}b.disabled=true;tell('Sending');
-  try{const r=await fetch(API+'report',{method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout?.(12000),body:JSON.stringify({beach:s.id,note,site:$('tx').value,ft:a.h.ft,score:a.score,own:tune[s.id]||1,model:MODEL,shape:(z=>({b:cl(z.hol,0,1),m:cl(z.dirt,0,1),c:cl(z.shut,0,1)}))(shapeOf(s,a)),facts:report(s,'')})});
-    if(r.status===429)tell('That’s plenty for now. Try again in an hour.');else if(!r.ok)throw 0;else{$('tt').value='';tell('Got it, thank you.')}}
+// One line to fill in. Tapping a word just writes it into the line, so what gets sent is always what they can see
+const TAPS=[['spot on',0],['smaller',1],['bigger',1],['cleaner',2],['messier',2]],SPOT=/^\W*spot on\W*$/i;
+const there=()=>SPOTS.find(x=>x.id===$('ts').value),tell=x=>{$('td').textContent=x;$('tw').hidden=!!x};
+$('tw').innerHTML=TAPS.map(([w])=>`<button type="button" class="q">${w}</button>`).join('');
+const words=()=>$('tt').value.split(',').map(x=>x.trim()).filter(Boolean);
+function ask(){const s=there();if(!s||!D)return;const own=!!(saw[s.id]&&my_[s.id]);$('tq1').hidden=own;$('tq2').hidden=!own;const L=words();for(const b of $('tw').children)b.setAttribute('aria-pressed',L.includes(b.textContent))}
+$('tw').onclick=e=>{const w=e.target.closest('button')?.textContent;if(!w)return;const k=TAPS.find(x=>x[0]===w)[1],L=words(),had=L.includes(w),out=L.filter(x=>{const t=TAPS.find(y=>y[0]===x);return!t||(k&&t[1]&&t[1]!==k)});$('tt').value=(had?out:[...out,w]).join(', ');ask()};
+$('tt').oninput=()=>{tell('');ask()};$('tz').onclick=()=>{delete saw[there().id];store.set('saw',saw);again();ask()};
+$('ts').onchange=()=>{tell('');ask()};
+const again=()=>{calc();$('sub').innerHTML=best2();build();warn();paint();if(top?.paint)top.paint()};
+say.onsubmit=async e=>{e.preventDefault();const s=there(),note=$('tt').value.trim(),b=$('tb'),right=SPOT.test(note);
+  if(!note){$('tt').focus();return}b.disabled=true;
+  const i=nowI(),a=F_[s.id][i],z=shapeOf(s,a);
+  try{const r=await fetch(API+'report',{method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout?.(12000),body:JSON.stringify({beach:s.id,note,site:$('tx').value,ft:a.h.ft,score:a.score,own:tune[s.id]||1,model:MODEL,shape:{b:cl(z.hol,0,1),m:cl(z.dirt,0,1),c:cl(z.shut,0,1)},facts:report(s,'')})});
+    if(r.status===429)tell('That’s plenty for now. Try again in an hour.');else if(!r.ok)throw 0;else{const y=(await r.json().catch(()=>({}))).saw;$('tt').value='';
+      if(y&&(y.ft!=null||y.sc!=null||Object.keys(y.d||{}).length)&&!right){tell('');saw[s.id]={t:T0+i*3600,ft:y.ft,sc:y.sc,cap:y.cap,d:y.d||{}};store.set('saw',saw);
+        if(mine)$('mode').querySelector('[data-m=cast]').click();if(open&&open!==s)location.hash=s.id;else pickd=s;setPlay(false);t=nowI();again();ask();scrollTo({top:0,behavior:still?'auto':'smooth'})}
+      else{ask();tell(right?'Good to know, thank you.':'Got it, thank you.')}}}
   catch{const q=x=>encodeURIComponent(x).replace(/%(2C|3A|2F|3B|40)/g,decodeURIComponent),now=Date.now()/1e3; // no service: their own email app does the job
     location.href=`mailto:hello@wilmasterson.com?subject=${q(`lines report: ${s.name}, ${low(wd(now))} ${low(hm(now)).replace(' ','')}`)}&body=${q(report(s,note))}`;tell('Your email should be open and filled in. Just hit send.')}b.disabled=false};
 drag($('chart'),34);addEventListener('hashchange',()=>D&&route());
@@ -176,7 +205,7 @@ addEventListener('claude:export',e=>D&&e.detail.setRows('#rows',SPOTS.map(s=>{co
 let last=0,vis=true;new IntersectionObserver(e=>vis=e.at(-1).isIntersecting).observe($('stage'));
 function frame(n){const dt=still?9:Math.min(.05,(n-last)/1e3||.016);last=n;if(D){if(playing){acc+=dt;if(acc>HOUR){acc-=HOUR;tickPlay()}}const T=still?1:n/1e3;if(vis&&flat?.cur){flat.step(dt);flat.draw(T)}for(const r of rows)if(r.s!==open&&r.sea.seen&&r.sea.cur){r.sea.step(dt);r.sea.draw(T)}}if(!still)requestAnimationFrame(frame)}
 const learned=fetch(API+'tuning',{signal:AbortSignal.timeout?.(2500)}).then(r=>r.ok?r.json():null).catch(()=>null),data=await(await fetch('data.json')).json();{const x=(await learned)?.beaches||{};for(const s of SPOTS){const v=x[s.id];if(v){fix[s.id]={h:cl(+v.h||1,.6,1.6),s:cl(+v.s||0,-20,20)};for(const k of 'bmcp')fix[s.id][k]=cl(+v[k]||0,-1,1)}}}await document.fonts?.load('16px Jost').catch(()=>{});
-top=stage({spots:()=>{const l=spots();return open&&!l.includes(open)?[...l,open]:l.length?l:[SPOTS[0]]},spot:lead,hour:H_,week:s=>F_[s.id],N:()=>N,T0:()=>T0,t:()=>t,setT,nowI,best:bestAt,pick:id=>{pickd=SPOTS.find(s=>s.id===id);if(open)location.hash=id;else paint()},play:setPlay,playing:()=>playing,part:()=>playing?cl(acc/HOUR,0,1):0,mine:()=>mine,setMine:m=>{mine=m;paint()},wind:windWord,source:()=>{const b=D.buoys?.['44007'];return `NOAA${b?.t?` buoy ${hm(b.t)}`:''}${D.at?.waves?`${b?.t?', ':' '}forecast ${hm(D.at.waves)}`:''}`},sky:(s,real)=>{const at=real?Date.now()/1e3:T0+t*3600,w=windAt(s.zone,at);return skyAt(at,M.sun(s.lat,s.lon,at),w.c,M.INK.dark)},wd:x=>low(wd(x)),h1,hN});
+top=stage({spots:()=>{const l=spots();return open&&!l.includes(open)?[...l,open]:l.length?l:[SPOTS[0]]},spot:lead,hour:H_,week:s=>F_[s.id],N:()=>N,T0:()=>T0,t:()=>t,setT,nowI,best:bestAt,pick:id=>{pickd=SPOTS.find(s=>s.id===id);if(open)location.hash=id;else paint()},play:setPlay,playing:()=>playing,part:()=>playing?cl(acc/HOUR,0,1):0,mine:()=>mine,yours:(s,i)=>{const m=my_[s.id];return!!m&&Math.abs(T0+i*3600-m.t)<HOLD},setMine:m=>{mine=m;paint()},wind:windWord,source:()=>{const b=D.buoys?.['44007'];return `NOAA${b?.t?` buoy ${hm(b.t)}`:''}${D.at?.waves?`${b?.t?', ':' '}forecast ${hm(D.at.waves)}`:''}`},sky:(s,real)=>{const at=real?Date.now()/1e3:T0+t*3600,w=windAt(s.zone,at);return skyAt(at,M.sun(s.lat,s.lon,at),w.c,M.INK.dark)},wd:x=>low(wd(x)),h1,hN});
 // no 3D on this machine: the flat drawing takes its place
 if(!top){$('stage').classList.add('flat');flat=new Sea($('gl2'),{rows:24,n:180,big:true,seed:3})}
 ready(data);frame(0);

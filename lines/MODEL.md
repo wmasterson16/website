@@ -1,10 +1,10 @@
 # How lines gets better
 
-Every time someone presses **enhance model**, Wil gets an email with what they saw, everything the model believed about that beach at that moment, and one suggested change. **Nothing changes until Wil replies yes.**
+Every time someone presses **enhance**, Wil gets an email with what they saw, everything the model believed about that beach at that moment, and one suggested change. **Nothing changes until Wil replies yes.**
 
 ## The loop
 
-1. Someone at the beach picks the spot, writes what they see and presses enhance model.
+1. Under the best bet, someone at the beach writes what they see on one line, or taps a word (spot on, smaller, bigger, cleaner, messier) to write it for them, and presses enhance. Their own page changes right away and fades back over six hours. Nobody else's does.
 2. The service reads a height, a rating and a shape (hollow, mushy, closing out, fast or slow) out of their words, compares them with the forecast, and emails Wil a suggestion worked out from every report that beach has had.
 3. Wil replies to that email:
    - **yes** applies it. "yes 1" applies only the first line
@@ -108,3 +108,8 @@ In this order, because the early ones need the fewest reports.
 ## Privacy
 
 This repository is public. Names, email addresses and photos stay in the inbox. Only the numbers and the seen_ columns go in the table. The service keeps the words and numbers of each report, never who sent it.
+
+## The history
+Every hour `update.mjs` writes `now.json` (made by `snap.mjs`): what the page says at every beach now, and 1, 3 and 5 days out. At ten to every hour the service saves it to a small free database (Cloudflare D1, `lines-history`, bound as `DB`), next to what people reported. `/lines/score/` shows how often the two agree. Close enough is within half a foot under 3 ft and within a foot above.
+
+`snap.mjs` repeats the maths in `app.js`. If you change one, change the other, then run `node snap.test.mjs`.
