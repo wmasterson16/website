@@ -1,0 +1,25 @@
+import W,{hourly} from'./src/index.js';import{grade,near}from'./src/history.js';import assert from'assert';import fs from'fs';import{DatabaseSync}from'node:sqlite';
+// D1 is SQLite, so the real SQL runs here
+const db=new DatabaseSync(':memory:');let calls=0;const DB={prepare(q){const st=db.prepare(q),mk=b=>({bind:(...x)=>mk(x),run:async()=>{calls++;return st.run(...b)},all:async()=>{calls++;return{results:st.all(...b)}}});return mk([])}};
+const kv=new Map(),sent=[],env={DB,OWNER:'owner@example.com',FROM:'lines@wilmasterson.com',LINES:{get:async k=>kv.has(k)?JSON.parse(kv.get(k)):null,put:async(k,v)=>void kv.set(k,v)},EMAIL:{send:async m=>{sent.push(m);return{messageId:'1'}}}};
+const U='https://lines-api.wilmasterson.com/',post=(b,ip,e=env)=>W.fetch(new Request(U+'report',{method:'POST',headers:{origin:'https://wilmasterson.com','cf-connecting-ip':ip},body:JSON.stringify(b)}),e),score=async()=>(await W.fetch(new Request(U+'score'),env)).json();
+let snap=JSON.parse(fs.readFileSync('/tmp/now.json','utf8'));const h=Math.round(Date.now()/36e5)*3600,d=h-snap.rows[0][1];snap.rows.forEach(r=>r[1]+=d);snap.made=Math.round(Date.now()/1e3);const real=fetch;globalThis.fetch=async u=>new Response(JSON.stringify(snap));
+assert.equal((await score()).hours,0);
+kv.set('b:longsands',JSON.stringify([{t:Date.now()-9e6,v:1,id:'old1',base:2.2,raw:30,seen:1.5,sr:null,note:'Choppy1.5 ft'},{t:1,id:'old2',base:2,raw:1,note:'test',no:1}]));
+await hourly(env);let s=await score();console.log(JSON.stringify(s));assert.equal(s.hours,3);assert.equal(s.score.longsands.reports,1);assert.equal(db.prepare('select count(*) n from hours').get().n,54);
+// running twice adds nothing, a later run updates the current hour but never an older promise
+snap.rows.forEach(r=>r[3]=99);await hourly(env);assert.equal(db.prepare('select count(*) n from hours').get().n,54);assert.ok(db.prepare('select max(ft) m from hours').get().m<20);assert.equal(db.prepare('select count(*) n from reports').get().n,1);
+{const w=structuredClone(snap);w.made+=60;w.rows.forEach(r=>r[3]=7.77);const was=snap;snap=w;await hourly(env);assert.equal(db.prepare('select count(*) n from hours where ft=7.77').get().n,27);assert.equal(db.prepare('select count(*) n from hours where ft=7.77 and lead>0').get().n,0);snap=was}
+// junk is refused
+const good=snap;for(const bad of[{rows:[['mars',h,0,1,1,1,1,1,1,1,1,1,2]],made:snap.made},{rows:[['higgins',h+3600,0,'1); drop table hours;--',1,1,1,1,1,1,1,1,2]],made:snap.made},{rows:'x',made:snap.made},{...good,made:5},null]){snap=bad;await hourly(env)}assert.equal(db.prepare('select count(*) n from hours').get().n,54);
+// a report lands beside what the page said, and "no" takes it out of the score
+assert.equal((await post({beach:'higgins',note:"about 1 foot, choppy mush, 22/100 it's '); drop table reports;--",ft:2,score:55,own:1,model:2,shape:{b:.1,m:.3,c:0}},'1')).status,200);s=await score();console.log(JSON.stringify(s.score));assert.deepEqual([s.score.higgins.right,s.score.higgins.lean,s.score.higgins.agree],[0,1,0]);
+await W.email({from:'owner@example.com',to:env.FROM,raw:new TextEncoder().encode('From: <owner@example.com>\r\nSubject: Re: '+sent.at(-1).subject+'\r\nContent-Type: text/plain\r\n\r\nno'),setReject(){}},env);s=await score();assert.equal(s.score.higgins,undefined);
+// forecasts from days out are held against what we said on the day
+for(let i=1;i<200;i++)db.prepare('insert or ignore into hours(beach,at,lead,ft,score) values(?,?,?,?,?),(?,?,?,?,?)').run('higgins',h-i*3600,0,2,60,'higgins',h-i*3600,72,3,40);snap=null;kv.set('score',JSON.stringify({...s,day:0}));await hourly(env);s=await score();console.log(s.ahead);const a=s.ahead.find(x=>x.days===3);assert.equal(a.off,1);assert.equal(a.same,0);
+assert.ok(near(1.5,1)&&!near(1.7,1)&&near(4.9,4)&&!near(5.2,4));
+// no database, or a broken one: reports still work
+assert.equal((await post({beach:'oob',note:'knee high',ft:1,score:10},'2',{...env,DB:undefined})).status,200);assert.equal((await post({beach:'oob',note:'knee high',ft:1,score:10},'3',{...env,DB:{prepare(){throw Error('down')}}})).status,200);
+// a full year, to see what it weighs and how long the hourly sums take
+const t0=Math.floor(Date.now()/36e5)*3600,ins=db.prepare('insert or ignore into hours values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)');db.exec('begin');for(const b of['higgins','scarborough','pinepoint','oob','fortunes','goochs','ogunquit','shortsands','longsands'])for(let i=0;i<8760;i++)for(const l of[0,24,72,120])ins.run(b,t0-i*3600,l,1.37,43,1.3,11.2,115,12,20,320,-.9,2,t0);db.exec('commit');
+const pages=db.prepare('pragma page_count').get().page_count*db.prepare('pragma page_size').get().page_size,x=performance.now();calls=0;const k=JSON.parse(kv.get('score'));kv.set('score',JSON.stringify({...k,day:0}));await hourly(env);console.log('one year:',db.prepare('select count(*) n from hours').get().n,'rows,',(pages/1e6).toFixed(0),'MB, hourly job',(performance.now()-x).toFixed(0),'ms,',calls,'queries');console.log('history: all passed');

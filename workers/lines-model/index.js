@@ -1,6 +1,7 @@
 // lines-model: takes "are you at the ocean?" reports, emails Wil one suggested change, and applies it only when he replies yes.
 // Bindings: LINES (KV), EMAIL (send_email), AI (Workers AI, optional). Variables: OWNER (where reports go), FROM (the address replies come back to).
 import PostalMime from 'postal-mime';
+import {setup,keep,saw as remember,skip as forget,tally} from './history.js';
 
 const NAMES={higgins:'higgins beach',scarborough:'scarborough beach',pinepoint:'pine point',oob:'old orchard',fortunes:'fortunes rocks',goochs:'gooch’s',ogunquit:'ogunquit rivermouth',shortsands:'short sands',longsands:'long sands'};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),WORDS=['flat','poor','fair','good','great'],MID={flat:4,poor:14,fair:37,good:64,great:88};
@@ -69,6 +70,11 @@ const saw=v=>{const o=[];for(const k in v){const x=v[k];o.push(x.by!=null?DIAL[k
 const spot=async(env,b)=>{const T=await get(env,'tuning',{v:1,beaches:{}});return{T,cur:{...PLAIN,...T.beaches[b]}}};
 const mail=(env,subject,text)=>env.EMAIL.send({from:{email:env.FROM,name:'lines'},to:env.OWNER,subject:subject.replace(/[\r\n]+/g,' ').slice(0,180),text});
 
+// the database is a bonus: if it is missing, full or down, reports and emails carry on without it
+const history=async(env,f)=>{if(!env.DB)return;try{await setup(env);await f();await put(env,'score',await tally(env,await get(env,'score',null)))}catch(e){console.error('history',e.message)}};
+// once an hour: save what the page says. The first time, bring over the reports from before there was a database
+export async function hourly(env){await history(env,async()=>{const s=await fetch('https://wilmasterson.com/lines/now.json',{cf:{cacheTtl:0}}).then(r=>r.ok?r.json():null);console.log('saved',s?await keep(env,s,b=>Object.hasOwn(NAMES,b)):'nothing, no now.json');
+    if(!await get(env,'moved',0)){for(const b in NAMES)for(const r of await get(env,'b:'+b,[]))if(r.id&&!r.no)await remember(env,{...r,beach:b,ft:r.base,score:r.raw});await put(env,'moved',1)}})}
 async function report(req,env){
   if(!SITES.includes(req.headers.get('origin')))return json({error:'origin'},403);
   const raw=await req.text();if(raw.length>6000)return json({error:'too long'},413);let q;try{q=JSON.parse(raw)}catch{return json({error:'json'},400)}
@@ -82,7 +88,7 @@ async function report(req,env){
   const {cur}=await spot(env,b),said=ft,see=await readMore(env,note,said),tok=hex(8),L=await get(env,'b:'+b,[]);
   // what the plain model said before any of our corrections, so old and new reports compare fairly
   const z={};for(const k of 'bmc'){const v=n(q.shape?.[k],0,1);if(v!=null)z[k]=v}const dl=turn(see.shape,z,cur);
-  const v=n(q.model,1,999)??1;L.push({t:Date.now(),v,id:tok,base:ft/(cur.h*own1),raw:cl(score-cur.s,0,100),seen:see.ft,sr:see.rating,...(see.score!=null?{sc:see.score}:{}),...(Object.keys(dl).length?{d:dl}:{}),note});while(L.length>300)L.shift();
+  const v=n(q.model,1,999)??1;L.push({t:Date.now(),v,id:tok,base:ft/(cur.h*own1),raw:cl(score-cur.s,0,100),seen:see.ft,sr:see.rating,...(see.score!=null?{sc:see.score}:{}),...(Object.keys(dl).length?{d:dl}:{}),note});await history(env,()=>remember(env,{...L.at(-1),beach:b,ft,score,shape:Object.keys(see.shape).length?see.shape:null}));while(L.length>300)L.shift();
   const none=see.ft==null&&!see.rating&&!Object.keys(dl).length,S=none?[]:suggest(cur,L.filter(r=>(r.v||1)===v));await put(env,'b:'+b,L);await put(env,'p:'+tok,{b,S,st:'open',t:Date.now(),ft,score,z},{expirationTtl:15552000});
   const facts=String(q.facts||'').replace(/[^\x09\x0a\x20-\x7e–’°]/g,'').slice(0,2600);
   await mail(env,`${NAMES[b]}: ${note.slice(0,60)}${note.length>60?'...':''} [${tok}]`,[`Someone at ${NAMES[b]} wrote:`,'',...note.split('\n').map(x=>'  '+x),'',
@@ -124,7 +130,7 @@ async function reply(msg,env){
   const said=e.text||(e.html||'').replace(/<(blockquote|div class="gmail_quote)[\s\S]*/i,'').replace(/<br\s*\/?>|<\/(p|div)>/gi,'\n').replace(/<[^>]+>/g,' '),w=want(said),done=async(st,x)=>put(env,'p:'+tok,{...p,...x,st},{expirationTtl:15552000});
   if(w.do==='undo'){if(p.st!=='applied')return mail(env,sub,'Nothing from this report is applied, so there is nothing to undo.');
     const C=p.did.map(back),r=await change(env,p.b,C,tok);await done('undone');return mail(env,sub,`Undone. ${state(p.b,r.now)}`)}
-  if(w.do==='no'){if(p.st==='applied')return mail(env,sub,'This one is already applied. Reply "undo" to take it back.');const L=await get(env,'b:'+p.b,[]);for(const r of L)if(r.id===tok)r.no=1;await put(env,'b:'+p.b,L);await done('no');return mail(env,sub,'Skipped. Nothing changed, and this report will not count in later suggestions.')}
+  if(w.do==='no'){if(p.st==='applied')return mail(env,sub,'This one is already applied. Reply "undo" to take it back.');const L=await get(env,'b:'+p.b,[]);for(const r of L)if(r.id===tok)r.no=1;await put(env,'b:'+p.b,L);await done('no');await history(env,()=>forget(env,tok));return mail(env,sub,'Skipped. Nothing changed, and this report will not count in later suggestions.')}
   if(w.do==='talk'){if(p.st==='applied')return mail(env,sub,'This one already has a change applied. Reply "undo" first, then tell me again. Or set exact numbers on the next report.');
     const {cur}=await spot(env,p.b),mine=plan(top(said),p,cur),S=[...(w.yes?p.S.filter(a=>!mine.some(c=>c.k===a.k)):[]),...mine];if(!mine.length)return mail(env,sub,'The page already matches that, or I could not turn it into a change, so nothing changed. '+HOW);
     await done('open',{S});return mail(env,sub,['Here is what I took from that. Nothing has changed yet.','',...S.map(say),'','Reply "yes" to apply '+(S.length>1?'all of it, or "yes 1" for just one':'it')+'. Or tell me again in different words.'].join('\n'))}
@@ -138,6 +144,8 @@ export default{
   async fetch(req,env){const p=new URL(req.url).pathname.replace(/\/$/,''),o=req.headers.get('origin'),ok=SITES.includes(o)?o:SITES[0],cors=r=>{r.headers.set('access-control-allow-origin',ok);r.headers.set('vary','origin');return r};
     if(req.method==='OPTIONS')return cors(new Response(null,{status:204,headers:{'access-control-allow-methods':'GET, POST','access-control-allow-headers':'content-type','access-control-max-age':'86400'}}));
     try{if(p==='/tuning'&&req.method==='GET'){const T=await get(env,'tuning',{v:1,beaches:{}});return cors(json({v:T.v,beaches:T.beaches},200,{'cache-control':'public, max-age=60'}))}
+      if(p==='/score'&&req.method==='GET')return cors(json(await get(env,'score',{hours:0,score:{},dots:[],ahead:[]}),200,{'cache-control':'public, max-age=300'}));
       if(p==='/report'&&req.method==='POST')return cors(await report(req,env))}catch(e){console.error(e);return cors(json({error:'server'},500))}
     return cors(json({error:'not found'},404))},
+  async scheduled(e,env){await hourly(env)},
   async email(msg,env){await reply(msg,env)}};
