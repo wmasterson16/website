@@ -31,7 +31,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #when{display:flex;align-items:center;gap:8px;margin:0 0 5px;font-size:clamp(16px,1.25vw,19px);line-height:1.2;color:var(--soft);white-space:nowrap}
 #when i{flex:none;width:7px;height:7px;border-radius:50%;border:1.2px solid currentColor;opacity:.75}#when.now i{background:#e0402f;border-color:#e0402f;opacity:1;animation:rec 2.4s ease-in-out infinite}@keyframes rec{50%{opacity:.35}}
 #say p{font-size:clamp(16px,1.25vw,19px);line-height:1.4}.soft{color:var(--soft)}#l1{font-size:clamp(18px,1.5vw,22px)!important;line-height:1.3!important;margin-bottom:5px!important}
-#go{margin-top:14px;pointer-events:auto}#go p{color:var(--soft)}#go div{display:flex;flex-wrap:wrap;align-items:center;gap:0 9px}#go i{font-style:normal;color:var(--soft)}#go button{min-height:36px;display:flex;align-items:center;gap:8px;font-size:clamp(18px,1.5vw,22px)}#go button:hover span,#go button:focus-visible span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}#nm .sy{width:.62em;height:.37em;margin-right:.22em}#tip .tl{display:flex;align-items:center;gap:7px}
+#go{pointer-events:auto;color:var(--soft);font-size:clamp(16px,1.25vw,19px);line-height:1.4}#go div{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}#go i{font-style:normal}#go button{min-height:30px;display:flex;align-items:center;gap:5px}#go button:hover{color:var(--ink)}#go .sy{width:17px;height:10px}
+#l2{display:flex;flex-wrap:wrap;gap:2px 20px;margin:3px 0 4px}#l2:empty{display:none}.em{display:inline-flex;align-items:center;gap:7px;pointer-events:auto}.em svg{width:27px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.em small{font-size:1em;color:var(--soft)}#l1 i{display:inline-block;width:22px;height:9px;border-radius:5px;margin-right:9px;vertical-align:.08em;background:var(--c);box-shadow:0 0 0 1px var(--line)}#go button:hover span,#go button:focus-visible span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}#nm .sy{width:.62em;height:.37em;margin-right:.22em}#tip .tl{display:flex;align-items:center;gap:7px}
 .off #go,.off #keys,.off #b-ask,.off #b-best{display:none!important}
 .sy{width:22px;height:13px;flex:none;fill:currentColor}
 #back{pointer-events:auto;min-height:40px;margin:0 0 2px;color:var(--soft);display:block}#back:hover{color:var(--ink)}
@@ -116,10 +117,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <p class="soft" id="src"></p><p class="soft">Made by <a href="../">Wil Masterson</a>. Not run by either mountain, so check their report before you drive up.</p></section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="snow.js?v=4"></script>
-<script src="scene.js?v=4"></script>
-<script src="pack.js?v=4"></script>
-<script src="report.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="snow.js?v=5"></script>
+<script src="scene.js?v=5"></script>
+<script src="pack.js?v=5"></script>
+<script src="report.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
