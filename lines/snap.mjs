@@ -13,8 +13,8 @@ export function look(D,tuning={},now=Date.now()/1e3){
   const hour=(s,i)=>{const v=tuning[s.id]||{},fx={h:cl(+v.h||1,.6,1.6),s:cl(+v.s||0,-20,20),m:cl(+v.m||0,-1,1)},at=T0+i*3600,q=parts(s.zone,at),a=M.surf(s,q.A,fx.h),c=M.surf(s,q.B,fx.h),h={ft:a.ft*(1-q.f)+c.ft*q.f,T:a.T*(1-q.f)+c.T*q.f,sw:M.surf(s,q.near,fx.h).sw},w=windAt(s.zone,at),td=tideAt(at);h.ft=M.shore(s,h.ft,w,td.q);return{at,h,w,td,hs:q.hs,...M.rate(s,h,w,td.q,fx.s,fx.m)}};
   return{T0,N,hour}}
 export function snap(D,tuning,model,now=Date.now()/1e3){const L=look(D,tuning,now),n=cl(Math.round((now-L.T0)/3600),0,L.N-1),rows=[];
-  // the next two hours go in too, so a late or missed run leaves no hole. The newest word on an hour replaces the older one
-  for(const s of SPOTS)for(const[lead,i]of[...LEADS.map(l=>[l,n+l]),[0,n+1],[0,n+2]]){if(i<0||i>=L.N)continue;const a=L.hour(s,i),p=a.h.sw[0];
+  // the next eight hours go in too, because GitHub skips some hourly runs. The newest word on an hour replaces the older one, so this adds no extra rows in the end
+  for(const s of SPOTS)for(const[lead,i]of[...LEADS.map(l=>[l,n+l]),...Array.from({length:8},(_,k)=>[0,n+1+k])]){if(i<0||i>=L.N)continue;const a=L.hour(s,i),p=a.h.sw[0];
     rows.push([s.id,a.at,lead,r(a.h.ft),r(a.score,0),r(a.hs*3.281,1),r(p?.p,1),r(p?.d,0),a.w.s,a.w.g??null,r(a.w.d,0),r(a.td.ft,1),model])}
   return{made:Math.round(now),cols:'beach at lead ft score sea period dir wind gust winddir tide model',rows}}
 // what our approved changes were at the time, so the saved number is the one people saw
