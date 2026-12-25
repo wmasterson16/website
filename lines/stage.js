@@ -35,7 +35,7 @@ export function stage(A){
     {const W=A.week(s),i=Math.round(A.t()),f=a.td.ft,n=W?.[i+1]?.td?.ft,p=W?.[i-1]?.td?.ft,up=n!=null?n>f:p!=null?f>p:null,t=`${f<0?'−':'+'}${Math.abs(f).toFixed(1)} ft`,ar=mine||up==null?'':up?' ↑':' ↓';$('tide').style.setProperty('--t',c.tide.toFixed(3));$('tide').querySelector('span').textContent=t+ar;$('tide').setAttribute('aria-label',`Tide ${t}${ar?up?', rising':', falling':''}`)}
     $('try').hidden=!mine;$('slidew').hidden=mine;$('ctl').style.visibility=mine?'hidden':'';$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='try')===mine));
     for(const b of $('spots').children){const z=A.spots().find(x=>'s-'+x.id===b.id),on=z===s;on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');b.querySelector('svg,i')?.remove();b.insertAdjacentHTML('beforeend',on?mini(M.stoke(s,a)):`<i style="--c:${M.COLOR[A.hour(z).word]}"></i>`)}
-    if(!mine)strip();if(still){O.cur=null;O.set(c);O.step(2);draw()}}
+    if(!mine)strip();if(north&&faced!==s.facing)fly(view||'barrel');if(still){O.cur=null;O.set(c);O.step(2);draw()}}
   function build(){$('spots').innerHTML=A.spots().map(s=>`<button class="q" id="s-${s.id}" title="${s.name}">${s.short||s.name}</button>`).join('');$('slide').max=A.N()-1}
   /* the week: bar height is surf height, colour is the rating */
   // colours for night and day are different, so when the sun turns during play the old strip fades out over the new one
@@ -62,11 +62,16 @@ export function stage(A){
   const dial=()=>{for(const[k,,,,,f]of DIAL){$('d-'+k).value=Y[k];$('o-'+k).textContent=f(Y[k])}};
   $('try').oninput=e=>{Y[e.target.id.slice(2)]=+e.target.value;dial();A.setMine({...Y})};
   $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;live=false;A.play(false);if(b.dataset.m==='try'){if(A.mine())return;const a=A.hour(A.spot()),p=a.h.sw[0];Y={h:Math.round(clamp((p?.h||.3)*3.28,0,20)*2)/2,T:Math.round(clamp(p?.p||8,4,18)),sd:Math.round((p?.d??130)/5)*5,wind:Math.round(a.w.s),wd:Math.round(a.w.d/5)*5%360,tide:Math.round(tideQ(a.td.ft)*20)/20};dial();A.setMine({...Y})}else A.setMine(null)};
-  /* turning it: only a drag or the two locks move the view */
-  const lock=v=>{view=v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))},fly=k=>{const v=VIEW[k],a=O.cam;a.yaw=v.yaw+Math.atan2(Math.sin(a.yaw-v.yaw),Math.cos(a.yaw-v.yaw));flying={...v};lock(k);if(still){Object.assign(a,v);draw()}};lock('barrel');
+  /* turning it: only a drag, the two locks or the north button move the view. North works with either lock: up on the page from above, in the background from the side */
+  let north=false,faced=0,needle=1e9;const yawOf=k=>north?-A.spot().facing*rad:VIEW[k].yaw;
+  const setNorth=on=>{north=on;$('north').setAttribute('aria-pressed',on)};
+  // the needle always points to true north, however the view is turned
+  const point=()=>{const h=-(O.cam.yaw+A.spot().facing*rad);if(Math.abs(h-needle)<.003)return;needle=h;const v=$('north').firstElementChild;v.children[0].setAttribute('transform',`rotate(${(h/rad).toFixed(1)} 13 13)`);v.children[1].setAttribute('x',(13+Math.sin(h)*9.5).toFixed(1));v.children[1].setAttribute('y',(13-Math.cos(h)*9.5).toFixed(1))};
+  const lock=v=>{view=v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))},fly=k=>{const v={yaw:yawOf(k),pitch:VIEW[k].pitch},a=O.cam;faced=A.spot().facing;a.yaw=v.yaw+Math.atan2(Math.sin(a.yaw-v.yaw),Math.cos(a.yaw-v.yaw));flying={...v};lock(k);if(still){Object.assign(a,v);draw()}};lock('barrel');
   document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>fly(b.dataset.v));
+  $('north').onclick=()=>{setNorth(!north);fly(view||(O.cam.pitch>.8?'bird':'barrel'))};
   const gl=$('gl');let pt=null,moved=0;gl.addEventListener('pointerdown',e=>{pt=[e.clientX,e.clientY];moved=0;gl.setPointerCapture(e.pointerId)});
-  gl.addEventListener('pointermove',e=>{if(!pt)return;const a=O.cam,dx=e.clientX-pt[0],dy=e.clientY-pt[1];if(!moved&&Math.abs(dx)+Math.abs(dy)<5)return;moved=1;flying=null;a.yaw+=dx*.006;if(e.pointerType==='mouse'||Math.abs(dy)<Math.abs(dx)*3)a.pitch=clamp(a.pitch+dy*.004,.03,1.5);pt=[e.clientX,e.clientY];if(view)lock(null);if(still)draw()});
+  gl.addEventListener('pointermove',e=>{if(!pt)return;const a=O.cam,dx=e.clientX-pt[0],dy=e.clientY-pt[1];if(!moved&&Math.abs(dx)+Math.abs(dy)<5)return;moved=1;flying=null;a.yaw+=dx*.006;if(e.pointerType==='mouse'||Math.abs(dy)<Math.abs(dx)*3)a.pitch=clamp(a.pitch+dy*.004,.03,1.5);pt=[e.clientX,e.clientY];if(view)lock(null);if(north)setNorth(false);if(still)draw()});
   gl.addEventListener('pointerup',e=>{if(pt&&!moved){const r=gl.getBoundingClientRect();O.poke(e.clientX-r.left,e.clientY-r.top)}pt=null});gl.addEventListener('pointercancel',()=>pt=null);
   /* the circle, or open water to the horizon. Its own button, so full screen keeps whichever one is showing. The words step back when the mouse rests, and the screen stays awake */
   const st=$('stage');let rest,wl;const PAUSE=4500,mouse=matchMedia('(hover:hover)').matches,hush=()=>{if(mouse&&$('ics').matches(':hover')){rest=setTimeout(hush,PAUSE);return}st.classList.add('rest');if(st.classList.contains('full'))st.classList.add('idle')},wake=()=>{st.classList.remove('idle','rest');clearTimeout(rest);rest=setTimeout(hush,PAUSE)};
@@ -92,7 +97,7 @@ export function stage(A){
   let ty=0;function level(){const el=$('tide');let y=0;if(O.round&&O.W>800){let m=1e9;for(let i=0;i<72;i++){const q=i/72*6.2832,p=O.project(Math.cos(q),0,Math.sin(q));if(p[0]<m){m=p[0];y=p[1]}}}if(Math.abs(y-ty)>.4){ty=y;el.style.top=y?y.toFixed(1)+'px':''}}
   // keep the whole circle clear of the forecast, whatever the screen
   function clear(k){let v=0;if(O.round){O.view();const c=Math.cos(O.cam.yaw),z=Math.sin(O.cam.yaw),up=(O.lift||0)*O.H/2,lo=O.project(c,0,z)[1]+up,hi=O.project(-c,0,-z)[1]+up,f=$('foot').offsetTop,top=O.W<800?$('say').offsetTop+$('say').offsetHeight+4:70;v=Math.max(0,Math.min(Math.max(lo-f-8,Math.min(26,(lo-f+90)*.5)),hi-top-O.H*.05))*2/O.H}O.lift=(O.lift||0)+(v-(O.lift||0))*k}
-  function draw(){if(O.cur){clear(still?1:O.lift==null?1:.12);O.draw();level();ring()}}
+  function draw(){if(O.cur){clear(still?1:O.lift==null?1:.12);O.draw();level();ring();point()}}
   // while it plays, conditions flow from one hour into the next instead of stepping
   let hourKey='',from=null,next=null,tint=null,spotWas=null;function glide(){const s=A.spot(),i=A.t(),w=A.week(s),key=s.id+i+M.INK.dark;if(key!==hourKey){if(from&&s!==spotWas){O.settle=.9;tint=null}spotWas=s;hourKey=key;from=cond(s,w[i]);next=cond(s,w[Math.min(w.length-1,i+1)])}O.to=mixc(from,next,A.part());const e=1-Math.exp(-(O.dt||.016)*(O.settle>0?5:1.6));tint=tint?tint.map((c,k)=>mx(c,O.to.col[k],e)):O.cur.col;O.to.col=tint;pin()}
   let last=0,seen=true,dr=0,dw=0;new IntersectionObserver(e=>seen=e.at(-1).isIntersecting).observe(st);

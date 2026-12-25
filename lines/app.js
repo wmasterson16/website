@@ -2,7 +2,7 @@ import {SPOTS,FEED} from './spots.js?v=15';
 import * as M from './surf.js?v=32';
 import {Sea,rgb,mix,css,paper} from './sea.js?v=32';
 import {pull} from './feed.js?v=11';
-import {stage,skyAt,shapeOf} from './stage.js?v=36';
+import {stage,skyAt,shapeOf} from './stage.js?v=37';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
@@ -45,7 +45,8 @@ const dayWord=at=>{const d=F({dateStyle:'short'}),n=Date.now()/1e3;return d(at)=
 const windWord=(o,s)=>s<4?'barely any wind':(s>24?'strong ':s<9?'light ':'')+(o>.6?'offshore':o<-.6?'onshore':o>.2?'side-offshore':o<-.2?'side-onshore':'side-shore')+' wind';
 // ---------- top ----------
 let rows=[],top=null,flat=null;
-const lead=()=>open||pickd||spots()[0]||SPOTS[0];let pickd=null;
+const lead=()=>open||pickd||spots()[0]||SPOTS[0];// opens on the beach you were last looking at, on this device. First time here, or if you have since hidden that one, it opens on Higgins as before
+let pickd=SPOTS.find(s=>s.id===store.get('spot',''))||null;if(pickd&&hidden.includes(pickd.id))pickd=null;const choose=s=>{pickd=s;if(s)store.set('spot',s.id)};
 const bestAt=s=>{const w=pickBest(s);return(w.v<0?pickBest(s,undefined,undefined,undefined,true):w).i};
 const best2=()=>best.v<25?'No daylight hours rate above poor this week. Check back as the forecast moves.':(b=>`Best bet this week: <a href="#${best.s.id}" data-at="${best.i}">${best.s.name}</a> ${dayWord(b.at)} ${part(b.at)}, ${M.range(b.h.ft)} ft at ${Math.round(b.h.T)} seconds with ${windWord(b.off,b.w.s)}.${b.h.ft>5.5&&easy?` That’s solid, experienced-surfer size. Mellower: <a href="#${easy.s.id}" data-at="${easy.i}">${easy.s.name}</a>, ${dayWord(T0+easy.i*3600)} ${part(T0+easy.i*3600)}, ${M.range(F_[easy.s.id][easy.i].h.ft)} ft.`:''}`)(F_[best.s.id][best.i]);
 function warn(){
@@ -149,7 +150,7 @@ function ready(d){D=d;const w=D.wind.north;T0=w.t0;N=Math.min(...Object.values(D
   const age=(Date.now()/1e3-D.at.waves)/3600;$('fresh').textContent=`NOAA data from ${low(wd(D.at.waves))} ${h1(D.at.waves)}${age>14?', getting old':''}`;
   $('sub').innerHTML=best2();picks();places();if(top)top.build();build();warn();buoy();route()}
 function picks(){$('pick').innerHTML=SPOTS.map(s=>`<label><input type="checkbox" id="p-${s.id}" value="${s.id}" ${hidden.includes(s.id)?'':'checked'}>${s.name}</label>`).join('')}
-function route(){const s=SPOTS.find(x=>'#'+x.id===location.hash)||null,ch=s!==open;open=s;if(s)pickd=s;$('one').hidden=!s;under();if(playing)aim();$('buoy').hidden=!D.buoys?.['44007']?.hist?.length;rows.forEach(r=>r.sea.size());paint();if(ch)scrollTo(0,0)}
+function route(){const s=SPOTS.find(x=>'#'+x.id===location.hash)||null,ch=s!==open;open=s;if(s)choose(s);$('one').hidden=!s;under();if(playing)aim();$('buoy').hidden=!D.buoys?.['44007']?.hist?.length;rows.forEach(r=>r.sea.size());paint();if(ch)scrollTo(0,0)}
 const key=()=>{$('key').innerHTML='<b>rating</b>'+Object.entries(M.COLOR).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join('')+`<span style="--c:${M.INK.dark?'#74d08f':'#2f8f55'}" class="hk">best</span>`;};
 // light, dark, or dynamic: dark whenever it is dark out at the hour on screen
 const MODES=['light','dark','auto'];let mode=store.get('mode','auto'),dark=null;if(!MODES.includes(mode))mode='auto';
@@ -193,7 +194,7 @@ say.onsubmit=async e=>{e.preventDefault();const s=there(),note=$('tt').value.tri
   try{const r=await fetch(API+'report',{method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout?.(12000),body:JSON.stringify({beach:s.id,note,site:$('tx').value,ft:a.h.ft,score:a.score,own:tune[s.id]||1,model:MODEL,shape:{b:cl(z.hol,0,1),m:cl(z.dirt,0,1),c:cl(z.shut,0,1)},facts:report(s,'')})});
     if(r.status===429)tell('That’s plenty for now. Try again in an hour.');else if(!r.ok)throw 0;else{const y=(await r.json().catch(()=>({}))).saw;$('tt').value='';
       if(y&&(y.ft!=null||y.sc!=null||Object.keys(y.d||{}).length)&&!right){tell('');saw[s.id]={t:T0+i*3600,ft:y.ft,sc:y.sc,cap:y.cap,d:y.d||{}};store.set('saw',saw);
-        if(mine)$('mode').querySelector('[data-m=cast]').click();if(open&&open!==s)location.hash=s.id;else pickd=s;setPlay(false);t=nowI();again();ask();scrollTo({top:0,behavior:still?'auto':'smooth'})}
+        if(mine)$('mode').querySelector('[data-m=cast]').click();if(open&&open!==s)location.hash=s.id;else choose(s);setPlay(false);t=nowI();again();ask();scrollTo({top:0,behavior:still?'auto':'smooth'})}
       else{ask();tell(right?'Good to know, thank you.':'Got it, thank you.')}}}
   catch{const q=x=>encodeURIComponent(x).replace(/%(2C|3A|2F|3B|40)/g,decodeURIComponent),now=Date.now()/1e3; // no service: their own email app does the job
     location.href=`mailto:hello@wilmasterson.com?subject=${q(`lines report: ${s.name}, ${low(wd(now))} ${low(hm(now)).replace(' ','')}`)}&body=${q(report(s,note))}`;tell('Your email should be open and filled in. Just hit send.')}b.disabled=false};
@@ -205,7 +206,7 @@ addEventListener('claude:export',e=>D&&e.detail.setRows('#rows',SPOTS.map(s=>{co
 let last=0,vis=true;new IntersectionObserver(e=>vis=e.at(-1).isIntersecting).observe($('stage'));
 function frame(n){const dt=still?9:Math.min(.05,(n-last)/1e3||.016);last=n;if(D){if(playing){acc+=dt;if(acc>HOUR){acc-=HOUR;tickPlay()}}const T=still?1:n/1e3;if(vis&&flat?.cur){flat.step(dt);flat.draw(T)}for(const r of rows)if(r.s!==open&&r.sea.seen&&r.sea.cur){r.sea.step(dt);r.sea.draw(T)}}if(!still)requestAnimationFrame(frame)}
 const learned=fetch(API+'tuning',{signal:AbortSignal.timeout?.(2500)}).then(r=>r.ok?r.json():null).catch(()=>null),data=await(await fetch('data.json')).json();{const x=(await learned)?.beaches||{};for(const s of SPOTS){const v=x[s.id];if(v){fix[s.id]={h:cl(+v.h||1,.6,1.6),s:cl(+v.s||0,-20,20)};for(const k of 'bmcp')fix[s.id][k]=cl(+v[k]||0,-1,1)}}}await document.fonts?.load('16px Jost').catch(()=>{});
-top=stage({spots:()=>{const l=spots();return open&&!l.includes(open)?[...l,open]:l.length?l:[SPOTS[0]]},spot:lead,hour:H_,week:s=>F_[s.id],N:()=>N,T0:()=>T0,t:()=>t,setT,nowI,best:bestAt,pick:id=>{pickd=SPOTS.find(s=>s.id===id);if(open)location.hash=id;else paint()},play:setPlay,playing:()=>playing,part:()=>playing?cl(acc/HOUR,0,1):0,mine:()=>mine,yours:(s,i)=>{const m=my_[s.id];return!!m&&Math.abs(T0+i*3600-m.t)<HOLD},setMine:m=>{mine=m;paint()},wind:windWord,source:()=>{const b=D.buoys?.['44007'];return `NOAA${b?.t?` buoy ${hm(b.t)}`:''}${D.at?.waves?`${b?.t?', ':' '}forecast ${hm(D.at.waves)}`:''}`},sky:(s,real)=>{const at=real?Date.now()/1e3:T0+t*3600,w=windAt(s.zone,at);return skyAt(at,M.sun(s.lat,s.lon,at),w.c,M.INK.dark)},wd:x=>low(wd(x)),h1,hN});
+top=stage({spots:()=>{const l=spots();return open&&!l.includes(open)?[...l,open]:l.length?l:[SPOTS[0]]},spot:lead,hour:H_,week:s=>F_[s.id],N:()=>N,T0:()=>T0,t:()=>t,setT,nowI,best:bestAt,pick:id=>{choose(SPOTS.find(s=>s.id===id));if(open)location.hash=id;else paint()},play:setPlay,playing:()=>playing,part:()=>playing?cl(acc/HOUR,0,1):0,mine:()=>mine,yours:(s,i)=>{const m=my_[s.id];return!!m&&Math.abs(T0+i*3600-m.t)<HOLD},setMine:m=>{mine=m;paint()},wind:windWord,source:()=>{const b=D.buoys?.['44007'];return `NOAA${b?.t?` buoy ${hm(b.t)}`:''}${D.at?.waves?`${b?.t?', ':' '}forecast ${hm(D.at.waves)}`:''}`},sky:(s,real)=>{const at=real?Date.now()/1e3:T0+t*3600,w=windAt(s.zone,at);return skyAt(at,M.sun(s.lat,s.lon,at),w.c,M.INK.dark)},wd:x=>low(wd(x)),h1,hN});
 // no 3D on this machine: the flat drawing takes its place
 if(!top){$('stage').classList.add('flat');flat=new Sea($('gl2'),{rows:24,n:180,big:true,seed:3})}
 ready(data);frame(0);
