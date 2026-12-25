@@ -27,13 +27,18 @@ function simulate(m){const w=m.wx,n=w.T.length,t0=Date.parse(w.t0),out=[],st=[0,
   // lean on the report: full weight when it was made, fading over the next day of weather
   const now=clamp((Date.parse(m.rep.at)-t0)/HOUR,0,n-1),rep=[says(m.rep.s)||[.36,.1],says(m.rep.p)||[.2,0]],at=out[Math.round(now)];
   const d=[0,1].map(g=>{const a=at.slice(g*BANDS,(g+1)*BANDS);return rep[g][0]-a.reduce((p,q)=>p+q[0],0)/BANDS});
-  return out.map((row,i)=>row.map((s,j)=>{const ice=clamp(s[0]+d[j<BANDS?0:1]*.6*Math.exp(-Math.abs(i-now)/24)),bare=1-clamp(s[2]/4)*.9;return[clamp(ice+s[3]*.72*(1-ice*.5))*bare,s[1],clamp(s[2]/5),s[2],s[3]*bare,ice*bare]}))}
-function snowAt(m,i){const S=m.sim,a=Math.floor(clamp(i,0,S.length-1)),b=Math.min(S.length-1,a+1),f=clamp(i,0,S.length-1)-a;return S[a].map((r,j)=>r.map((v,k)=>lerp(v,S[b][j][k],f)))}
+  return out.map((row,i)=>row.map((s,j)=>{const ice=clamp(s[0]+d[j<BANDS?0:1]*.6*Math.exp(-Math.abs(i-now)/24)),bare=1-clamp(s[2]/4)*.9,rub=.72*(1+(m.learn?.all?.wear||0));return[clamp(ice+s[3]*rub*(1-ice*.5))*bare,s[1],clamp(s[2]/5),s[2],s[3]*bare,ice*bare]}))}
+/* what approved reports taught it. dials: small lasting nudges per trail and per mountain. now: what someone just saw,
+   full strength on that trail and lighter on others groomed the same way, halving every ten hours */
+function learned(m,t,i){const o=[0,0,0],L=m.learn;if(L){const a=L.all||{},b=L.trails?.[t.n]||{};o[0]=(a.ice||0)+(b.ice||0);o[1]=(a.wet||0)+(b.wet||0)}
+  for(const x of[...(L?.now||[]),...(m.mine||[])]){const h=i-(x.t-Date.parse(m.wx.t0))/HOUR;if(h<-3||h>36)continue;const k=(x.trail===t.n?1:x.g===t.g&&!(L?.now||[]).some(y=>y.trail===t.n)?.35:0)*.5**(Math.max(0,h)/10)*clamp((h+3)/2);if(k){o[0]+=(x.d.ice||0)*k;o[1]+=(x.d.wet||0)*k;o[2]+=(x.d.fresh||0)*k}}return o}
+function snowAt(m,i){const S=m.sim,a=Math.floor(clamp(i,0,S.length-1)),b=Math.min(S.length-1,a+1),f=clamp(i,0,S.length-1)-a;const B=S[a].map((r,j)=>r.map((v,k)=>lerp(v,S[b][j][k],f)));B.i=i;return B}
 // one trail at one moment. q is how well it skis, 0 to 1
-function trailSnow(m,t,B){const k=clamp((t.el-m.el[0])/(m.el[1]-m.el[0]))*(BANDS-1),a=Math.floor(k),b=Math.min(BANDS-1,a+1),f=k-a,o=t.g?BANDS:0,v=B[o+a].map((x,j)=>lerp(x,B[o+b][j],f));
-  const ice=clamp(v[0]*(.5+.85*t.st+.4*t.tn)+.16*t.st*(1-v[2]));return{ice,wet:v[1],fresh:v[3],wear:v[4],frozen:v[5],q:clamp(.84-.8*ice-.5*v[1]+.05*Math.min(4,v[3]))}}
-const KINDS=['powder','good','firm','icy','wet'],kind=s=>s.fresh>3.5&&s.wet<.3?'powder':s.wet>.28?'wet':s.ice>.42?'icy':s.ice>.24?'firm':'good';
-function word(s,g){const k=kind(s);return k==='powder'?'powder':k==='wet'?(s.wet>.55?'wet and heavy':'soft and wet'):k==='icy'?(s.ice>.6?'icy':s.wear>s.frozen?'scraped off and slick':'hard and fast'):s.fresh>1.5?'good, with fresh snow on top':k==='firm'?'firm':'good'}
+function trailSnow(m,t,B,plain){const k=clamp((t.el-m.el[0])/(m.el[1]-m.el[0]))*(BANDS-1),a=Math.floor(k),b=Math.min(BANDS-1,a+1),f=k-a,o=t.g?BANDS:0,v=B[o+a].map((x,j)=>lerp(x,B[o+b][j],f));
+  const l=plain?[0,0,0]:learned(m,t,B.i),wet=clamp(v[1]+l[1]),fresh=Math.max(0,v[3]+l[2]),ice=clamp(v[0]*(.5+.85*t.st+.4*t.tn)+.16*t.st*(1-v[2])+l[0]);return{ice,wet,fresh,wear:v[4],frozen:v[5],q:clamp(.84-.8*ice-.5*wet+.05*Math.min(4,fresh))}}
+/* the terms ski areas report with, best to worst. Epic is powder too deep to argue with */
+const KINDS=['powder','good','firm','wet','icy'],TERM={epic:'epic',powder:'powder',good:'packed powder',firm:'hardpack',wet:'wet snow',icy:'ice'},isEpic=s=>s.fresh>=8&&s.wet<.2,kind=s=>s.fresh>3.5&&s.wet<.3?'powder':s.wet>.28?'wet':s.ice>.42?'icy':s.ice>.24?'firm':'good',term=s=>isEpic(s)?'epic':TERM[kind(s)];
+function word(s){const k=kind(s);return isEpic(s)?'epic, deep powder':k==='powder'?'powder':k==='wet'?(s.wet>.55?'wet and heavy':'soft and wet'):k==='icy'?'icy':s.fresh>1.5?`${k==='firm'?'hardpack':'packed powder'} with fresh snow on top`:TERM[k]}
 // is it a good day to go? Snow first, then rain, wind and cold
 function dayScore(m,i,s){const w=weather(m,i),f=windChill(w.T,w.W);return clamp(s.q-clamp(w.line>m.el[0]+150?w.R*4:0,0,.4)-clamp((w.G-28)/40)*.35-clamp((-5-f)/25)*.25+(w.S>.1&&w.line<m.el[0]?.06:0))}
 const RATE=[[.34,'poor'],[.52,'fair'],[.68,'good'],[2,'great']],rate=q=>RATE.find(r=>q<r[0])[1];
