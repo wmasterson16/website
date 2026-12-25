@@ -67,13 +67,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .idle #right #side{opacity:0;pointer-events:none}.idle #wx{opacity:.7}
 @media(max-width:800px){#tags{display:block}#tags .place{display:none}#say{max-width:calc(100% - 172px)}#right #wx::before{display:none}#k-show{gap:0 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}#k-show button{flex:none}#leg{display:none}#wx dt span{display:none}#right #side{margin-top:6px}.ic{height:38px}}
 
-#stage{position:relative;height:calc(100svh - 64px);min-height:540px}#stage:fullscreen{height:100vh}#info{position:fixed;z-index:30}
-#say h1{margin:0}#foot{pointer-events:none;background:none;padding-top:0}#foot::before{content:"";position:absolute;inset:auto 0 0;height:205px;z-index:-1;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 82%,transparent) 55px,var(--bg) 95px)}#foot{isolation:isolate}#tl,#keys,#foot #side{pointer-events:auto}
+#stage{--pk:64px;position:relative;height:calc(max(540px,100svh - var(--pk)) + var(--pk));margin-bottom:calc(-1*var(--pk))}#stage:fullscreen{--pk:0px;height:100vh;margin:0}#stage #foot{bottom:var(--pk)}#sky2{position:relative;z-index:1}#sky2,#foot::before{transition:opacity .8s}.rest #sky2,.idle #foot::before,.idle #tags{opacity:0}.idle #w2{opacity:0}.idle #say,.idle #right #wx{opacity:.8}#w2{transition:opacity .8s}#info{position:fixed;z-index:30}
+#say h1{margin:0}#foot{pointer-events:none;background:none;padding-top:0}#foot::before{content:"";position:absolute;inset:auto 0 calc(-1*var(--pk));height:calc(205px + var(--pk));z-index:-1;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 82%,transparent) 55px,var(--bg) 95px)}#foot{isolation:isolate}#tl,#keys,#foot #side{pointer-events:auto}
 #low{display:flex;justify-content:flex-end;margin-bottom:10px}#say{max-width:min(20em,34%)}#cond{margin-top:9px}#say #cond #l1{font-size:17.5px!important;line-height:1.3!important;margin:0 0 3px!important;color:var(--ink)}#say #cond p{font-size:14.5px;line-height:1.4;color:var(--soft)}#l3.warn::before{width:6px!important;height:6px!important;margin:0 7px 1px 1px!important}
 .ar{height:.68em;width:auto;margin-right:5px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:.02em;opacity:.8}#wa{height:.82em;margin-right:7px;vertical-align:-.06em}#wg{display:inline-block;min-width:1.15em;text-align:right}
 #foot #side{position:static;display:grid;margin:0 -9px 0 0}.idle #foot #cond{opacity:1}.idle #foot{opacity:1!important}.idle #tl,.idle #keys,.idle #side{opacity:0!important}#tl,#keys,#side{transition:opacity .8s}
 @media(max-height:880px) and (min-width:801px){#foot #side{grid-template-columns:auto auto}.ic{height:38px}}
-@media(max-width:800px){#stage{height:calc(100svh - 58px);min-height:620px}#say{max-width:calc(100% - 192px)}#say #cond #l1{font-size:16px!important}#say #cond p{font-size:14px}#foot::before{height:235px}#foot #side{margin-right:-11px}.ic{height:36px}#low{margin-bottom:0}#foot #side{display:flex;justify-content:flex-end}#foot #side .ic{width:42px;height:42px}#wx dl div:nth-child(n+5){display:none}}
+@media(max-width:800px){#stage{--pk:58px;height:calc(max(620px,100svh - var(--pk)) + var(--pk))}#say{max-width:calc(100% - 192px)}#say #cond #l1{font-size:16px!important}#say #cond p{font-size:14px}#foot::before{height:calc(235px + var(--pk))}#foot #side{margin-right:-11px}.ic{height:36px}#low{margin-bottom:0}#foot #side{display:flex;justify-content:flex-end}#foot #side .ic{width:42px;height:42px}#wx dl div:nth-child(n+5){display:none}}
 </style>
 <main id="stage" class="loading">
 <div id="sky"></div>
@@ -124,7 +124,7 @@ body>section{padding:clamp(40px,5vw,76px) var(--pad) 0}h2{font:300 clamp(28px,2.
 <script src="feed.js?v=1"></script>
 <script src="ferry.js?v=1"></script>
 <script src="below.js?v=1"></script>
-<script src="scene.js?v=3"></script>
-<script src="app.js?v=4"></script>
+<script src="scene.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
