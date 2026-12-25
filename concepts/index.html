@@ -42,11 +42,11 @@ main.one .rose.me{transform:translate(-37.5%,-3%) scale(1.04)}
 <a id="home" href="/#concepts" aria-label="Back to the site"><svg viewBox="0 0 46 30" fill="none" stroke="#33261d" stroke-linecap="round" aria-hidden="true"><path d="M5 22a18 18 0 0 1 36 0" stroke-opacity=".3"/><path d="M0 22h46" stroke-opacity=".55"/><circle cx="23" cy="4" r="3.6" fill="#b5432e" stroke="none"/></svg></a>
 <main></main>
 <script type="module">
-import { mountShiesty } from './shiesty.js';
+import { mountShiesty } from './shiesty.js?v=2';
 /* ---------- every concept is one line here, plus a place for it in the styles above ---------- */
 const CONCEPTS = [
-  { id: 'black', name: 'Black crystal shiesty', show: el => mountShiesty(el, { finish: 'black', turn: .30, phase: 0 }) },
-  { id: 'rose', name: 'Rose gold crystal shiesty', show: el => mountShiesty(el, { finish: 'rose', turn: -.30, phase: 3.4 }) },
+  { id: 'black', name: 'Black crystal shiesty', show: el => mountShiesty(el, { finish: 'black', turn: .42, phase: 0 }) },
+  { id: 'rose', name: 'Rose gold crystal shiesty', show: el => mountShiesty(el, { finish: 'rose', turn: -.62, phase: 3.4 }) },
 ];
 const main = document.querySelector('main'), ids = CONCEPTS.map(c => c.id);
 /* the address remembers which one is chosen, so each concept has its own link */

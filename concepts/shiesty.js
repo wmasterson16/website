@@ -1,14 +1,14 @@
 // The bedazzled shiesty. mountShiesty(element, {finish:'black'|'rose'}) puts one
 // floating mask in any element, on a transparent background.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
-import DATA from './shiesty-data.js';
+import DATA from './shiesty-data.js?v=2';
 
 export const FINISHES = {
   // body: colour of light that travels through the stone. inner: how much of it gets out.
   black: { body:[.34,.36,.42], alt:[.95,.97,1.05], altMix:.045, inner:.42, refl:1.05, floor:.002, foil:0,
-           cloth:[.006,.006,.008], sheen:[.07,.072,.09], lining:[.016,.015,.019], fire:.05 },
+           cloth:[.006,.006,.008], sheen:[.07,.072,.09], trim:[.10,.10,.115], metal:.55, cord:[.012,.012,.015], lining:[.016,.015,.019], fire:.05 },
   rose:  { body:[1.12,.72,.665], alt:[1.18,.90,.76], altMix:.30, inner:1.75, refl:1.0, floor:.085, foil:.75,
-           cloth:[.50,.235,.225], sheen:[.95,.60,.55], lining:[.15,.055,.058], fire:.05 },
+           cloth:[.50,.235,.225], sheen:[.95,.60,.55], trim:[1.0,.50,.40], metal:1., cord:[.33,.115,.11], lining:[.17,.062,.066], fire:.05 },
 };
 
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
@@ -56,11 +56,15 @@ function parts() {
   cloth.setAttribute('edge', new THREE.BufferAttribute(i8(DATA.ve, .3), 1));
   cloth.setAttribute('ao', new THREE.BufferAttribute(u8(DATA.va, 1), 1));
   cloth.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(DATA.vi)), 1));
-  const rim = (d, r) => {
+  const lining = cloth.clone(); // same panels, smooth inside, tucked up to the trim
+  lining.setAttribute('position', new THREE.BufferAttribute(i16(DATA.vl, 3), 3));
+  lining.setAttribute('normal', new THREE.BufferAttribute(i8(DATA.vm, 1), 3));
+  const rim = (d, r, closed = true) => {
     const p = i16(d, 3), v = []; for (let i = 0; i < p.length; i += 3) v.push(new THREE.Vector3(p[i], p[i + 1], p[i + 2]));
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v, true), 440, r, 10, true);
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v, closed), 440, r, 10, closed);
   };
-  return shared = { stone, glint, cloth, rims: [rim(DATA.ro, .024), rim(DATA.rh, .020)] };
+  return shared = { stone, glint, cloth, lining, rims: [rim(DATA.ro, .025), rim(DATA.rh, .018)],
+    seams: Object.keys(DATA).filter(k => /^rs/.test(k)).map(k => rim(DATA[k], .0135, false)) };
 }
 
 // A photo studio written as a function: overhead softbox, two strips, a rim, a low fill,
@@ -109,7 +113,7 @@ export function mountShiesty(el, opts = {}) {
   const v3 = a => new THREE.Vector3(...a);
   const U = { body: { value: v3(F.body) }, alt: { value: v3(F.alt) }, altMix: { value: F.altMix }, inner: { value: F.inner },
     refl: { value: F.refl }, floorv: { value: F.floor }, fire: { value: F.fire }, foil: { value: F.foil }, cloth: { value: v3(F.cloth) },
-    sheen: { value: v3(F.sheen) }, lining: { value: v3(F.lining) }, px: { value: 1 }, asp: { value: 1 } };
+    sheen: { value: v3(F.sheen) }, lining: { value: v3(F.lining) }, trim: { value: v3(F.trim) }, metal: { value: F.metal }, cord: { value: v3(F.cord) }, px: { value: 1 }, asp: { value: 1 } };
 
   const stones = new THREE.Mesh(P.stone, new THREE.ShaderMaterial({ uniforms: U,
     vertexShader: PLACE + `
@@ -149,7 +153,7 @@ export function mountShiesty(el, opts = {}) {
   const clothV = `attribute float edge,ao; varying vec3 vN,vW; varying float vEd,vAo;
     void main(){ vEd=edge; vAo=ao; vN=mat3(modelMatrix)*normal; vec4 w=modelMatrix*vec4(position+normal*OFF,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
   const clothF = `uniform vec3 cloth,sheen,lining; varying vec3 vN,vW; varying float vEd,vAo;
-    void main(){ if(vEd<0.) discard; vec3 n=normalize(vN), v=normalize(cameraPosition-vW);
+    void main(){ if(vEd<-.010) discard; vec3 n=normalize(vN), v=normalize(cameraPosition-vW);
       #ifdef INSIDE
         n=-n; float l=.35+.65*max(dot(n,normalize(vec3(-.2,.5,.8))),0.);
         float knit=.86+.14*sin(vW.y*150.)*sin(vW.x*110.); vec3 c=lining*l*l*1.5*knit*(.35+.65*smoothstep(-.5,.45,vW.y));
@@ -159,14 +163,21 @@ export function mountShiesty(el, opts = {}) {
       #endif
       c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
   const outer = new THREE.Mesh(P.cloth, new THREE.ShaderMaterial({ uniforms: U, vertexShader: '#define OFF 0.\n' + clothV, fragmentShader: clothF }));
-  const inner = new THREE.Mesh(P.cloth, new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, vertexShader: '#define OFF -.022\n' + clothV, fragmentShader: '#define INSIDE\n' + clothF }));
-  const rimM = new THREE.ShaderMaterial({ uniforms: U,
-    vertexShader: `varying vec3 vN,vW; varying vec2 vU; void main(){ vU=uv; vN=mat3(modelMatrix)*normal; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: STUDIO + `uniform vec3 cloth,sheen; varying vec3 vN,vW; varying vec2 vU;
+  const inner = new THREE.Mesh(P.lining, new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, vertexShader: '#define OFF 0.\n' + clothV, fragmentShader: '#define INSIDE\n' + clothF }));
+  const tubeV = `varying vec3 vN,vW; varying vec2 vU; void main(){ vU=uv; vN=mat3(modelMatrix)*normal; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  // polished edge: a smooth rod that mirrors the studio
+  const rimM = new THREE.ShaderMaterial({ uniforms: U, vertexShader: tubeV,
+    fragmentShader: STUDIO + `uniform vec3 trim; uniform float metal; varying vec3 vN,vW; varying vec2 vU;
+      void main(){ vec3 n=normalize(vN), v=normalize(cameraPosition-vW); float f=pow(1.-max(dot(n,v),0.),5.);
+        vec3 r=reflect(-v,n), c=min(studio(r),3.)*mix(trim,vec3(1.),f*.6)*metal;
+        c+=trim*(.05+.26*pow(.5+.5*dot(n,normalize(vec3(-.45,.62,.64))),2.))*metal;
+        gl_FragColor=vec4(tone(c),1.); }` });
+  // seam cord: twisted thread
+  const cordM = new THREE.ShaderMaterial({ uniforms: U, vertexShader: tubeV,
+    fragmentShader: STUDIO + `uniform vec3 cord,sheen; varying vec3 vN,vW; varying vec2 vU;
       void main(){ vec3 n=normalize(vN), v=normalize(cameraPosition-vW); float l=.5+.5*dot(n,normalize(vec3(-.45,.62,.64)));
-        float rib=.72+.28*sin(vU.x*2600.+vU.y*6.28); float f=pow(1.-max(dot(n,v),0.),3.);
-        vec3 c=(cloth*1.5*l*l+sheen*(.18*f+.10*pow(l,8.)))*rib; gl_FragColor=vec4(tone(c),1.); }` });
-  g.add(inner, outer, stones, ...P.rims.map(r => new THREE.Mesh(r, rimM)));
+        float tw=.7+.3*sin(vU.x*1500.+vU.y*6.28); vec3 c=(cord*1.6*l*l+sheen*.10*pow(l,8.))*tw; gl_FragColor=vec4(tone(c),1.); }` });
+  g.add(inner, outer, stones, ...P.rims.map(r => new THREE.Mesh(r, rimM)), ...P.seams.map(r => new THREE.Mesh(r, cordM)));
 
   const glints = new THREE.Mesh(P.glint, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false,
     premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
