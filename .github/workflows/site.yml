@@ -29,6 +29,9 @@ jobs:
       - name: get fresh ski reports and mountain weather
         run: node update.mjs || echo "the mountains did not answer, keeping the last data"
         working-directory: powder
+      - name: get a fresh backup copy of the city's weather
+        run: node update.mjs || echo "the forecast did not answer, keeping the last copy"
+        working-directory: caelum
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
