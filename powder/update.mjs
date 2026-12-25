@@ -1,6 +1,8 @@
 /* node update.mjs  ->  refreshes live.json. The site's hourly GitHub job runs this.
    Trails and lifts: each mountain's own report. If that doesn't answer, a public hourly copy of it. If neither does, the last good one stays.
-   Weather: four models from Open-Meteo, and the middle of them is used, so one excited model can't invent a powder day. */
+   Weather: nine models, all free from Open-Meteo. Tested on five weather stations near these mountains (Dec 2025 to Mar 2026, Nov to Dec 2026):
+   temperature and wind do best as half the US national blend and half the average of the rest with the extremes cut;
+   rain and snow do best as the middle of them all, so one excited model can't invent a powder day. */
 import {readFile,writeFile} from 'node:fs/promises';
 export const PLACES={sugarloaf:{base:'https://www.sugarloaf.com',code:'sl',top:[45.0314,-70.3131,1270],low:500,h:[8.5,15.83]},sundayriver:{base:'https://www.sundayriver.com',code:'sr',top:[44.46,-70.88,900],low:245,h:[8,16]}};
 const COPY='https://raw.githubusercontent.com/jacobschulman/ski-run-scraper/main/data',UA={'User-Agent':'powder/1.0 (+https://wilmasterson.com/powder)',Accept:'application/json'};
@@ -19,16 +21,21 @@ async function report(k,p){let a=null,b=null;try{a=fromReport(await get(`${p.bas
   const got=a&&Object.values(a.trails).filter(t=>t[1]).length,odd=a&&a.want!=null&&Math.abs(got-a.want)>3;
   if(!a||odd)try{b=await copy(k,p)}catch(e){console.log(k,'copy:',e.message)}
   if(!a){if(b)b.src='copy';return b}if(odd&&b){for(const n in a.trails)a.trails[n][1]=b.trails[n]?.[1]??0;a.src='own, grooming from copy'}else a.src='own';delete a.want;return a}
-const MODELS=['gfs_seamless','ecmwf_ifs025','icon_seamless','gem_seamless'],VARS=['temperature_2m','rain','snowfall','wind_speed_10m','wind_gusts_10m','wind_direction_10m','cloud_cover'];
-const mid=a=>{a=a.filter(v=>v!=null).sort((p,q)=>p-q);const n=a.length;return n?n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2:0};
-const om=(p,el,v)=>get(`https://api.open-meteo.com/v1/forecast?latitude=${p[0]}&longitude=${p[1]}&elevation=${el}&hourly=${v}&past_days=4&forecast_days=7&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York&models=${MODELS}`);
-export function blend(a,b){const h=a.hourly,n=h.time.length,at=(src,v,i)=>MODELS.map(m=>src[v+'_'+m]?.[i]),r=(x,d)=>+x.toFixed(d),each=(src,v,d)=>Array.from({length:n},(_,i)=>r(mid(at(src,v,i)),d));
+export const MODELS=['gfs_global','gfs_hrrr','ncep_nbm_conus','ecmwf_ifs','ecmwf_aifs025_single','icon_global','gem_global','gem_regional','gem_hrdps_continental'],NBM='ncep_nbm_conus';
+const VARS=['temperature_2m','rain','snowfall','wind_speed_10m','wind_gusts_10m','wind_direction_10m','cloud_cover'],avg=a=>a.reduce((p,q)=>p+q,0)/a.length;
+const sorted=a=>a.filter(v=>v!=null).sort((p,q)=>p-q),mid=a=>{a=sorted(a);const n=a.length;return n?n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2:0};
+const trim=a=>{a=sorted(a);const c=a.length>=5?Math.floor(a.length*.2):0;return a.length?avg(a.slice(c,a.length-c)):0},lean=(a,b)=>b==null?trim(a):.5*b+.5*trim(a);
+const ask=(p,el,v,ms)=>get(`https://api.open-meteo.com/v1/forecast?latitude=${p[0]}&longitude=${p[1]}&elevation=${el}&hourly=${v}&past_days=4&forecast_days=7&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York&models=${ms}`);
+// all at once. If a model has been retired the whole request fails, so then ask one by one and go on with whoever answers
+async function om(p,el,v){try{return await ask(p,el,v,MODELS)}catch(e){console.log('weather, all at once:',e.message);let o=null;for(const m of MODELS)try{const d=await ask(p,el,v,m);o=o||{utc_offset_seconds:d.utc_offset_seconds,hourly:{time:d.hourly.time}};for(const x of v)o.hourly[x+'_'+m]=d.hourly[x]}catch(q){console.log(m,q.message)}if(!o||Object.keys(o.hourly).length<3*v.length+1)throw Error('too few models answered');return o}}
+export function blend(a,b){const h=a.hourly,n=h.time.length,at=(src,v,i)=>MODELS.map(m=>src[v+'_'+m]?.[i]),r=(x,d)=>+x.toFixed(d),each=(src,v,d)=>Array.from({length:n},(_,i)=>r(lean(at(src,v,i),src[v+'_'+NBM]?.[i]),d));
   // rain and snow are compared three hours at a time, since models rarely agree on the exact hour
-  const wet=v=>{const o=[];for(let i=0;i<n;i+=3){const s=MODELS.map(m=>{const x=(h[v+'_'+m]||[]).slice(i,i+3).filter(q=>q!=null);return x.length?x.reduce((p,q)=>p+q,0):null});const k=Math.min(3,n-i);for(let j=0;j<k;j++)o.push(r(mid(s)/3,3))}return o};
+  const wet=v=>{const o=[];for(let i=0;i<n;i+=3){const k=Math.min(3,n-i),s=MODELS.map(m=>{const x=(h[v+'_'+m]||[]).slice(i,i+3).filter(q=>q!=null);return x.length===k?x.reduce((p,q)=>p+q,0):null});for(let j=0;j<k;j++)o.push(r(mid(s)/k,3))}return o};
   const D=Array.from({length:n},(_,i)=>{let s=0,c=0;for(const d of at(h,VARS[5],i))if(d!=null){s+=Math.sin(d*Math.PI/180);c+=Math.cos(d*Math.PI/180)}return Math.round((Math.atan2(s,c)*180/Math.PI+360)%360)});
-  const sp=MODELS.map(m=>{const o=[];for(let i=0;i<n;i+=24)o.push(r((h['snowfall_'+m]||[]).slice(i,i+24).reduce((p,q)=>p+(q||0),0),1));return o});
+  // each day's snow by model, lowest and highest left out, to say so when they disagree. A model counts only on days it covers
+  const lo=[],hi=[];for(let i=0;i<n;i+=24){const x=sorted(MODELS.map(m=>{const d=(h['snowfall_'+m]||[]).slice(i,i+24).filter(q=>q!=null);return d.length>=20?d.reduce((p,q)=>p+q,0):null})),c=x.length>=5?1:0;lo.push(r(x[c]??0,1));hi.push(r(x[x.length-1-c]??0,1))}
   const off=a.utc_offset_seconds/3600,z=(off<0?'-':'+')+String(Math.abs(off)).padStart(2,'0')+':00';
-  return{t0:h.time[0]+':00'+z,T:each(h,VARS[0],1),B:each(b.hourly,VARS[0],1),W:each(h,VARS[3],1),G:each(h,VARS[4],1),C:each(h,VARS[6],0),D,R:wet('rain'),S:wet('snowfall'),sp}}
+  return{t0:h.time[0]+':00'+z,T:each(h,VARS[0],1),B:each(b.hourly,VARS[0],1),W:each(h,VARS[3],1),G:each(h,VARS[4],1),C:each(h,VARS[6],0),D,R:wet('rain'),S:wet('snowfall'),sp:[lo,hi],n:MODELS.filter(m=>h['temperature_2m_'+m]?.some(x=>x!=null)).length}}
 if(process.argv[1]?.endsWith('update.mjs')){const old=JSON.parse(await readFile('live.json','utf8').catch(()=>'{}')),out={at:new Date().toISOString()};
   for(const[k,p]of Object.entries(PLACES)){const[r,w]=await Promise.allSettled([report(k,p),Promise.all([om(p.top,p.top[2],VARS),om(p.top,p.low,[VARS[0]])]).then(x=>blend(...x))]);const o=old[k]||{};
     const rr=r.status==='fulfilled'&&r.value||null;if(w.status!=='fulfilled')console.log(k,'weather:',w.reason?.message);

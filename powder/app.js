@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const IDS=['sugarloaf','sundayriver'],M={},store={get(k,d){try{return JSON.parse(localStorage.getItem('powder-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('powder-'+k,JSON.stringify(v))}catch{}}};
 const PAL={light:{bg:'#f4ede5',ink:'#3b2219',good:'#ffffff',ice:'#2f62d8',wet:'#c98a9a',pow:'#f0ae45',lift:'#b8305a',hold:'#d07a2c',d:['#5d9a6a','#4a76d8','#3b2219','#a03248']},dark:{bg:'#0b0c10',ink:'#f1e7dc',good:'#fffaf2',ice:'#3f7bff',wet:'#b57f8e',pow:'#ffcf7d',lift:'#ff8fb0',hold:'#ffb067',d:['#7fc08d','#6f9bff','#f1e7dc','#ff6f7d']}};
-let taught={};let S,P,L,m,i=0,now=0,end=0,playing=false,layer=0,dark=null,view='front',fly=null,hl=-1,near=-1,last=0,lastText=0,picks=[],flat=store.get('flat',0),only={snow:null,level:null},bestW=null,spin=true,resume=0,ver=0;
+let taught={};let S,P,L,m,i=0,now=0,end=0,playing=false,layer=0,dark=null,view='front',fly=null,hl=-1,near=-1,last=0,lastText=0,picks=[],flat=0,only={snow:null,level:null},bestW=null,spin=true,resume=0,ver=0;
 const low=s=>s.toLowerCase(),at=j=>Date.parse(m.wx.t0)+j*HOUR,idx=t=>(t-Date.parse(m.wx.t0))/HOUR,h1=t=>{const h=Math.round(hourOf(t))%24;return h===12?'noon':(h%12||12)+(h<12?'am':'pm')},span=(a,b)=>`${h1(a)} to ${h1(b)}`,inch=v=>v<.1?'0':v<1?v.toFixed(1).replace(/^0/,''):Math.round(v);
 const isNow=()=>Math.abs(i-now)<.02,num=s=>{const x=/^(\d+):(\d+)/.exec(s||'');return x?+x[1]+x[2]/60:null};
 /* when the lifts turn. The report's own times count for the next ski day; after that, the usual hours */
@@ -68,6 +68,7 @@ function text(w,B,t){const s=overall(B),R=m.rep,W=$('when');
   const pow=m.trails.some(x=>x.o&&isEpic(trailSnow(m,x,B)))?'epic':m.trails.some(x=>x.o&&kind(trailSnow(m,x,B))==='powder');if(pow!==hasPow){hasPow=pow;if(!pow&&only.snow==='powder')only.snow=null;keys()}
   for(const x of m.trails)x.adj=learned(m,x,i);S.show(x=>(!only.level||x.d===only.level)&&(!only.snow||x.o&&kind(trailSnow(m,x,B))===only.snow));
   if(near<0||!playing)below();
+  {const x=near<0?s:trailSnow(m,m.trails[near],B);$('mini').innerHTML=off()?'':`${isNow()?'right now':wd(t)+' '+h1(t)}<i style="--c:var(--${kind(x)})"></i>${term(x)}, ${Math.round(w.T)}°, gusts ${Math.round(w.G)}`}
   $('slide').value=i-now;$('slide').setAttribute('aria-valuetext',`${wd(t)} ${h1(t)}, ${rate(score)}`)}
 /* what it will feel like, in a sentence */
 function feel(s,t){const k=kind(s),soak=m.soaked[Math.floor(i)],r=soak&&i-idx(soak)<96?wd(soak):null,steep=t.max>.45&&k!=='powder'?' The steep part will be slicker.':'';
@@ -136,11 +137,12 @@ function open(id,j){m=M[id];m.next=null;S.load(m);S.dirty=true;clockIn();hl=-1;S
   const w=t=>new Date(t).toLocaleString('en-US',{timeZone:TZ,weekday:'long',hour:'numeric',minute:'2-digit'}),old=Date.now()-Date.parse(m.wxAt);$('src').textContent=`${m.id==='sundayriver'?'Sunday River':'Sugarloaf'}’s report is from ${w(m.rep.at)}. Weather is from ${w(m.wxAt)}${old>12*HOUR?', which is getting old':''}.`}
 function clockIn(){now=clamp(idx(Date.now()),0,m.wx.T.length-30);end=Math.min(m.wx.T.length-1,now+168);$('slide').max=end-now}
 const run=v=>{playing=v;$('b-play').classList.toggle('on',v);$('b-play').title=v?'Pause':'Play';$('b-play').setAttribute('aria-label',v?'Pause':'Play')};
+const onScreen=()=>{const r=gl.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
 function tick(ts){requestAnimationFrame(tick);const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;if(!m)return;
   if(playing){let j=i+dt*(end-now)/56;if(j>=end)j=now;const w=ts-lastText>200;if(w)lastText=ts;set(j,w)}
   if(goal&&Math.abs(cur.D-goal.D)>.002)mixIn(1-Math.exp(-dt*3.2));
   if(near<0){if(fly){const k=1-Math.exp(-dt*3.2),v=S.view;let d=0;for(const q in fly){v[q]+=(fly[q]-v[q])*k;d+=Math.abs(fly[q]-v[q])}if(d<.004)fly=null}else if(spin&&!drag&&!still)S.view.yaw+=dt*(.075-.04*Math.cos(S.view.yaw));else if(!spin&&!still&&view!=='bird'&&hl<0&&ts>resume){spin=true;lock(null)}}
-  const f=S.u.uFlat;f.value+=(flat-f.value)*(still?1:1-Math.exp(-dt*3));if(scrollY<innerHeight*.98)S.frame(still?0:dt);P.on?moveLays():moveTags()}
+  const f=S.u.uFlat;f.value+=(flat-f.value)*(still?1:1-Math.exp(-dt*3));if(onScreen())S.frame(still?0:dt);P.on?moveLays():moveTags()}
 function swap(id){gl.classList.remove('on');setTimeout(()=>{if(near>=0){near=-1;P.on=false;$('stage').classList.remove('near');$('back').hidden=true;$('lays').textContent=''}const t=isNow()?null:at(i);open(id);if(t)set(idx(t));gl.classList.add('on')},still?0:500)}
 let drag=null,moved=0;const gl=$('gl'),pts=new Map();
 function hit(X,Y){let b=null,bd=15;m.trails.forEach((t,id)=>{if(!S.vis[id*4])return;for(let k=0;k<t.pts.length;k+=3){const p=t.pts[k],q={x:p.x,y:S.Y(p.e)+.009,z:p.z},[x,y]=S.to2(q),d=Math.hypot(x-X,y-Y)+(t.o?0:4);if(d<bd&&Math.hypot(p.x,p.z)<m.R/1000&&S.seen(q)){bd=d;b={id,t}}}});m.lifts.forEach(l=>{for(let k=0;k<l.c.length;k++){const[x,y]=S.to2(l.c[k]),d=Math.hypot(x-X,y-Y)+3;if(d<Math.min(bd,10)){bd=d;b={l}}}});return b}
@@ -159,8 +161,13 @@ $('slide').oninput=e=>{run(false);set(now+ +e.target.value)};$('slide').onkeydow
 $('b-play').onclick=()=>run(!playing);$('b-now').onclick=()=>{run(false);clockIn();set(now)};
 $('b-best').onclick=()=>{run(false);if(bestW)set(bestW.j);else $('l3').textContent='No three hours of lifts left in this forecast.'};
 $('go').addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b)S.u.uHl.value=hl=+b.dataset.id});$('go').addEventListener('pointerout',()=>{S.u.uHl.value=hl=-1});$('go').onclick=e=>{const b=e.target.closest('button');if(b)openUp(+b.dataset.id)};
-const shape=()=>$('b-shape').setAttribute('aria-pressed',!flat);$('b-shape').onclick=()=>{flat=flat?0:1;store.set('flat',flat);shape()};$('b-front').onclick=()=>goto('front');$('b-bird').onclick=()=>goto('bird');
+let bare=store.get('bare',0);const strips=()=>{S.bare=!!bare;const b=$('b-bare'),s=bare?'Show the mountain':'Just the trails';b.setAttribute('aria-pressed',!!bare);b.title=s;b.setAttribute('aria-label',s)};$('b-bare').onclick=()=>{bare=bare?0:1;store.set('bare',bare);strips()};
+$('b-front').onclick=()=>goto('front');$('b-bird').onclick=()=>goto('bird');
 $('b-dark').onclick=()=>{mode=MODES[(MODES.indexOf(mode)+1)%3];store.set('mode',mode);face();dress()};
+/* phone: the mountain names sit up top, and the long lists fold away */
+const small=matchMedia('(max-width:700px)'),home=$('mts').parentNode,folds=[...document.querySelectorAll('#full,#nums>div,#two>div,#how')];
+for(const f of folds){f.classList.add('fold');const h=f.querySelector('h2,h3'),flip=()=>{if(small.matches)h.setAttribute('aria-expanded',f.classList.toggle('open'))};h.onclick=flip;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}}}
+const fit=()=>{const p=small.matches;(p?$('stage'):home).append($('mts'));p?$('ctl').append($('b-bare')):$('b-front').before($('b-bare'));for(const f of folds){const h=f.querySelector('h2,h3');if(p){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',f.classList.contains('open'))}else for(const a of['tabindex','role','aria-expanded'])h.removeAttribute(a)}};small.addEventListener('change',fit);fit();
 $('b-info').onclick=()=>$('how').scrollIntoView({behavior:still?'auto':'smooth'});
 let wl;$('b-full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await $('stage').requestFullscreen();try{wl=await navigator.wakeLock.request('screen')}catch{}}}catch{}};
 let rest;const wake=()=>{$('stage').classList.remove('idle');clearTimeout(rest);rest=setTimeout(()=>{if(scrollY<60&&!$('foot').contains(document.activeElement?.matches?.(':focus-visible')?document.activeElement:null)&&matchMedia('(hover:hover)').matches)$('stage').classList.add('idle')},document.fullscreenElement?4e3:3e4)};for(const k of['pointermove','pointerdown','keydown'])addEventListener(k,wake,true);document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){wl?.release?.();wl=null}wake()});
@@ -173,5 +180,5 @@ setInterval(async()=>{try{const[n,c]=await Promise.all([pull(),teach()]);if(n.at
 (async()=>{try{S=new Scene(gl);P=new Pack(S)}catch(e){$('l1').textContent='This needs WebGL, which this browser has turned off.';return}
   try{const[a,,...b]=await Promise.all([pull(),teach(),...IDS.map(async k=>{const r=await fetch(k+'.json');if(!r.ok)throw 0;return r.json()})]);L=a;IDS.forEach((k,j)=>{M[k]=b[j];join(k)})}catch(e){$('l1').textContent='The mountain didn’t load. Try again in a minute.';return}
   for(const k of IDS){const b=document.createElement('button');b.className='q';b.dataset.id=k;b.textContent=M[k].name;b.onclick=()=>m.id!==k?swap(k):near>=0&&closeUp();$('mts').append(b)}
-  face();S.col={};S.size();S.u.uFlat.value=flat;shape();lock(null);const id=location.hash.slice(1);open(IDS.includes(id)?id:IDS[0]);keys();gl.classList.add('on');document.fonts?.ready.then(strip);wake();window.POW={S,P,set:j=>{run(false);set(now+j)},go:t=>set(idx(Date.parse(t))),step:dt=>{S.frame(dt);P.on?moveLays():moveTags()},up:n=>{near=m.trails.findIndex(t=>t.n===n);P.open();$('stage').classList.add('near');$('back').hidden=false;$('back').textContent='← '+m.name;set(i);P.set(m.trails[near],trailSnow(m,m.trails[near],snowAt(m,i)),true)},get now(){return now},get m(){return m},get best(){return bestW},snap:()=>{cur=null;mixIn(1);S.dirty=true;set(i)}};requestAnimationFrame(tick)})();
+  face();S.col={};S.size();S.u.uFlat.value=flat;strips();lock(null);const id=location.hash.slice(1);open(IDS.includes(id)?id:IDS[0]);keys();gl.classList.add('on');document.fonts?.ready.then(strip);wake();window.POW={S,P,set:j=>{run(false);set(now+j)},go:t=>set(idx(Date.parse(t))),step:dt=>{S.frame(dt);P.on?moveLays():moveTags()},up:n=>{near=m.trails.findIndex(t=>t.n===n);P.open();$('stage').classList.add('near');$('back').hidden=false;$('back').textContent='← '+m.name;set(i);P.set(m.trails[near],trailSnow(m,m.trails[near],snowAt(m,i)),true)},get now(){return now},get m(){return m},get best(){return bestW},snap:()=>{cur=null;mixIn(1);S.dirty=true;set(i)}};requestAnimationFrame(tick)})();
 }

@@ -10,7 +10,7 @@ vec4 P=position.x<.5?A:B;P.xy+=n*position.y*w/uPx*P.w;gl_Position=P;vC=position.
 class Scene{
   constructor(cv){this.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});this.s=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(28,1,.05,60);this.cv=cv;
     this.view={yaw:0,pitch:.36,zoom:1};this.drift=0;this.t=0;
-    this.u={uR:{value:3},uFlat:{value:0},uT:{value:0},uBg:{value:new THREE.Color()},uInk:{value:new THREE.Color()},uGood:{value:new THREE.Color()},uIce:{value:new THREE.Color()},uWet:{value:new THREE.Color()},uPow:{value:new THREE.Color()},uV:{value:null},uD:{value:1},uB:{value:Array.from({length:16},()=>new THREE.Vector4())},uE:{value:new THREE.Vector2(500,1270)},uHl:{value:-1},uLayer:{value:0},uC:{value:[0,1,2,3].map(()=>new THREE.Color())},uPx:{value:new THREE.Vector2(1,1)},uDpr:{value:1},
+    this.u={uR:{value:3},uFlat:{value:0},uLand:{value:1},uT:{value:0},uBg:{value:new THREE.Color()},uInk:{value:new THREE.Color()},uGood:{value:new THREE.Color()},uIce:{value:new THREE.Color()},uWet:{value:new THREE.Color()},uPow:{value:new THREE.Color()},uV:{value:null},uD:{value:1},uB:{value:Array.from({length:16},()=>new THREE.Vector4())},uE:{value:new THREE.Vector2(500,1270)},uHl:{value:-1},uLayer:{value:0},uC:{value:[0,1,2,3].map(()=>new THREE.Color())},uPx:{value:new THREE.Vector2(1,1)},uDpr:{value:1},
       uWind:{value:new THREE.Vector2()},uLine:{value:0},uRain:{value:0},uSnow:{value:0},uTop:{value:2.6}};
     this.vis=new Uint8Array(1024).map((_,i)=>i%4?128:255);const V=this.u.uV.value=new THREE.DataTexture(this.vis,256,1,THREE.RGBAFormat);V.needsUpdate=true;this.weather()}
   show(f){let c=false;this.m.trails.forEach((t,i)=>{const v=f(t,i)?255:0,l=t.adj||[0,0,0],e=[v,...[l[0],l[1],l[2]/5].map(x=>Math.round(128+127*clamp(x,-1,1)))];for(let k=0;k<4;k++)if(this.vis[i*4+k]!==e[k]){this.vis[i*4+k]=e[k];c=true}});if(c)this.u.uV.value.needsUpdate=true}
@@ -26,14 +26,14 @@ class Scene{
     const p=new Float32Array(N*N*3),el=new Float32Array(N*N),ix=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i;p[k*3]=(i/(N-1)*2-1)*L;p[k*3+1]=this.Y(m.H[k]);p[k*3+2]=-(j/(N-1)*2-1)*L;el[k]=m.H[k];if(i<N-1&&j<N-1){const r=Math.min(Math.hypot(p[k*3],p[k*3+2]));if(r<this.u.uR.value+.06)ix.push(k,k+1,k+N,k+1,k+N+1,k+N)}}
     const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(p,3));G.setAttribute('el',new THREE.BufferAttribute(el,1));G.setIndex(ix);
     const land=new THREE.Mesh(G,this.mat({transparent:true,depthWrite:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:2,vertexShader:`attribute float el;varying float vE;varying vec3 vP;varying float vZ;void main(){vE=el;vP=position;vec4 q=viewMatrix*vec4(position,1.);vZ=-q.z;gl_Position=projectionMatrix*q;}`,
-      fragmentShader:EDGE+`uniform vec3 uBg,uInk,uIce;uniform float uD,uDpr;uniform vec2 uE;varying float vE,vZ;varying vec3 vP;
+      fragmentShader:EDGE+`uniform vec3 uBg,uInk,uIce;uniform float uD,uDpr,uLand;uniform vec2 uE;varying float vE,vZ;varying vec3 vP;
 float ln(float f,float w){float d=fwidth(f);float x=abs(fract(f-.5)-.5)/max(d,1e-5);return (1.-smoothstep(w*.5,w*.5+1.,x))*(1.-smoothstep(.22,.6,d));}
 void main(){float r=length(vP.xz);float e=edge(vP.xz);if(e<.01)discard;vec3 n=normalize(cross(dFdx(vP),dFdy(vP)));if(n.y<0.)n=-n;
 float lit=dot(n,normalize(vec3(.55,.62,-.45)));float a=ln(vE/20.,.45*uDpr)*.24,b=ln(vE/100.,.7*uDpr)*.42;float up=smoothstep(uE.x-150.,uE.y,vE);
 float k=max(a,b)*mix(.62,1.25,up)*mix(.75,1.15,clamp(lit,0.,1.));
 vec3 base=mix(uBg,uInk,mix(.055,.10,uD)*clamp(lit*1.15-.1,0.,1.)*mix(.7,1.,up));if(uD<.5)base=mix(uBg,uInk,.075*(1.-clamp(lit,0.,1.)));
 vec3 c=mix(base,uInk,k);float rim=(1.-uFlat)*(1.-smoothstep(0.,1.6*uDpr,abs(r-uR)/max(fwidth(r),1e-5)-.5));c=mix(c,uInk,rim*.5);
-gl_FragColor=vec4(c,e);}`}));land.renderOrder=0;g.add(land);
+gl_FragColor=vec4(c,e*uLand);}`}));land.renderOrder=0;g.add(land);this.land=land;
     this.trails(m,g);this.lifts(m,g);this.seedWind()}
   Y(h){return(h-this.lo)/1000*TALL}
   h(x,z){const m=this.m,N=m.N,L=m.half/1000,u=clamp((x/L+1)/2*(N-1),0,N-1.001),v=clamp((-z/L+1)/2*(N-1),0,N-1.001),i=u|0,j=v|0,f=u-i,g=v-j,H=m.H,k=j*N+i;return(H[k]*(1-f)+H[k+1]*f)*(1-g)+(H[k+N]*(1-f)+H[k+N+1]*f)*g}
@@ -91,11 +91,13 @@ float Y=y*uTop;vec3 q=vec3(p.x,Y,p.y);${k?`q+=vec3(-uWind.x*.16,1.,-uWind.y*.16)
     this.rain=new THREE.LineSegments(mk(5200,1),this.mat({vertexShader:V(1),fragmentShader:F(1)}));this.snow=new THREE.Points(mk(6400),this.mat({vertexShader:V(0),fragmentShader:F(0)}));for(const o of[this.rain,this.snow]){o.frustumCulled=false;o.renderOrder=7;this.s.add(o)}}
   air(w){this.wx=w;const a=(w.D+180)*Math.PI/180,k=w.G/30,u=this.u;u.uWind.value.set(Math.sin(a)*k,-Math.cos(a)*k);u.uLine.value=clamp(this.Y(w.line),-9,9);const P=w.R+w.S/10;u.uRain.value=P>.0015?clamp(.06+P/.2):0;u.uSnow.value=P>.0015?clamp(.12+P/.07):0;this.rain.visible=w.line>this.lo&&P>.0015;this.snow.visible=w.line<this.hi+400&&P>.0015}
   size(){const w=this.cv.clientWidth,h=this.cv.clientHeight,d=Math.min(2,devicePixelRatio||1);if(this.w===w&&this.hh===h)return;this.w=w;this.hh=h;this.r.setPixelRatio(d);this.r.setSize(w,h,false);this.u.uPx.value.set(w*d/2,h*d/2);this.u.uDpr.value=d;this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.resized=true}
-  place(){const R=this.u.uR.value,v=this.view,a=this.w/this.hh,yaw=v.yaw,top=(this.hi-this.lo)/1000*TALL;const fl=this.u.uFlat.value,need=a>1.25?lerp(1.5,1.2,fl):lerp(1.62,1.25,fl)/Math.max(.46,a*.86),d=R*need/Math.tan(14*Math.PI/180)*.62/v.zoom*(1+.24*clamp((v.pitch-.8)/.7)),k=clamp((v.pitch-.3)/1.1);
+  place(){const R=this.u.uR.value,v=this.view,a=this.w/this.hh,yaw=v.yaw,top=(this.hi-this.lo)/1000*TALL;const fl=this.u.uFlat.value,need=a>1.25?lerp(1.5,1.2,fl):lerp(1.62,1.25,fl)/Math.max(.46,a*.86),d=R*need/Math.tan(14*Math.PI/180)*.62/v.zoom*(a>1.25?1:lerp(.78,1,this.u.uLand.value))*(1+.24*clamp((v.pitch-.8)/.7)),k=clamp((v.pitch-.3)/1.1);
     const T=new V3(0,lerp(top*.34,top*.2,k),0);this.cam.position.set(T.x+Math.sin(yaw)*Math.cos(v.pitch)*d,T.y+Math.sin(v.pitch)*d,T.z-Math.cos(yaw)*Math.cos(v.pitch)*d);this.cam.up.set(0,1,0);this.cam.lookAt(T);
     // sit a little right and low of centre, clear of the words
-    const sx=a>1.25?-.075:0,sy=a>1.25?.02:-.05;this.cam.setViewOffset(this.w,this.hh,sx*this.w,sy*this.hh,this.w,this.hh);this.cam.updateMatrixWorld()}
-  frame(dt){this.t+=dt;this.u.uT.value=this.t;this.size();if(!this.g)return;if(this.pack?.on){this.pack.frame(dt);return}this.wind(dt);this.chairs();this.place();this.r.render(this.s,this.cam)}
+    const sx=a>1.25?-.075:0,sy=a>1.25?.02:a>.7?.05:-.05;this.cam.setViewOffset(this.w,this.hh,sx*this.w,sy*this.hh,this.w,this.hh);this.cam.updateMatrixWorld()}
+  // the mountain can step aside and leave the trails and lifts hanging where they are
+  ground(dt){const l=this.u.uLand,to=this.bare?0:1;l.value+=(to-l.value)*(dt?1-Math.exp(-dt*5):1);if(Math.abs(to-l.value)<.01)l.value=to;this.land.visible=l.value>0;this.land.material.depthWrite=!this.bare;this.windM.visible=!this.bare;}
+  frame(dt){this.t+=dt;this.u.uT.value=this.t;this.size();if(!this.g)return;if(this.pack?.on){this.pack.frame(dt);return}this.ground(dt);if(!this.bare)this.wind(dt);this.chairs();this.place();this.r.render(this.s,this.cam)}
   to2(p){const q=new V3(p.x,p.y,p.z).project(this.cam);return[(q.x+1)/2*this.w,(1-q.y)/2*this.hh]}
-  seen(p){const c=this.cam.position;for(let i=1;i<26;i++){const k=i/26*.35,x=lerp(p.x,c.x,k),y=lerp(p.y+.03,c.y,k),z=lerp(p.z,c.z,k);if(Math.abs(x)<this.m.half/1000&&Math.abs(z)<this.m.half/1000&&this.Y(this.h(x,z))>y+.004)return false}return true}
+  seen(p){if(this.bare)return true;const c=this.cam.position;for(let i=1;i<26;i++){const k=i/26*.35,x=lerp(p.x,c.x,k),y=lerp(p.y+.03,c.y,k),z=lerp(p.z,c.z,k);if(Math.abs(x)<this.m.half/1000&&Math.abs(z)<this.m.half/1000&&this.Y(this.h(x,z))>y+.004)return false}return true}
 }
