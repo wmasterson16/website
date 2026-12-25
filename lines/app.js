@@ -2,7 +2,7 @@ import {SPOTS,FEED} from './spots.js?v=15';
 import * as M from './surf.js?v=32';
 import {Sea,rgb,mix,css,paper} from './sea.js?v=32';
 import {pull} from './feed.js?v=11';
-import {stage,skyAt,shapeOf} from './stage.js?v=37';
+import {stage,skyAt,shapeOf} from './stage.js?v=38';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lines-'+k,JSON.stringify(v))}catch{}}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,TZ='America/New_York';
@@ -42,13 +42,15 @@ const H_=s=>mine?made(s):F_[s.id][t];
 const nowI=()=>cl(Math.round((Date.now()/1e3-T0)/3600),0,N-1);
 const part=at=>{const h=+hN(at);return h<11?'morning':h<14?'midday':h<17?'afternoon':'evening'};
 const dayWord=at=>{const d=F({dateStyle:'short'}),n=Date.now()/1e3;return d(at)===d(n)?'today':d(at)===d(n+86400)?'tomorrow':low(wl(at))};
+// a day and its part, the way you'd say it: this afternoon, tomorrow morning, saturday afternoon
+const whenWord=at=>{const d=dayWord(at),p=part(at);return d!=='today'?`${d} ${p}`:p==='midday'?'today around noon':`this ${p}`};
 const windWord=(o,s)=>s<4?'barely any wind':(s>24?'strong ':s<9?'light ':'')+(o>.6?'offshore':o<-.6?'onshore':o>.2?'side-offshore':o<-.2?'side-onshore':'side-shore')+' wind';
 // ---------- top ----------
 let rows=[],top=null,flat=null;
 const lead=()=>open||pickd||spots()[0]||SPOTS[0];// opens on the beach you were last looking at, on this device. First time here, or if you have since hidden that one, it opens on Higgins as before
 let pickd=SPOTS.find(s=>s.id===store.get('spot',''))||null;if(pickd&&hidden.includes(pickd.id))pickd=null;const choose=s=>{pickd=s;if(s)store.set('spot',s.id)};
 const bestAt=s=>{const w=pickBest(s);return(w.v<0?pickBest(s,undefined,undefined,undefined,true):w).i};
-const best2=()=>best.v<25?'No daylight hours rate above poor this week. Check back as the forecast moves.':(b=>`Best bet this week: <a href="#${best.s.id}" data-at="${best.i}">${best.s.name}</a> ${dayWord(b.at)} ${part(b.at)}, ${M.range(b.h.ft)} ft at ${Math.round(b.h.T)} seconds with ${windWord(b.off,b.w.s)}.${b.h.ft>5.5&&easy?` That’s solid, experienced-surfer size. Mellower: <a href="#${easy.s.id}" data-at="${easy.i}">${easy.s.name}</a>, ${dayWord(T0+easy.i*3600)} ${part(T0+easy.i*3600)}, ${M.range(F_[easy.s.id][easy.i].h.ft)} ft.`:''}`)(F_[best.s.id][best.i]);
+const best2=()=>best.v<25?'No daylight hours rate above poor this week. Check back as the forecast moves.':(b=>`Best bet this week: <a href="#${best.s.id}" data-at="${best.i}">${best.s.name}</a> ${whenWord(b.at)}, ${M.range(b.h.ft)} ft at ${Math.round(b.h.T)} seconds with ${windWord(b.off,b.w.s)}.${b.h.ft>5.5&&easy?` That’s solid, experienced-surfer size. Mellower: <a href="#${easy.s.id}" data-at="${easy.i}">${easy.s.name}</a>, ${whenWord(T0+easy.i*3600)}, ${M.range(F_[easy.s.id][easy.i].h.ft)} ft.`:''}`)(F_[best.s.id][best.i]);
 function warn(){
   const n=nowI();let top=0,ti=0;for(let i=n;i<N;i++){const h=Math.max(...Object.keys(D.waves).map(z=>parts(z,T0+i*3600).hs));if(h>top){top=h;ti=i}}
   const big=[];for(let i=n;i<N;i++)if(spots().some(s=>F_[s.id][i].heavy))big.push(i);
