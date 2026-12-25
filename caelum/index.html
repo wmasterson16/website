@@ -91,9 +91,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <button class="ic" id="b-bird" aria-label="Bird’s eye view" title="Bird’s eye"><svg viewBox="0 0 26 20"><path d="M1.500 9.500C5 5.200 9.600 5.600 13 11.400 16.400 5.600 21 5.200 24.500 9.500"/></svg></button>
 <button class="ic" id="b-info" aria-label="How it works" title="How it works"><svg viewBox="0 0 26 20"><circle cx="13" cy="10" r="7.500"/><path d="M13 9.500v4M13 6.400v.1"/></svg></button>
 </div></div>
-<div id="tl"><div><div id="ctl"><button class="q ic pl" id="b-play" title="Play the week" aria-label="Play the week"><svg viewBox="0 0 26 20"><path class="p1" d="M9 3.500L19.500 10L9 16.500Z"/><path class="p2" d="M10 4V16M16 4V16"/></svg></button><button class="q" id="b-now">now</button><button class="q" id="b-next" title="The next change in the weather">next change</button></div><div id="mts"><span class="q">caelum</span></div></div>
-<div id="sw"><canvas id="strip"></canvas><input type="range" id="slide" aria-label="Forecast time" min="0" max="10" step="any" value="0"></div></div>
-<div id="keys"><div class="key" id="k-show" role="group" aria-label="What to show"></div><div id="leg"></div></div>
+<div id="tl"><div><div id="ctl"><button class="q ic pl" id="b-play" title="Play the week" aria-label="Play the week"><svg viewBox="0 0 26 20"><path class="p1" d="M9 3.500L19.500 10L9 16.500Z"/><path class="p2" d="M10 4V16M16 4V16"/></svg></button><button class="q" id="b-now">now</button><button class="q" id="b-next" title="The next change in the weather">next<span class="ch"> change</span></button></div><div id="mts"><span class="q">caelum</span></div></div>
+<div id="sw"><canvas id="strip"></canvas><input type="range" id="slide" aria-label="Forecast time" min="0" max="10" step="any" value="0"></div><div id="leg"></div></div>
+<div id="keys"><div class="key" id="k-show" role="group" aria-label="What to show"></div></div>
 </div>
 <section id="info" hidden aria-label="How it works"><h2>how it works</h2>
 <p>This is Portland, Maine. The hills are government elevation data and the buildings are real footprints, about 4,700 of them. Building heights are estimated, apart from a couple dozen downtown and landmark ones set by hand, and everything is drawn a little over twice as tall so you can read it.</p>
@@ -112,6 +112,14 @@ body>section{padding:clamp(40px,5vw,76px) var(--pad) 0}h2{font:300 clamp(28px,2.
 #bt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 34px;border-top:1px solid var(--line);padding-top:18px;margin-top:20px;max-width:880px}#bt div div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;margin-top:4px;font-size:19px}#bt div div span:first-child{font:300 clamp(28px,2.7vw,40px)/1.1 Newsreader,Georgia,serif;letter-spacing:-.03em}
 #boats>p{margin-top:16px;max-width:40em}a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}footer{padding:clamp(44px,6vw,84px) var(--pad) 40px;color:var(--soft);font-size:15px}
 @media(max-width:1100px){#days button{grid-template-columns:6.6em 80px minmax(0,1fr) 200px 4.2em;gap:0 16px}#days canvas{width:80px}}@media(max-width:860px){#pk{height:58px;gap:2px 12px}#pk p:last-child{display:none}#skg{grid-template-columns:minmax(0,1fr)}#skc{height:300px}.big{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px}#bt{grid-template-columns:minmax(0,1fr)}#days button{grid-template-columns:minmax(0,1fr) 84px;gap:4px 14px;padding:13px 0}#days canvas{width:84px;height:34px;grid-row:1;grid-column:2}#days .t{grid-column:1/-1}.pr{grid-row:3;grid-column:2}#days .rg{grid-row:3;grid-column:1}}
+#leg{grid-column:2;gap:12px;min-height:22px;height:24px;font-size:14.500px;margin-top:-2px}#leg i{position:relative;flex:1;width:auto;height:5px}#leg u{position:absolute;top:50%;width:11px;height:11px;margin:-5.500px 0 0 -5.500px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.500px var(--bg)}
+#when .dt{display:none}.full #when .dt{display:inline}#b-how{text-decoration:underline;text-underline-offset:4px;min-height:32px}
+html.pinned{overflow:hidden}#stage.full{--pk:0px;position:fixed;inset:0;z-index:20;height:100vh;height:100dvh;margin:0}.full #cond,.full #w0,.full #w2,.full #keys,.full #leg,.full #mts,.full #b-info,.full #tags .place{display:none!important}.full~section,.full~footer{visibility:hidden}.idle.full #tags{opacity:0}
+@media(max-width:800px){#stage:not(.full){--pk:0px;height:100svh;min-height:560px}#foot{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}#foot::before{height:210px}
+#low,#mts,#b-front,#b-info{display:none!important}#tl>div:first-child{display:block}#ctl{gap:10px;margin-left:-8px;margin-right:-10px}#ctl .q{font-size:16.500px}#b-next .ch{display:none}#ctl #side{display:flex!important;margin:0 0 0 auto!important;gap:0}#foot #side .ic{width:39px;height:42px}
+#sw{height:74px}#leg{display:flex;grid-column:1;height:26px;min-height:26px;font-size:14px;margin-top:0}#keys{margin-top:0}#k-show{width:100%;justify-content:space-between;gap:0 9px}#k-show button{min-height:42px;font-size:14.500px}
+#say #l3.warn{font-size:13px;color:var(--soft)}#say #l3.warn::before{width:5px!important;height:5px!important;margin:0 5px 1px 1px!important}
+.full #say{max-width:calc(100% - 120px)}#sky2{margin-top:18px}#pk p:last-child{display:none}}
 </style>
 <section id="sky2"><div id="pk"><p class="soft" id="skw">the sky right now</p><h2 id="skn">&nbsp;</h2><p id="sks"></p></div>
 <div id="skg"><canvas id="skc" role="img" aria-label="The clouds overhead, drawn at their heights over Portland"></canvas><div id="skl"></div></div></section>
@@ -119,12 +127,12 @@ body>section{padding:clamp(40px,5vw,76px) var(--pad) 0}h2{font:300 clamp(28px,2.
 <div><p class="soft">feels like</p><b id="f1"></b><p id="f1s"></p></div><div><p class="soft">wind, in gusts</p><b id="f2"></b><p id="f2s"></p></div><div><p class="soft">falling</p><b id="f3"></b><p id="f3s"></p></div><div><p class="soft">you can see</p><b id="f4"></b><p id="f4s"></p></div></div></section>
 <section><h2>the week</h2><div id="days"></div></section>
 <section id="boats"><h2>the ferries</h2><div id="bt"><div><p class="soft">to Peaks Island</p><div id="bp"></div></div><div><p class="soft">down the bay</p><div id="bb"></div></div></div><p><span id="bn"></span> <span class="soft">Times are from the <a href="https://www.cascobaylines.com/schedules/">Casco Bay Lines</a> timetable. The boats up top follow it too, so they can’t tell you if one is running late or canceled.</span></p></section>
-<footer><p>Cloud types are worked out from how much cloud is forecast low, middle and high, and what is falling from it.</p></footer>
+<footer><p>Cloud types are worked out from how much cloud is forecast low, middle and high, and what is falling from it. <button id="b-how">How it works</button></p></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="feed.js?v=1"></script>
 <script src="ferry.js?v=1"></script>
 <script src="below.js?v=1"></script>
-<script src="scene.js?v=4"></script>
-<script src="app.js?v=5"></script>
+<script src="scene.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
