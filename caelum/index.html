@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>caelum, the weather over your city</title>
-<meta name="claude:search" content="3D weather for Portland, Maine. The real city, built from footprints and terrain, sits under its own sky: rain, sleet, snow, fog, cloud, wind and tide move with the forecast, and the buildings take the color of the temperature. Press play to watch the week go by.">
+<meta name="claude:search" content="3D weather for Portland, Maine. The real city, built from footprints and terrain, sits under its own sky: rain, sleet, snow, fog, cloud, wind and tide move with the forecast, and the buildings take the color of the temperature. Press play to watch the week go by, or scroll down for the cloud types overhead, each day in plain words and the Casco Bay ferry times.">
 <meta name="description" content="Portland, Maine in 3D, under the weather it is about to have.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 19a5 5 0 0 1 1-10 7 7 0 0 1 13 1 4.600 4.600 0 0 1 1 9M11 23l-1 4M17 23l-1 4M23 23l-1 4' fill='none' stroke='%233b2219' stroke-width='2.200' stroke-linecap='round'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300..700&family=Newsreader:opsz,wght@6..72,300..400&display=swap" rel="stylesheet">
@@ -12,8 +12,8 @@
 :root{color-scheme:light;--bg:#f4ede5;--ink:#3b2219;--soft:#75564a;--line:#3b221930;--powder:#f0ae45;--good:#fff;--firm:#a9c0ee;--icy:#2f62d8;--wet:#c98a9a;--best:#2f8f55;--pad:clamp(16px,3vw,44px)}
 html[data-dark]{color-scheme:dark;--bg:#0b0c10;--ink:#f1e7dc;--soft:#a8a09c;--line:#f1e7dc2b;--powder:#ffcf7d;--good:#fffaf2;--firm:#a5bff5;--icy:#3f7bff;--wet:#b57f8e;--best:#74d08f}
 @property --bg{syntax:'<color>';inherits:true;initial-value:#f4ede5}@property --ink{syntax:'<color>';inherits:true;initial-value:#3b2219}@property --soft{syntax:'<color>';inherits:true;initial-value:#75564a}html{transition:--bg 1.4s ease-in-out,--ink 1.4s ease-in-out,--soft 1.4s ease-in-out}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 Jost,"Century Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 Jost,"Century Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
 h1{font:300 clamp(34px,4vw,58px)/1.02 Newsreader,Georgia,serif;letter-spacing:-.035em;margin:0 0 10px}p{margin:0}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}[hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--icy);outline-offset:3px;border-radius:3px}
@@ -66,24 +66,31 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .loading #foot,.loading #right{opacity:0}
 .idle #right #side{opacity:0;pointer-events:none}.idle #wx{opacity:.7}
 @media(max-width:800px){#tags{display:block}#tags .place{display:none}#say{max-width:calc(100% - 172px)}#right #wx::before{display:none}#k-show{gap:0 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}#k-show button{flex:none}#leg{display:none}#wx dt span{display:none}#right #side{margin-top:6px}.ic{height:38px}}
-@media(max-height:760px) and (min-width:801px){#right #side{grid-template-columns:auto auto;margin-top:6px}.ic{height:38px}}@media(max-height:560px){#right #side{grid-template-columns:repeat(7,auto);margin-top:0}#wx dl{display:none}}
+
+#stage{position:relative;height:calc(100svh - 64px);min-height:540px}#stage:fullscreen{height:100vh}#info{position:fixed;z-index:30}
+#say h1{margin:0}#foot{pointer-events:none;background:none;padding-top:0}#foot::before{content:"";position:absolute;inset:auto 0 0;height:205px;z-index:-1;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 82%,transparent) 55px,var(--bg) 95px)}#foot{isolation:isolate}#tl,#keys,#foot #side{pointer-events:auto}
+#low{display:flex;justify-content:flex-end;margin-bottom:10px}#say{max-width:min(20em,34%)}#cond{margin-top:9px}#say #cond #l1{font-size:17.5px!important;line-height:1.3!important;margin:0 0 3px!important;color:var(--ink)}#say #cond p{font-size:14.5px;line-height:1.4;color:var(--soft)}#l3.warn::before{width:6px!important;height:6px!important;margin:0 7px 1px 1px!important}
+.ar{height:.68em;width:auto;margin-right:5px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:.02em;opacity:.8}#wa{height:.82em;margin-right:7px;vertical-align:-.06em}#wg{display:inline-block;min-width:1.15em;text-align:right}
+#foot #side{position:static;display:grid;margin:0 -9px 0 0}.idle #foot #cond{opacity:1}.idle #foot{opacity:1!important}.idle #tl,.idle #keys,.idle #side{opacity:0!important}#tl,#keys,#side{transition:opacity .8s}
+@media(max-height:880px) and (min-width:801px){#foot #side{grid-template-columns:auto auto}.ic{height:38px}}
+@media(max-width:800px){#stage{height:calc(100svh - 58px);min-height:620px}#say{max-width:calc(100% - 192px)}#say #cond #l1{font-size:16px!important}#say #cond p{font-size:14px}#foot::before{height:235px}#foot #side{margin-right:-11px}.ic{height:36px}#low{margin-bottom:0}#foot #side{display:flex;justify-content:flex-end}#foot #side .ic{width:42px;height:42px}#wx dl div:nth-child(n+5){display:none}}
 </style>
 <main id="stage" class="loading">
 <div id="sky"></div>
-<canvas id="gl" role="img" aria-label="Portland, Maine in 3D under its forecast. Drag to turn it, scroll to zoom, click a spot to go there."></canvas>
+<canvas id="gl" role="img" aria-label="Portland, Maine in 3D under its forecast. Drag to turn it, pinch to zoom, click a spot to go there."></canvas>
 <div id="tags" aria-hidden="true"></div>
-<div id="say"><p id="when"><i aria-hidden="true"></i><span>&nbsp;</span></p><h1 id="nm">portland</h1><p id="l1">Building the city</p><p id="l2"></p><p id="l3" class="soft"></p></div>
-<div id="right"><div id="wx" hidden><p class="d" id="w0"></p><b id="w1"></b><dl id="w2"></dl></div>
+<div id="say"><p id="when"><i aria-hidden="true"></i><span>&nbsp;</span></p><h1 id="nm">portland</h1><div id="cond" aria-live="off"><p id="l1">Building the city</p><p id="l2"></p><p id="l3" class="soft"></p></div></div>
+<div id="right"><div id="wx" hidden><p class="d" id="w0"></p><b id="w1"></b><dl id="w2"></dl></div></div>
+<div id="foot"><div id="low">
 <div id="side">
 <button class="ic" id="b-full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 26 20"><path d="M4.500 7V2.500H9M17 2.500H21.500V7M21.500 13V17.500H17M9 17.500H4.500V13"/></svg></button>
 <button class="ic" id="b-dark"></button>
-<button class="ic" id="b-shape" aria-label="Circle or open land" title="Circle or open land"><svg viewBox="0 0 26 20"><circle cx="13" cy="10" r="7.500"/><path d="M7 14V9.500h3V14M10 14V6.500h3.500V14M13.500 14V8.500h3V14M5.800 14h14.400"/></svg></button>
+<button class="ic" id="b-north" aria-label="Keep north at the top" title="Keep north at the top" aria-pressed="false"><svg viewBox="0 0 26 20"><path d="M13 1.500L17.500 11H8.500ZM9.500 18.500V13.800L16.500 18.500V13.800"/></svg></button>
 <button class="ic" id="b-front" aria-label="From the harbor" title="From the harbor"><svg viewBox="0 0 26 20"><path d="M3 17V10h4v7M7 17V5h5v12M12 17V8h4v9M16 17v-5l3-3 3 3v5M1.500 17h23"/></svg></button>
 <button class="ic" id="b-low" aria-label="Down in the Old Port" title="Down in the Old Port"><svg viewBox="0 0 26 20"><path d="M2 16.500c2.700 1.600 5 1.600 7.300 0 2.500 1.600 5 1.600 7.400 0 2.300 1.600 4.700 1.600 7.300 0M7 13V7l3.500-3L14 7v6M14 9h5v4"/></svg></button>
 <button class="ic" id="b-bird" aria-label="Bird’s eye view" title="Bird’s eye"><svg viewBox="0 0 26 20"><path d="M1.500 9.500C5 5.200 9.600 5.600 13 11.400 16.400 5.600 21 5.200 24.500 9.500"/></svg></button>
 <button class="ic" id="b-info" aria-label="How it works" title="How it works"><svg viewBox="0 0 26 20"><circle cx="13" cy="10" r="7.500"/><path d="M13 9.500v4M13 6.400v.1"/></svg></button>
 </div></div>
-<div id="foot">
 <div id="tl"><div><div id="ctl"><button class="q ic pl" id="b-play" title="Play the week" aria-label="Play the week"><svg viewBox="0 0 26 20"><path class="p1" d="M9 3.500L19.500 10L9 16.500Z"/><path class="p2" d="M10 4V16M16 4V16"/></svg></button><button class="q" id="b-now">now</button><button class="q" id="b-next" title="The next change in the weather">next change</button></div><div id="mts"><span class="q">caelum</span></div></div>
 <div id="sw"><canvas id="strip"></canvas><input type="range" id="slide" aria-label="Forecast time" min="0" max="10" step="any" value="0"></div></div>
 <div id="keys"><div class="key" id="k-show" role="group" aria-label="What to show"></div><div id="leg"></div></div>
@@ -91,13 +98,33 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <section id="info" hidden aria-label="How it works"><h2>how it works</h2>
 <p>This is Portland, Maine. The hills are government elevation data and the buildings are real footprints, about 4,700 of them. Building heights are estimated, apart from a couple dozen downtown and landmark ones set by hand, and everything is drawn a little over twice as tall so you can read it.</p>
 <p>Buildings take the color of the temperature. Rain, sleet and snow fall where the radar has them right now. After that they follow the hourly forecast, which can tell one side of town from the other for about two days. Further out it gives one number for the whole city, so the exact spot of a shower is a guess.</p>
-<p>Streets shine when they’re wet, roofs whiten as snow piles up, fog follows the visibility, and shadows only show when the sun gets through. Back Cove empties and fills with the real tide, though the shape of its mudflats is a sketch.</p>
+<p>The wind number rises and falls between the forecast’s steady wind and its gusts, the way real wind does. It isn’t a live reading. Streets shine when they’re wet, roofs whiten as snow piles up, fog follows the visibility, and shadows only show when the sun gets through. Back Cove empties and fills with the real tide, though the shape of its mudflats is a sketch.</p>
 <p>Forecast from <a href="https://open-meteo.com/">Open-Meteo</a>. Warnings from the <a href="https://www.weather.gov/gyx/">National Weather Service, Gray</a>. Radar from <a href="https://mesonet.agron.iastate.edu/">Iowa State</a>. Tide from <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=8418150">NOAA</a>. Footprints from FEMA, streets from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, land and trees from USGS.</p>
 <p class="soft" id="src"></p><p class="soft">In dangerous weather, go by the National Weather Service.</p><button id="b-close">close</button></section>
 </main>
+<style>
+body>section{padding:clamp(40px,5vw,76px) var(--pad) 0}h2{font:300 clamp(28px,2.7vw,42px)/1.08 Newsreader,Georgia,serif;letter-spacing:-.03em;margin:0}h3{font:300 clamp(24px,2vw,30px)/1.1 Newsreader,Georgia,serif;letter-spacing:-.025em;margin:0 0 3px}
+#sky2{padding-top:0!important}#pk{display:flex;align-items:baseline;gap:4px 20px;height:64px;padding-top:12px;white-space:nowrap;overflow:hidden}#pk p{font-size:17px;overflow:hidden;text-overflow:ellipsis}
+#skg{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px clamp(28px,4vw,64px);margin-top:18px;align-items:center}#skc{width:100%;height:clamp(320px,34vw,470px);display:block}#skl{display:grid;gap:22px}#skl p{font-size:17px;max-width:28em}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 34px;border-top:1px solid var(--line);padding-top:18px;margin-top:20px}.big b{font:300 clamp(34px,3.5vw,52px)/1.08 Newsreader,Georgia,serif;letter-spacing:-.03em;display:block;margin:2px 0 6px;white-space:nowrap}
+#days{margin-top:16px;border-top:1px solid var(--line)}#days button{display:grid;grid-template-columns:8.2em 92px minmax(0,1fr) minmax(170px,300px) 5.8em;gap:0 26px;align-items:center;width:100%;padding:11px 0;border-bottom:1px solid var(--line);transition:background .2s}#days button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}#days b{font:300 clamp(22px,1.8vw,27px)/1.1 Newsreader,Georgia,serif;letter-spacing:-.025em}#days canvas{width:92px;height:38px}
+.rg{display:grid;grid-template-columns:2.4em 1fr 2.4em;gap:8px;align-items:center}.rg em{font-style:normal}.rg em:first-child{color:var(--soft);text-align:right}.rg i{position:relative;height:5px;border-radius:3px;background:var(--line)}.rg u{position:absolute;top:0;bottom:0;border-radius:3px;min-width:5px}.pr{text-align:right;white-space:nowrap}
+#bt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 34px;border-top:1px solid var(--line);padding-top:18px;margin-top:20px;max-width:880px}#bt div div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;margin-top:4px;font-size:19px}#bt div div span:first-child{font:300 clamp(28px,2.7vw,40px)/1.1 Newsreader,Georgia,serif;letter-spacing:-.03em}
+#boats>p{margin-top:16px;max-width:40em}a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}footer{padding:clamp(44px,6vw,84px) var(--pad) 40px;color:var(--soft);font-size:15px}
+@media(max-width:1100px){#days button{grid-template-columns:6.6em 80px minmax(0,1fr) 200px 4.2em;gap:0 16px}#days canvas{width:80px}}@media(max-width:860px){#pk{height:58px;gap:2px 12px}#pk p:last-child{display:none}#skg{grid-template-columns:minmax(0,1fr)}#skc{height:300px}.big{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px}#bt{grid-template-columns:minmax(0,1fr)}#days button{grid-template-columns:minmax(0,1fr) 84px;gap:4px 14px;padding:13px 0}#days canvas{width:84px;height:34px;grid-row:1;grid-column:2}#days .t{grid-column:1/-1}.pr{grid-row:3;grid-column:2}#days .rg{grid-row:3;grid-column:1}}
+</style>
+<section id="sky2"><div id="pk"><p class="soft" id="skw">the sky right now</p><h2 id="skn">&nbsp;</h2><p id="sks"></p></div>
+<div id="skg"><canvas id="skc" role="img" aria-label="The clouds overhead, drawn at their heights over Portland"></canvas><div id="skl"></div></div></section>
+<section><h2 id="fw">step outside now</h2><div class="big">
+<div><p class="soft">feels like</p><b id="f1"></b><p id="f1s"></p></div><div><p class="soft">wind, in gusts</p><b id="f2"></b><p id="f2s"></p></div><div><p class="soft">falling</p><b id="f3"></b><p id="f3s"></p></div><div><p class="soft">you can see</p><b id="f4"></b><p id="f4s"></p></div></div></section>
+<section><h2>the week</h2><div id="days"></div></section>
+<section id="boats"><h2>the ferries</h2><div id="bt"><div><p class="soft">to Peaks Island</p><div id="bp"></div></div><div><p class="soft">down the bay</p><div id="bb"></div></div></div><p><span id="bn"></span> <span class="soft">Times are from the <a href="https://www.cascobaylines.com/schedules/">Casco Bay Lines</a> timetable. The boats up top follow it too, so they can’t tell you if one is running late or canceled.</span></p></section>
+<footer><p>Cloud types are worked out from how much cloud is forecast low, middle and high, and what is falling from it.</p></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="feed.js?v=1"></script>
-<script src="scene.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="ferry.js?v=1"></script>
+<script src="below.js?v=1"></script>
+<script src="scene.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
