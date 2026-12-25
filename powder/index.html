@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 26L13 7l5 9 3-4 9 14' fill='none' stroke='%233b2219' stroke-width='2.4'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300..700&family=Newsreader:opsz,wght@6..72,300..400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f4ede5;--ink:#3b2219;--soft:#75564a;--line:#3b221930;--powder:#f0ae45;--good:#fff;--firm:#a9c0ee;--icy:#2f62d8;--wet:#c98a9a;--best:#2f8f55;--pad:clamp(16px,3vw,44px)}
-html[data-dark]{color-scheme:dark;--bg:#0b0c10;--ink:#f1e7dc;--soft:#a8a09c;--line:#f1e7dc2b;--powder:#ffcf7d;--good:#fffaf2;--firm:#a5bff5;--icy:#3f7bff;--wet:#b57f8e;--best:#74d08f}
+:root{color-scheme:light;--bg:#f4ede5;--ink:#3b2219;--soft:#75564a;--line:#3b221930;--powder:#f0ae45;--good:#fff;--firm:#a9c0ee;--icy:#2f62d8;--wet:#2f9088;--best:#2f8f55;--pad:clamp(16px,3vw,44px)}
+html[data-dark]{color-scheme:dark;--bg:#0b0c10;--ink:#f1e7dc;--soft:#a8a09c;--line:#f1e7dc2b;--powder:#ffcf7d;--good:#fffaf2;--firm:#a5bff5;--icy:#3f7bff;--wet:#58c4b8;--best:#74d08f}
 @property --bg{syntax:'<color>';inherits:true;initial-value:#f4ede5}@property --ink{syntax:'<color>';inherits:true;initial-value:#3b2219}@property --soft{syntax:'<color>';inherits:true;initial-value:#75564a}html{transition:--bg 1.4s ease-in-out,--ink 1.4s ease-in-out,--soft 1.4s ease-in-out}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 Jost,"Century Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <body>
 <style>
 #stage{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--bg)}
-#view{position:absolute;inset:0}#mini{display:none}
+#view{position:absolute;inset:0}
 #gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .5s}#gl.on{opacity:1}#gl:active{cursor:grabbing}
 #say,#side,#foot,#tags,#wx{transition:opacity .8s}
 #say{position:absolute;left:var(--pad);top:clamp(14px,2.4vw,30px);max-width:min(25em,52%);pointer-events:none;text-shadow:0 0 6px var(--bg),0 0 6px var(--bg),0 0 12px var(--bg)}
@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @media(max-height:620px) and (min-width:701px){#go{display:none}#side{top:14px;right:calc(var(--pad) + 150px);grid-auto-flow:column}}
 </style>
 <main id="stage">
-<div id="view"><canvas id="gl" role="img" aria-label="The mountain in 3D. Drag to turn it, pinch to zoom, click a trail to see its snow up close."></canvas>
+<div id="view"><canvas id="gl" role="img" aria-label="The mountain in 3D. Drag to turn it, pinch to zoom in on the trails, tap a trail to see its snow up close."></canvas>
 <div id="tags" aria-hidden="true"></div><div id="lays"></div><div id="tip" hidden></div></div>
 <div id="say"><p id="when"><i aria-hidden="true"></i><span>&nbsp;</span></p><button id="back" hidden></button><h1 id="nm">&nbsp;</h1><p id="l1">Drawing the mountain</p><p id="l2"></p><p id="l3" class="soft"></p><div id="go"></div></div>
 <div id="wx" hidden><p class="d" id="w0"></p><b id="w1"></b><dl id="w2"></dl></div>
@@ -82,7 +82,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <button class="ic" id="b-info" aria-label="How it works" title="How it works"><svg viewBox="0 0 26 20"><circle cx="13" cy="10" r="7.500"/><path d="M13 9.500v4M13 6.400v.1"/></svg></button>
 </div>
 <div id="foot">
-<p id="mini"></p>
 <div id="tl"><div><div id="ctl"><button class="q ic pl" id="b-play" title="Play" aria-label="Play"><svg viewBox="0 0 26 20"><path class="p1" d="M9 3.500L19.500 10L9 16.500Z"/><path class="p2" d="M10 4V16M16 4V16"/></svg></button><button class="q" id="b-now">now</button><button class="q" id="b-best" title="The best few hours of skiing this week">best</button></div><div id="mts"></div></div>
 <div id="sw"><canvas id="strip"></canvas><input type="range" id="slide" aria-label="Forecast time" min="0" max="10" step="any" value="0"></div></div>
 <div id="keys"><div class="key" id="k-snow" role="group" aria-label="Snow condition"></div><button id="b-ask">are you skiing?</button><div class="key" id="k-level" role="group" aria-label="Experience level"></div></div>
@@ -100,28 +99,37 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .off .snowy{display:none!important}.off #top2{display:block}
 @media(max-width:1000px){#trails{columns:1}#lifts{columns:2}}@media(max-width:560px){#lifts{columns:1}}
 @media(max-width:800px){#top2,#two,#nums{grid-template-columns:minmax(0,1fr)}#trails button{grid-template-columns:22px minmax(0,1fr) 8.8em 2.4em;font-size:16px}#trails u{display:none}#nums{gap:30px}}
-/* phone: conditions first, then the mountain, then the rest folded away */
+#tags{overflow:hidden;position:absolute;inset:0;pointer-events:none}#tags span .sy,#tags .sy{width:15px;height:9px;margin-right:4px;vertical-align:.02em}#tags .lf{color:color-mix(in srgb,#d2517a 70%,var(--ink));font-size:14px}
+#tip.dock{left:50%;top:auto;translate:-50% 0;pointer-events:auto;cursor:pointer;max-width:min(340px,88vw);width:max-content;padding:10px 18px 11px;font-size:17px;border-radius:14px;box-shadow:0 6px 24px #0003}#tip.dock b{font:300 25px/1.15 Newsreader,Georgia,serif;letter-spacing:-.03em}#tip .go{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;margin-top:3px}
+/* full screen: the mountain, the slider and the numbers that matter */
+html.pinned{overflow:hidden}#stage.full{position:fixed;inset:0;z-index:50;height:100vh;height:100dvh}.full #l1,.full #l2,.full #l3,.full #go,.full #keys,.full #b-info{display:none!important}.full~#below{visibility:hidden}
+#tip .tl{gap:8px}#tip b.tl .sy{width:18px;height:11px}
+/* phone: the words up top, the mountain in the middle, the slider at the very bottom. It all fits on one screen, and every line keeps its height */
 @media(max-width:700px){
-#stage{height:auto;min-height:0;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;padding-top:calc(12px + env(safe-area-inset-top,0px))}
-#stage>*{grid-column:1/-1}#say,#wx{display:contents}#say::before,#wx::before{content:none}
-#say>*,#wx>*,#stage>#mts{margin-inline:var(--pad)!important;grid-column:1/-1}
-#when{order:1;margin-bottom:4px!important;font-size:17px;min-height:44px;margin-right:60px!important}
-#stage>#mts{order:2;display:flex;gap:20px;margin-bottom:6px}#stage>#mts .q{font-size:32px;line-height:1.1;opacity:.42;min-height:46px}#stage>#mts .q[aria-pressed=true]{opacity:1}
-#nm{order:3;font-size:36px}#stage:not(.near) #nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#w1{order:4;grid-column:1!important;font-size:76px!important;line-height:1!important;margin-right:0!important;text-align:left}#wx #w1 small{display:none}
-#w0{order:5;grid-column:2!important;align-self:end;text-align:right;font-size:22px!important;line-height:1.2;color:var(--ink)!important;margin-bottom:9px!important}#w0::after{content:"at the summit";display:block;font-size:16px;color:var(--soft)}
-#l1{order:6;font-size:23px!important;line-height:1.28!important;margin-top:12px!important;margin-bottom:12px!important}
-#l2{order:7;font-size:20px!important;gap:4px 26px;margin-bottom:0!important}#l2 .em svg{width:32px;height:25px}
-#wx #w2{order:8;display:flex!important;justify-content:space-between;gap:8px!important;margin-top:16px!important;margin-bottom:14px!important;padding:11px 0;border-block:1px solid var(--line);font-size:15px!important;line-height:1.25!important}#w2 div{display:flex;flex-direction:column-reverse}#w2 dd{font-size:21px;white-space:nowrap}#w2 dt{white-space:nowrap}#w2{text-align:left}#w2 div:nth-child(5){display:none}
-#l3{order:9;font-size:17px!important}#l3:empty{display:none}.near #l3{margin-top:10px!important}
-#go{order:10;font-size:17px;margin-top:4px}#go div{gap:0 9px}#go button{min-height:40px;color:var(--ink);gap:7px}#go div>span{width:100%}
-#back{order:2;min-height:44px}
-#view{order:11;position:relative;inset:auto;height:46svh;min-height:310px;margin-top:0}
-#foot{order:12;position:static;padding:0 var(--pad) 8px;background:none}#mini{display:block;font-size:18px;text-align:center;margin-bottom:2px}#mini i{display:inline-block;width:18px;height:8px;border-radius:4px;margin:0 7px 0 4px;background:var(--c);box-shadow:0 0 0 1px var(--line);vertical-align:.08em}
-#side{order:0;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(var(--pad) - 8px);z-index:2}#side .ic{height:44px}#side #b-full,#side .far,#side #b-info{display:none}
+#stage{height:100svh;min-height:540px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;padding-top:calc(8px + env(safe-area-inset-top,0px));text-shadow:0 0 6px var(--bg),0 0 10px var(--bg)}
+#stage>*{grid-column:1/-1}#say,#wx{display:contents}#wx[hidden]{display:none!important}#say::before,#wx::before{content:none}
+#say>*,#wx>*,#stage>#mts{margin-inline:var(--pad)!important;grid-column:1/-1;position:relative;z-index:1}
+#view{z-index:0}#tags{display:block}#tags span{font-size:14.500px}
+#when{order:1;margin-bottom:0!important;font-size:16px;height:36px;margin-right:110px!important}
+#stage>#mts{order:2;display:flex;gap:18px;pointer-events:none;height:36px;align-items:center}#stage>#mts .q{pointer-events:auto;font-size:29px;line-height:1;opacity:.42;min-height:44px;margin-block:-4px}#stage>#mts .q[aria-pressed=true]{opacity:1}
+#nm{order:3;font-size:32px;margin-bottom:4px}#stage:not(.near) #nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#w1{order:4;grid-column:1!important;font-size:58px!important;line-height:60px!important;height:60px;margin-right:0!important;text-align:left}#wx #w1 small{display:none}
+#w0{order:5;grid-column:2!important;align-self:end;text-align:right;font-size:20px!important;line-height:1.15!important;color:var(--ink)!important;margin-bottom:8px!important;white-space:nowrap}#w0::after{content:"at the summit";display:block;font-size:15px;color:var(--soft)}
+#wx #w2{order:6;display:flex!important;justify-content:space-between;gap:8px!important;margin-top:2px!important;margin-bottom:6px!important;padding:0;font-size:14px!important;line-height:1.2!important;height:42px}#w2 div{display:flex!important;flex-direction:column-reverse;justify-content:flex-end}#w2 dd{font-size:18px;white-space:nowrap}#w2 dt{white-space:nowrap}#w2{text-align:left}#w2 div:nth-child(5){display:none!important}
+#l2{order:7;font-size:17px!important;gap:0 18px;margin-block:0!important;height:27px;flex-wrap:nowrap;align-items:center;overflow:hidden;white-space:nowrap}#l2 .em svg{width:25px;height:19px}#l2 .em{gap:6px}#l2 .nt{color:var(--soft);font-size:16px;margin-left:auto}
+#l1{order:8;font-size:17px!important;line-height:27px!important;height:27px;margin-block:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l1 i{width:20px;margin-right:8px;margin-left:1px}
+#go{order:9;font-size:15px!important;height:25px;pointer-events:none;color:var(--soft);opacity:.82}#go p{font-size:15px;line-height:25px}#go div{flex-wrap:nowrap;gap:0 6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);padding-right:22px}#go div>*{flex:none}#go button{min-height:25px;position:relative;gap:4px}#go button::after{content:"";position:absolute;inset:-9px -2px}#go .sy{width:14px;height:8px}
+#back{order:2;min-height:40px;z-index:2!important;justify-self:start}
+#l3{order:10}#l3:empty,#stage:not(.near) #l3{display:none}
+#stage.near #l1,#stage.near #l2{height:auto;white-space:normal;flex-wrap:wrap;overflow:visible}#stage.near #l3{font-size:16px!important;line-height:1.32;margin-top:2px}
+#foot{padding:0 var(--pad) calc(6px + env(safe-area-inset-bottom,0px));background:none;z-index:1;display:flex;flex-direction:column;pointer-events:none}#foot>*{pointer-events:auto}#foot #keys{order:-1}#sw{height:72px}
+#keys{margin:0 calc(-1*var(--pad))!important;padding:0 var(--pad);flex-wrap:nowrap!important;justify-content:flex-start!important;gap:0 20px!important;overflow-x:auto;scrollbar-width:none;height:36px;-webkit-mask:linear-gradient(90deg,transparent,#000 14px calc(100% - 34px),transparent);mask:linear-gradient(90deg,transparent,#000 14px calc(100% - 34px),transparent)}#keys .key{flex:none;flex-wrap:nowrap;width:auto;gap:0 13px}#keys .key>button{min-height:36px;font-size:15px}#keys #b-ask{display:none}
+#side{order:0;position:absolute;top:calc(4px + env(safe-area-inset-top,0px));right:calc(var(--pad) - 9px);z-index:2;grid-auto-flow:column}#side .ic{height:44px}#side #b-info{display:none}
 #stage.near #w0,#stage.near #w1,#stage.near #w2,#stage.near>#mts{display:none!important}
-.near #k-snow,.near #k-level{display:none}
-#ctl{width:100%;justify-content:center}#ctl .q{font-size:18px;min-height:44px;padding:0 6px}
+.near #keys{display:none!important}
+.near #ctl .far{display:none}#ctl{width:100%;margin-left:0;gap:14px}#tl>div:first-child{display:block}#ctl .q{font-size:17px;min-height:42px}#ctl .pl{margin-left:-7px;width:36px}#ctl .far{width:38px;margin-right:-6px;height:42px}#ctl #b-front{margin-left:auto;visibility:hidden}.zoom #ctl #b-front{visibility:visible}
+.sy{overflow:visible}#w1,#w0,#w2,#l1,#l2,#go{transition:opacity .35s}#stage.zoom:not(.near) :is(#w1,#w0,#w2,#l1,#l2,#go){opacity:0!important;pointer-events:none}#stage.zoom #go *{pointer-events:none}#view::before,#view::after{content:"";position:absolute;inset:0 0 auto;height:112px;background:linear-gradient(var(--bg) 45%,transparent);z-index:1;pointer-events:none;opacity:0;transition:opacity .35s}#view::after{inset:auto 0 0;height:200px;background:linear-gradient(transparent,var(--bg) 42%)}#stage.zoom:not(.near) #view::before,#stage.zoom:not(.near) #view::after{opacity:.93}#tip{z-index:2}
+#stage.full #mts .q:not([aria-pressed=true]){display:none}
 #below{padding-top:18px;display:flex;flex-direction:column}.block{margin-top:0}#top2{display:contents!important}#hrs{order:1}#day{margin-bottom:30px}#ask{order:2;margin-bottom:34px}#full{order:3}#nums{order:4}#two{order:5}#how{order:6}#nums,#two{display:block}.key>button{min-height:38px}#keys{margin-top:0}
 .fold{border-top:1px solid var(--line)}.fold>:is(h2,h3){margin:0!important;min-height:56px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:24px!important}.fold>:is(h2,h3)::after{content:"+";font:300 26px Jost,sans-serif;color:var(--soft)}.fold.open>:is(h2,h3)::after{content:"\2212"}.fold:not(.open)>:not(h2,h3){display:none!important}.fold.open{padding-bottom:18px}
 #nums,#two{gap:0}
@@ -140,16 +148,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <section class="block" id="how"><h3>how it works</h3>
 <p>The mountain is real: government elevation data, drawn a little taller so you can read it. Trails and lifts are from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, so a few glades are missing.</p>
 <p>What’s open and groomed comes from each mountain’s own report. The snow starts from what they say, then changes by the hour: rain that freezes turns to ice, skiers scrape it off through the day, groomers fix it overnight, and new snow covers it.</p>
-<p>The snow types are the words ski areas report with, best to worst: powder, packed powder, hardpack, wet snow and ice. Eight inches or more of dry powder is epic.</p>
+<p>The snow types are the words ski areas report with, best to worst: powder, packed powder, hardpack, wet snow and ice. Eight inches or more of dry powder is epic. The mountain wears the same color as the slider’s bar for that hour, brighter when the skiing is better.</p>
 <p>No mountain reports ice trail by trail. The ice, the thin layers and the close-up are estimates. Steep pitches and the outside of turns are drawn icier because they usually are. Skiers can say when it’s wrong, and checked reports make the next forecast a little better.</p>
 <p>The forecast blends nine weather models: American, European, Canadian and German, the big ones and the close-up ones, from <a href="https://open-meteo.com/">Open-Meteo</a>. We checked the blend against weather stations near both mountains. When the models disagree about snow, it says so.</p>
 <p class="soft" id="src"></p><p class="soft">Made by <a href="../">Wil Masterson</a>. Not run by either mountain, so check their report before you drive up.</p></section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="snow.js?v=6"></script>
-<script src="scene.js?v=6"></script>
-<script src="pack.js?v=6"></script>
-<script src="report.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="snow.js?v=7"></script>
+<script src="scene.js?v=7"></script>
+<script src="pack.js?v=7"></script>
+<script src="report.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
