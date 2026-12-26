@@ -121,8 +121,8 @@ vA=step(s.w,${k?'uRain':'uSnow'})*${k?'(1.-hi)*(1.-e.x*.9)':'hi'}*mix(.45,1.,smo
   /* the ground under a point on the screen */
   pick(X,Y){const o=this.cam.position,q=new V3(X/this.w*2-1,1-Y/this.hh*2,.5).unproject(this.cam).sub(o).normalize(),L=this.m.half/1000;let was=0;for(let i=0;i<260;i++){const t=this.dist*(.05+i*.009),x=o.x+q.x*t,y=o.y+q.y*t,z=o.z+q.z*t;if(Math.abs(x)<L&&Math.abs(z)<L&&y<this.Y(this.h(x,z))){const u=(was+t)/2;return{x:o.x+q.x*u,z:o.z+q.z*u}}was=t}return null}
   // the mountain can step aside and leave the trails and lifts hanging where they are
-  ground(dt){const l=this.u.uLand,to=this.bare?0:1;l.value+=(to-l.value)*(dt?1-Math.exp(-dt*5):1);if(Math.abs(to-l.value)<.01)l.value=to;this.land.visible=l.value>0;this.land.material.depthWrite=!this.bare;this.windM.visible=!this.bare;}
-  frame(dt){this.t+=dt;this.u.uT.value=this.t;this.size();if(!this.g)return;const W=this.padTo;if(W){const e=dt?1-Math.exp(-dt*7):1;this.pad.t+=(W.t-this.pad.t)*e;this.pad.b+=(W.b-this.pad.b)*e}if(this.pack?.on){this.pack.frame(dt);return}this.ground(dt);if(!this.bare)this.wind(dt);this.chairs();this.place();this.fall(dt);this.draw(this.s,this.cam)}
+  ground(dt){const l=this.u.uLand,to=this.bare?0:1;l.value+=(to-l.value)*(dt?1-Math.exp(-dt*5):1);if(Math.abs(to-l.value)<.01)l.value=to;this.land.visible=l.value>0;this.land.material.depthWrite=!this.bare;}
+  frame(dt){this.t+=dt;this.u.uT.value=this.t;this.size();if(!this.g)return;const W=this.padTo;if(W){const e=dt?1-Math.exp(-dt*7):1;this.pad.t+=(W.t-this.pad.t)*e;this.pad.b+=(W.b-this.pad.b)*e}if(this.pack?.on){this.pack.frame(dt);return}this.ground(dt);this.wind(dt);this.chairs();this.place();this.fall(dt);this.draw(this.s,this.cam)}
   to2(p){const q=new V3(p.x,p.y,p.z).project(this.cam);return[(q.x+1)/2*this.w,(1-q.y)/2*this.hh]}
   seen(p){if(this.bare)return true;const c=this.cam.position;for(let i=1;i<26;i++){const k=i/26*.35,x=lerp(p.x,c.x,k),y=lerp(p.y+.03,c.y,k),z=lerp(p.z,c.z,k);if(Math.abs(x)<this.m.half/1000&&Math.abs(z)<this.m.half/1000&&this.Y(this.h(x,z))>y+.004)return false}return true}
 }
