@@ -159,6 +159,8 @@ footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:
 #spots{order:-1;flex-wrap:nowrap;margin:0 calc(-1*var(--pad));padding:0 var(--pad);gap:0 18px;-webkit-mask:linear-gradient(90deg,transparent,#000 14px calc(100% - 34px),transparent);mask:linear-gradient(90deg,transparent,#000 14px calc(100% - 34px),transparent)}
 #left{grid-template-columns:auto minmax(0,1fr);align-items:center;margin:0}#left #ctl{gap:12px!important}#mode{justify-content:flex-end;gap:16px}#mode .sf.q{font:400 16px/1.2 Jost,sans-serif!important;letter-spacing:0;min-height:44px}
 #row{gap:0!important}#slidew{height:72px!important}#try{padding:4px 0 6px}#tide{top:42%}}
+/* the big view: just the water, the beach, the time and the size, with the slider until you leave it alone */
+#when .dt{display:none}.full #when .dt{display:inline;font-size:inherit;line-height:inherit}html.pinned{overflow:hidden}#stage.full{position:fixed;inset:0;z-index:20;height:100vh;height:100dvh;min-height:0}.full #src,.full .wl,.full #spots,.full #mode,.full #tide{display:none!important}.full #say #ds{min-height:0}#ov{transition:opacity .8s}.full.idle #ov{opacity:0}.full.idle #say{opacity:.8!important}.full~*{visibility:hidden}
 </style>
 <section id="buoy"><div><h2>is the forecast right?</h2><p id="bt"></p><p class="soft" id="bn"></p></div><canvas id="bc" role="img" aria-label="Measured wave height at buoy 44007 against the forecast"></canvas></section>
 <section id="how"><h2>how a number gets made</h2><div class="how">
@@ -169,5 +171,5 @@ footer{padding:clamp(44px,6vw,80px) var(--pad) 40px;color:var(--soft);font-size:
 </div></section>
 </main>
 <footer><p id="fresh"></p><p>Waves: NOAA GFS-Wave, served by <a href="https://open-meteo.com/">Open-Meteo</a>. Wind and warnings: <a href="https://www.weather.gov/gyx/">National Weather Service, Gray</a>. Tide: <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8418150">NOAA, Portland</a>, a few minutes off at the other beaches. Buoys: <a href="https://www.ndbc.noaa.gov/station_page.php?station=44007">NOAA NDBC</a>.</p><p>Made by <a href="../">Wil Masterson</a>. There’s also <a href="../lines-classic/">the original lines</a>.</p><p>A model, not a lifeguard. Look at the water before you paddle out.</p></footer>
-<script type="module" src="app.js?v=38"></script>
+<script type="module" src="app.js?v=39"></script>
 </body></html>
